@@ -178,12 +178,7 @@ end
 H.botamon = simple_mult(2)
 H.koromon = simple_mult(4)
 H.agumon = simple_mult(8)
-H.greymon = function(card,context)
-    local e=card.ability.extra
-    BM.ensure_target(card,'target_rank',BM.deck_ranks(),'greymon_rank')
-    if context.end_of_round and context.main_eval and not context.blueprint then BM.reroll_target(card,'target_rank',BM.deck_ranks(),'greymon_rank'); return BM.target_change_return(card,'Target: '..BM.rank_name(e.target_rank),G.C.ATTENTION) end
-    if context.joker_main and BM.contains_rank(context.scoring_hand,e.target_rank) then return {xmult=2} end
-end
+H.greymon = simple_mult(16)
 H.metalgreymon = function(card,context) if context.joker_main then return {xmult=3} end end
 H.skullgreymon = function(card,context)
     local e=card.ability.extra; e.xmult=e.xmult or 1
@@ -196,7 +191,7 @@ H.tyrannomon = function(card,context)
     local e=card.ability.extra
     BM.ensure_target(card,'target_suit',BM.deck_suits(),'tyrannomon_suit')
     if context.end_of_round and context.main_eval and not context.blueprint then BM.reroll_target(card,'target_suit',BM.deck_suits(),'tyrannomon_suit'); return BM.target_change_return(card,'Target: '..tostring(e.target_suit),(G.C.SUITS and G.C.SUITS[e.target_suit]) or G.C.FILTER) end
-    if context.joker_main and BM.contains_suit(context.scoring_hand,e.target_suit) then return {xmult=2} end
+    if context.joker_main and BM.contains_suit(context.scoring_hand,e.target_suit) then return {xmult=2.5} end
 end
 H.numemon = function(card, context)
     local e = card.ability.extra
@@ -703,7 +698,7 @@ H.tialudomon = function(card,context) BM.apply_blind_reduction(card,context,0.30
 H.raijiludomon = function(card,context) BM.apply_blind_reduction(card,context,0.50,true) end
 H.knightmon = function(card,context)
     local e=card.ability.extra; e.mult=e.mult or 0
-    if context.after and context.main_eval and not context.blueprint and not SMODS.last_hand_oneshot then e.mult=e.mult+6; return {message='+6 Mult'} end
+    if context.after and context.main_eval and not context.blueprint and not SMODS.last_hand_oneshot then local gain=BM.inherit_gain(card,6); e.mult=e.mult+gain; return {message='+'..gain..' Mult'} end
     if context.joker_main and e.mult~=0 then return {mult=e.mult} end
 end
 H.bryweludramon = function(card,context)
@@ -817,7 +812,7 @@ H.gabumon_naked = function(card, context)
         if stripped > 0 then
             e.xchips =
                 e.xchips
-                + 0.15 * stripped
+                + BM.inherit_gain(card, 0.15 * stripped)
 
             return {
                 message =
@@ -847,7 +842,7 @@ end
 
 H.garurumon = function(card,context)
     local e=card.ability.extra; e.chips=e.chips or 0
-    if context.before and context.main_eval and not context.blueprint then for _,c in ipairs(context.scoring_hand or {}) do if BM.is_face(c) then e.chips=e.chips+10; return {message='+10 Chips'} end end end
+    if context.before and context.main_eval and not context.blueprint then for _,c in ipairs(context.scoring_hand or {}) do if BM.is_face(c) then local gain=BM.inherit_gain(card,10); e.chips=e.chips+gain; return {message='+'..gain..' Chips'} end end end
     if context.joker_main and e.chips~=0 then return {chips=e.chips} end
 end
 H.leomon = function(card, context)
@@ -862,8 +857,9 @@ H.leomon = function(card, context)
     end
 
     if context.before and context.main_eval and BM.contains_hand(context, e.target_hand) and not context.blueprint then
-        e.chips = e.chips + 15
-        return {message = '+15 Chips'}
+        local gain = BM.inherit_gain(card, 15)
+        e.chips = e.chips + gain
+        return {message = '+' .. gain .. ' Chips'}
     end
 
     if context.joker_main then
@@ -892,19 +888,19 @@ end
 H.weregarurumon = function(card,context)
     local e=card.ability.extra; e.chips=e.chips or 0; e.target_rank=BM.ensure_shared_target('weregarurumon_rank',BM.deck_ranks(),'weregaruru_rank')
     if context.end_of_round and context.main_eval and not context.blueprint then e.target_rank=BM.reroll_shared_target('weregarurumon_rank',BM.deck_ranks(),'weregaruru_rank'); return BM.target_change_return(card,'Target: '..BM.rank_name(e.target_rank),G.C.ATTENTION) end
-    if context.discard and BM.card_has_rank(context.other_card,e.target_rank) and not context.blueprint then e.chips=e.chips+20; return {message='+20 Chips'} end
+    if context.discard and BM.card_has_rank(context.other_card,e.target_rank) and not context.blueprint then local gain=BM.inherit_gain(card,20); e.chips=e.chips+gain; return {message='+'..gain..' Chips'} end
     if context.joker_main and e.chips~=0 then return {chips=e.chips} end
 end
 H.loaderleomon = function(card,context)
     local e=card.ability.extra; e.chips=e.chips or 0; e.target_hand=BM.ensure_shared_target('loaderleomon_hand',BM.HANDS,'loader_hand')
     if context.end_of_round and context.main_eval and not context.blueprint then e.target_hand=BM.reroll_shared_target('loaderleomon_hand',BM.HANDS,'loader_hand'); return BM.target_change_return(card,'Target: '..tostring(e.target_hand),G.C.ATTENTION) end
-    if context.pre_discard and context.main_eval and not context.blueprint then local h=BM.get_poker_hand_name(G.hand.highlighted); if h==e.target_hand then e.chips=e.chips+50; return {message='+50 Chips'} end end
+    if context.pre_discard and context.main_eval and not context.blueprint then local h=BM.get_poker_hand_name(G.hand.highlighted); if h==e.target_hand then local gain=BM.inherit_gain(card,50); e.chips=e.chips+gain; return {message='+'..gain..' Chips'} end end
     if context.joker_main and e.chips~=0 then return {chips=e.chips} end
 end
 H.metalgarurumon = function(card,context)
     local e=card.ability.extra; e.xchips=e.xchips or 1; e.seen=e.seen or {}; e.target_rank,e.target_suit=BM.ensure_shared_card_target('metalgarurumon_card','metalgaruru_card')
     if context.end_of_round and context.main_eval and not context.blueprint then e.seen={}; e.target_rank,e.target_suit=BM.reroll_shared_card_target('metalgarurumon_card','metalgaruru_card'); return BM.target_change_return(card,'Target: '..BM.rank_name(e.target_rank)..' of '..tostring(e.target_suit),G.C.ATTENTION) end
-    if context.individual and context.cardarea==G.play and BM.card_matches_target(context.other_card,e.target_rank,e.target_suit) and not context.blueprint then local id=tostring(context.other_card.playing_card or context.other_card.sort_id); if not e.seen[id] then e.seen[id]=true; e.xchips=e.xchips+0.25; return {message='XChips Up!'} end end
+    if context.individual and context.cardarea==G.play and BM.card_matches_target(context.other_card,e.target_rank,e.target_suit) and not context.blueprint then local id=tostring(context.other_card.playing_card or context.other_card.sort_id); if not e.seen[id] then e.seen[id]=true; e.xchips=e.xchips+BM.inherit_gain(card,0.5); return {message='XChips Up!'} end end
     if context.joker_main then return {xchips=e.xchips} end
 end
 H.heavyleomon = function(card, context)
@@ -917,7 +913,7 @@ H.heavyleomon = function(card, context)
     and context.new_level > context.old_level
     and not context.blueprint
     and BM.is_least_played_hand(context.scoring_name) then
-        e.xchips = e.xchips + 0.25
+        e.xchips = e.xchips + BM.inherit_gain(card, 0.3)
 
         return {
             message = 'XChips Up!'
@@ -950,25 +946,12 @@ H.ikkakumon = function(card,context) if context.joker_main then local n=0; for _
 H.shellmon = function(card,context) if context.setting_blind and context.main_eval and not context.blueprint then BM.add_playing_card{area=G.deck, enhancement='m_stone'}; return {message='Stone Card!'} end end
 H.seadramon = function(card,context) if context.individual and context.cardarea==G.play and BM.is_face(context.other_card) then return {chips=30} end end
 H.zudomon = function(card, context)
-    if not context.joker_main and not context.debuffed_hand then return end
-    local triggered = G.GAME.blind and G.GAME.blind.triggered
-    if context.debuffed_hand then
-        if triggered then return {dollars = 8} end
-        return
-    end
-    local ikkakumon = H.ikkakumon(card, context)
-    local crabmon = H.crabmon(card, context)
-    local gomamon = H.gomamon(card, context)
-    local chips = (ikkakumon and ikkakumon.chips or 0)
-        + (crabmon and crabmon.chips or 0)
-        + (gomamon and gomamon.chips or 0)
-        + (triggered and 100 or 0)
-    if triggered then return {chips = chips, dollars = 8} end
-    if chips > 0 then return {chips = chips} end
+    if context.joker_main then return {chips = 200} end
+    if context.after and context.main_eval and SMODS.last_hand_score and BM.big(G.GAME.chips) + BM.big(SMODS.last_hand_score) >= BM.big(G.GAME.blind.chips) then return {dollars = 8} end
 end
 
 H.marinebullmon = function(card,context) if context.joker_main then local n=BM.count_deck_enhancement('m_stone'); if n>0 then return {chips=25*n} end end end
-H.megaseadramon = function(card,context) if context.individual and context.cardarea==G.play and BM.is_face(context.other_card) and not context.blueprint then context.other_card.ability.perma_bonus=(context.other_card.ability.perma_bonus or 0)+30; return {chips=30,message='+30 Permanent Chips'} end end
+H.megaseadramon = function(card,context) if context.individual and context.cardarea==G.play and BM.is_face(context.other_card) and not context.blueprint then context.other_card.ability.perma_bonus=(context.other_card.ability.perma_bonus or 0)+40; return {chips=40,message='+40 Permanent Chips'} end end
 H.vikemon = simple_chips(1100)
 H.hydramon = function(card,context)
     local inherited=H.marinebullmon(card,context)
@@ -3120,7 +3103,7 @@ H.grizzlymon = function(card, context)
                 for j = i + 1, #played do
                     local b = not SMODS.has_no_rank(played[j]) and BM.get_rank(played[j])
                     if b and a + b == target then
-                        e.xchips = (e.xchips or 1) + 0.5
+                        e.xchips = (e.xchips or 1) + BM.inherit_gain(card, 0.5)
                         return {message = 'XChips Up!', colour = G.C.CHIPS}
                     end
                 end
@@ -3239,8 +3222,8 @@ H.elecmon = function(card, context)
         e._elecmon_release =
             nil
 
-        e.stored_chips =
-            e.stored_chips + 10
+        local gain = BM.inherit_gain(card, 10)
+        e.stored_chips = e.stored_chips + gain
 
         if e.elecmon_release_pending then
             e._elecmon_release =
@@ -3259,7 +3242,7 @@ H.elecmon = function(card, context)
         end
 
         return {
-            message = '+10 Stored',
+            message = '+' .. gain .. ' Stored',
             colour = G.C.CHIPS
         }
     end
@@ -3296,14 +3279,14 @@ H.grapleomon = function(card, context)
         e._grapleomon_release =
             nil
 
-        local stored =
-            false
+        local stored = false
+        local gain = BM.inherit_gain(card, 60)
 
         if BM.is_most_played_hand_before_play(
             context.scoring_name
         ) then
             e.stored_chips =
-                e.stored_chips + 60
+                e.stored_chips + gain
 
             stored = true
         end
@@ -3324,7 +3307,7 @@ H.grapleomon = function(card, context)
 
         if stored then
             return {
-                message = '+60 Stored',
+                message = '+' .. gain .. ' Stored',
                 colour = G.C.CHIPS
             }
         end
@@ -3369,7 +3352,7 @@ H.saberleomon = function(card, context)
             context.scoring_name
         ) then
             e.stored_xchips =
-                e.stored_xchips * 2
+                e.stored_xchips * 2 ^ BM.inherit_gain(card, 1)
 
             stored = true
         end
@@ -3592,10 +3575,10 @@ H.omegamon = function(card, context)
     )
     and not context.blueprint then
         e.emult =
-            e.emult + 0.15
+            e.emult + BM.inherit_gain(card, 0.15)
 
         e.xchips =
-            e.xchips + 1
+            e.xchips + BM.inherit_gain(card, 1)
 
         return {
             message = 'Power Up!',

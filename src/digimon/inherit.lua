@@ -1,0 +1,217 @@
+local BM = Balatromon
+BM.inherit_handlers = BM.inherit_handlers or {}
+local H = BM.inherit_handlers
+
+H.koromon = {
+    shop_cost = function(card)
+        if BM.tamer_card_in_lineage(card, 'botamon') then return 1 end
+    end
+}
+
+H.agumon = {
+    calculate = function(card, context)
+        if context.joker_main then return {mult = 2 * G.GAME.current_round.hands_left} end
+    end
+}
+
+H.greymon = {
+    calculate = function(card, context)
+        if context.joker_main then return {mult = 15} end
+    end
+}
+
+H.metalgreymon = {
+    base = function(card, field, initial)
+        local slug = BM.get_card_slug(card)
+        if field == 'xmult' and (slug == 'wargreymon' or slug == 'machinedramon') then return 3 end
+        if field == 'x_wargreymon_emult' and slug == 'wargreymon' then return 1.2 end
+        return initial
+    end
+}
+
+H.tyrannomon = {
+    order = 'after',
+    calculate = function(card, context)
+        if context.joker_main and not context.blueprint then return {xmult = 1.5} end
+    end
+}
+
+H.tsunomon = {
+    calculate = function(card, context)
+        if context.joker_main then return {chips = 30 * G.GAME.current_round.discards_left} end
+    end
+}
+
+H.gabumon = {
+    upgrade = function(card)
+        local count = 0
+        for _, other in ipairs(G.jokers.cards) do
+            if other ~= card and BM.tamer_card_in_lineage(other, 'punimon') then count = count + 1 end
+        end
+        return count
+    end
+}
+
+H.leomon = {
+    care_save = function(card)
+        local e = card.ability.extra
+        e.hunger = 1
+        e.care_mistakes = 0
+        e.care_crisis = nil
+        BM.thrash(card, 'leomon')
+        BM.care_animation(card, 'Protected!', G.C.GREEN)
+        return true
+    end
+}
+
+H.madleomon = {
+    calculate = function(card, context)
+        if context.joker_main then return {chips = 100 * math.max(0, 8 - G.hand.config.card_limit)} end
+    end
+}
+
+H.weregarurumon = {
+    base = function(card, field, initial)
+        if BM.get_card_slug(card) == 'metalgarurumon' then
+            if field == 'xchips' then return 3 end
+            if field == 'x_metalgarurumon_echips' then return 1.2 end
+        end
+        return initial
+    end
+}
+
+H.gigimon = {food = 1}
+
+H.growlmon = {
+    calculate = function(card, context)
+        if context.joker_main then return {mult = G.GAME.hands[context.scoring_name].played} end
+    end
+}
+
+H.monochromon = {wild = 1}
+
+H.megadramon = {
+    calculate = function(card, context)
+        if context.repetition and context.cardarea == G.hand and not context.end_of_round and BM.has_enhancement(context.other_card, 'm_steel') and not context.other_card.debuff and SMODS.pseudorandom_probability(card, 'inherit_megadramon', 1, 3) then return {repetitions = 1} end
+    end
+}
+
+H.gigadramon = {calculate = BM.effect_handlers.gigadramon}
+
+H.mammothmon = {calculate = BM.effect_handlers.mammothmon}
+
+H.triceramon = {
+    base = function(card, field, initial)
+        if field == 'xmult' or field == 'xchips' then return math.max(initial, 2) end
+        if field == 'x_wargreymon_emult' or field == 'x_blackwargreymon_emult' then return math.max(initial, 1.1) end
+        return initial
+    end
+}
+
+H.ludomon = {
+    calculate = function(card, context, state) BM.apply_blind_reduction(card, context, 0.05, true, state) end
+}
+
+H.tialudomon = {calculate = H.ludomon.calculate}
+
+H.knightmon = {
+    calculate = function(card, context)
+        if context.joker_main then return {xmult = 2} end
+    end
+}
+
+H.sakuttomon = {calculate = BM.effect_handlers.sakuttomon}
+
+H.zubamon = {
+    calculate = function(card, context)
+        if context.end_of_round and context.main_eval and not context.blueprint then
+            local count = 0
+            for _, c in ipairs(G.hand.cards) do
+                if BM.has_enhancement(c, 'm_gold') then count = count + 1 end
+            end
+            if count >= 2 then return {dollars = math.floor(count / 2)} end
+        end
+    end
+}
+
+H.duramon = {
+    calculate = function(card, context)
+        if context.repetition and (context.cardarea == G.play or context.cardarea == G.hand) and BM.has_enhancement(context.other_card, 'm_gold') and not context.other_card.debuff and SMODS.pseudorandom_probability(card, 'inherit_duramon', 1, 3) then return {repetitions = 1} end
+    end
+}
+
+H.gomamon = {calculate = BM.effect_handlers.gomamon}
+
+H.crabmon = {calculate = BM.effect_handlers.crabmon}
+
+H.ikkakumon = {calculate = BM.effect_handlers.ikkakumon}
+
+H.shellmon = {
+    calculate = function(card, context)
+        if context.before and context.main_eval and not context.blueprint and not context.retrigger_joker and context.scoring_name == 'High Card' then
+            local c = context.scoring_hand[1]
+            if BM.set_enhancement(c, 'm_stone') then return {message = 'Stone Card!'} end
+        end
+    end
+}
+
+H.seadramon = {
+    calculate = function(card, context)
+        if not (context.individual and context.cardarea == G.play and BM.is_face(context.other_card)) then return end
+        for _, c in ipairs(context.scoring_hand) do
+            if BM.is_face(c) then
+                if c == context.other_card then return {xchips = 2} end
+                return
+            end
+        end
+    end
+}
+
+H.zudomon = {calculate = BM.effect_handlers.zudomon}
+
+function BM.inherit_food(card, amount)
+    for _, slug in ipairs(BM.get_inherited(card)) do amount = amount + (BM.inherited_defs[slug].food or 0) end
+    return amount
+end
+
+function BM.install_inherited_suits()
+    local is_suit = Card.is_suit
+    local evaluate = evaluate_poker_hand
+    local wild
+    local function wild_cards(hand)
+        local count = 0
+        for _, joker in ipairs(BM.active_digimon()) do
+            for _, slug in ipairs(BM.get_inherited(joker)) do count = count + (BM.inherited_defs[slug].wild or 0) end
+        end
+        local cards = {}
+        if count == 0 then return cards end
+        local seen, duplicates = {}, {}
+        for _, card in ipairs(hand) do
+            local identity = BM.native_card_identity(card)
+            if identity and not card.debuff then
+                local suit = identity.suit
+                if seen[suit] then
+                    local all = true
+                    for _, s in ipairs(BM.SUITS) do if not is_suit(card, s) then all = false; break end end
+                    if not all then duplicates[#duplicates + 1] = card end
+                end
+                seen[suit] = true
+            end
+        end
+        for i = #duplicates, math.max(1, #duplicates - count + 1), -1 do cards[duplicates[i]] = true end
+        return cards
+    end
+    function Card:is_suit(suit, ...)
+        if is_suit(self, suit, ...) then return true end
+        if self.debuff then return false end
+        if wild then return wild[self] == true end
+        return G.play and self.area == G.play and wild_cards(G.play.cards)[self] == true or false
+    end
+    evaluate_poker_hand = function(hand)
+        local previous = wild
+        wild = wild_cards(hand)
+        local result = evaluate(hand)
+        wild = previous
+        return result
+    end
+end

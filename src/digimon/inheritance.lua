@@ -2,8 +2,43 @@ local BM = Balatromon
 
 BM.inherited_defs = BM.inherited_defs or {}
 
-function BM.register_inherited(slug, def)
+function BM.register_inherited(slug, text)
+    local def = BM.inherit_handlers[slug]
+    def.text = text
     BM.inherited_defs[slug] = def
+end
+
+local function inherit_profile()
+    return G.PROFILES and G.SETTINGS and G.PROFILES[G.SETTINGS.profile]
+end
+
+function BM.discover_inherited(slug)
+    local profile = inherit_profile()
+    if not profile or not slug then return end
+    profile.balatromon_inherited_discovered = profile.balatromon_inherited_discovered or {}
+    if profile.balatromon_inherited_discovered[slug] then return end
+    profile.balatromon_inherited_discovered[slug] = true
+    G:save_progress()
+end
+
+function BM.is_inherited_discovered(slug)
+    local profile = inherit_profile()
+    return profile and (profile.all_unlocked or (profile.balatromon_inherited_discovered or {})[slug])
+end
+
+function BM.install_inherited_localization()
+    local other = G.localization.descriptions.Other
+    SMODS.process_loc_text(other, BM.PREFIX .. '_inherit_none', {name = 'Inherited Effect', text = {'{C:inactive}None{}'}})
+    SMODS.process_loc_text(other, BM.PREFIX .. '_inherit_locked', {name = 'Inherited Effect', text = {'{C:inactive}Digivolve to discover{}'}})
+    for slug, def in pairs(BM.inherited_defs) do
+        SMODS.process_loc_text(other, BM.PREFIX .. '_inherit_' .. slug, {name = 'Inherited Effect', text = def.text})
+    end
+end
+
+local function add_inherited_tooltip(info_queue, slug)
+    local key = 'none'
+    if BM.inherited_defs[slug] then key = BM.is_inherited_discovered(slug) and slug or 'locked' end
+    info_queue[#info_queue + 1] = {set = 'Other', key = BM.PREFIX .. '_inherit_' .. key}
 end
 
 function BM.get_inherited(card)
@@ -43,6 +78,41 @@ local function state(card, slug)
     return extra.bm_inherited_state[slug]
 end
 
+
+function BM.thrash(card, slug)
+    local e = card.ability.extra
+    local history = e.evolution_history or {}
+    local removed = false
+    for i = #history, 1, -1 do
+        if history[i] == slug then table.remove(history, i); removed = true end
+    end
+    if not removed then return false end
+    local def = BM.inherited_defs[slug]
+    if card._bm_inherited_active and card._bm_inherited_active[slug] then
+        if def and def.on_remove then def.on_remove(card, state(card, slug)) end
+        card._bm_inherited_active[slug] = nil
+    end
+    if e.bm_inherited_state then e.bm_inherited_state[slug] = nil end
+    if def and def.shop_cost then BM.refresh_planet_shop_costs() end
+    return true
+end
+
+function BM.inherit_gain(card, amount)
+    local times = 1
+    for _, slug in ipairs(BM.get_inherited(card)) do
+        local def = BM.inherited_defs[slug]
+        if def.upgrade then times = times + def.upgrade(card) end
+    end
+    return amount * times
+end
+
+function BM.inherited_care_save(card)
+    for _, slug in ipairs(BM.get_inherited(card)) do
+        local def = BM.inherited_defs[slug]
+        if def.care_save and def.care_save(card) then return true end
+    end
+    return false
+end
 
 function BM.install_inherited_effects()
     if BM._inherited_installed then return end
@@ -118,6 +188,8 @@ function BM.install_inherited_effects()
         return on_remove(card, slug)
     end
 
+    BM.install_inherited_suits()
+    BM.install_inherited_localization()
     BM.install_inherited_tooltips()
 end
 
@@ -174,6 +246,7 @@ function BM.install_inherited_tooltips()
         center.loc_vars = function(self, info_queue, card)
             local result = old_loc_vars and old_loc_vars(self, info_queue, card) or {}
             if card and card.config and card.config.center.key == self.key then
+                if info_queue then add_inherited_tooltip(info_queue, BM.get_card_slug(card)) end
                 local key = result.key or self.key
                 local loc, values = description(card, key, result.vars)
                 if loc then

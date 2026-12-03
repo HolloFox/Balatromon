@@ -180,8 +180,9 @@ BM.x_antibody_effects.greymon = function(card, context, base)
         BM.emult(card, 1.3)
     end
 
-    if context.end_of_round then
-        return base()
+    if context.end_of_round and context.main_eval and not context.blueprint then
+        BM.reroll_target(card, 'target_rank', BM.deck_ranks(), 'greymon_rank')
+        return BM.target_change_return(card, 'Target: ' .. BM.rank_name(e.target_rank), G.C.ATTENTION)
     end
 end
 
@@ -422,7 +423,7 @@ BM.x_antibody_effects.garurumon = function(card, context, base)
     end
 
     if context.before and context.main_eval and not context.blueprint and x_has_scoring_face(context.scoring_hand) then
-        e.x_garurumon_chips = e.x_garurumon_chips + 0.5
+        e.x_garurumon_chips = e.x_garurumon_chips + BM.inherit_gain(card, 0.5)
 
         return { message = 'X' .. tostring(e.x_garurumon_chips) .. ' Chips', colour = G.C.CHIPS }
     end
@@ -442,7 +443,7 @@ BM.x_antibody_effects.leomon = function(card, context, base)
     end
 
     if context.before and context.main_eval and not context.blueprint and BM.contains_hand(context, e.target_hand) then
-        e.x_leomon_chips = e.x_leomon_chips + 0.5
+        e.x_leomon_chips = e.x_leomon_chips + BM.inherit_gain(card, 0.5)
 
         return { message = 'X' .. tostring(e.x_leomon_chips) .. ' Chips', colour = G.C.CHIPS }
     end
@@ -472,7 +473,7 @@ BM.x_antibody_effects.weregarurumon = function(card, context, base)
 
         e._x_weregarurumon_upgraded = true
 
-        e.x_weregarurumon_chips = e.x_weregarurumon_chips + 0.75
+        e.x_weregarurumon_chips = e.x_weregarurumon_chips + BM.inherit_gain(card, 0.75)
 
         return { message = 'X' .. tostring(e.x_weregarurumon_chips) .. ' Chips', colour = G.C.CHIPS }
     end
@@ -516,7 +517,7 @@ BM.x_antibody_effects.metalgarurumon = function(card, context, base)
                     id
                 ] = true
 
-                e.x_metalgarurumon_echips = e.x_metalgarurumon_echips + 0.05
+                e.x_metalgarurumon_echips = e.x_metalgarurumon_echips + BM.inherit_gain(card, 0.05)
 
                 return {
                     message = '^' .. tostring(e.x_metalgarurumon_echips) .. ' Chips',

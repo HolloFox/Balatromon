@@ -712,11 +712,20 @@ local poromon_line = {
     phoenixmon = true, valkyrimon = true,
 }
 
+function BM.vikemon_size(card, hands)
+    local e = card.ability.extra
+    local size = math.max(0, hands or 0)
+    local change = (e.vikemon_size or 0) - size
+    if change ~= 0 then G.hand:change_size(change) end
+    e.vikemon_size = size
+end
+
 function BM.has_passive_deck_effect(slug)
     return slug == 'pururumon'
         or slug == 'poromon'
         or poromon_line[slug]
         or slug == 'herculeskabuterimon'
+        or slug == 'vikemon'
 end
 
 function BM.apply_passive_deck_effect(card, slug)
@@ -736,6 +745,9 @@ function BM.apply_passive_deck_effect(card, slug)
 
     elseif slug == 'poromon' or poromon_line[slug] then
         SMODS.change_discard_limit(1)
+
+    elseif slug == 'vikemon' then
+        BM.vikemon_size(card, G.GAME.current_round.hands_left)
 
     elseif slug == 'herculeskabuterimon' then
         e.hercules_spectral_rate =
@@ -776,6 +788,9 @@ function BM.remove_passive_deck_effect(card, slug)
     elseif applied_slug == 'halsemon' then
         G.GAME.round_resets.discards = G.GAME.round_resets.discards - 3
         G.hand:change_size(1)
+
+    elseif applied_slug == 'vikemon' then
+        BM.vikemon_size(card, 0)
 
     elseif applied_slug == 'herculeskabuterimon' then
         local rate =
@@ -2730,6 +2745,8 @@ function BM.care_tick(card, context)
         and guarded then
             e.care_mistakes = 2
             BM.care_animation(card, 'Protected!', G.C.GREEN)
+        elseif old_mistakes < 3 and e.care_mistakes >= 3 and BM.inherited_care_save(card) then
+            return
         elseif e.care_mistakes > old_mistakes then
             BM.bad_care_animation(
                 card,
@@ -2772,6 +2789,7 @@ function BM.care_tick(card, context)
             return
         end
 
+        if BM.inherited_care_save(card) then return end
         local slug =
             BM.get_card_slug(card)
 
@@ -2929,13 +2947,14 @@ function BM.copy_joker(target, strip_negative)
     })
 end
 
-function BM.apply_blind_reduction(card, context, amount, bosses)
+function BM.apply_blind_reduction(card, context, amount, bosses, state)
     if not (context.setting_blind and context.main_eval and not context.blueprint) then return end
     if BM.is_boss() and not bosses then return end
     if not G.GAME.blind or not G.GAME.blind.chips then return end
     local mark = tostring(G.GAME.round_resets.ante) .. ':' .. tostring(G.GAME.blind.name)
-    if card.ability.extra.last_reduced_blind == mark then return end
-    card.ability.extra.last_reduced_blind = mark
+    state = state or card.ability.extra
+    if state.last_reduced_blind == mark then return end
+    state.last_reduced_blind = mark
     local chips = BM.floor(BM.big(G.GAME.blind.chips) * BM.big(1 - amount))
     G.GAME.blind.chips = chips >= BM.big(1) and chips or BM.big(1)
     G.GAME.blind.chip_text = number_format(G.GAME.blind.chips)

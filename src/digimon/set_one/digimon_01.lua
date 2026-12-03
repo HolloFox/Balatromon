@@ -77,15 +77,8 @@ do
     }
     BM.joker_defs[slug] = {name = 'Koromon', stage = stage, evolves_to = 'Agumon', effect = '+4 Mult'}
     BM.register_inherited(slug, {
-        text = {
-            'Digimon from the {C:attention}Botamon{} line',
-            'cost {C:money}$1{} less in shops',
-        },
-        shop_cost = function(card)
-            if BM.tamer_card_in_lineage(card, 'botamon') then
-                return 1
-            end
-        end
+        'Digimon from the {C:attention}Botamon{} line',
+        'cost {C:money}$1{} less in shops',
     })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
@@ -130,14 +123,7 @@ do
     }
     BM.joker_defs[slug] = {name = 'Agumon', stage = stage, evolves_to = 'Greymon, Tyrannomon, Numemon, Veedramon', effect = '+8 Mult'}
     BM.register_inherited(slug, {
-        text = {
-            '{C:mult}+2{} Mult for each remaining hand',
-        },
-        calculate = function(card, context)
-            if context.joker_main then
-                return {mult = 2 * G.GAME.current_round.hands_left}
-            end
-        end
+        '{C:mult}+2{} Mult for each remaining hand',
     })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
@@ -151,8 +137,7 @@ do
         key = slug,
         loc_txt = {name = 'Greymon', text = {
             {
-                '{X:mult,C:white}X2{} Mult if played hand contains {C:attention}#4#{}',
-                '{C:inactive}(rank changes at end of round){}',
+                '{C:mult}+16{} Mult',
             },
             {BM.care_status_text(stage)}
         }},
@@ -165,7 +150,7 @@ do
         balatromon_stage = stage, balatromon_evolves_to = 'MetalGreymon, SkullGreymon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
-            local target_rank=card and BM.ensure_target(card,'target_rank',BM.deck_ranks(),'greymon_rank') or e.target_rank or 14
+            local target_rank=card and BM.has_x_antibody(card) and BM.ensure_target(card,'target_rank',BM.deck_ranks(),'greymon_rank') or e.target_rank or 14
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0,
 elements = {BM.care_bars(e, stage)},BM.rank_name(target_rank)}}
         end,
@@ -181,7 +166,8 @@ elements = {BM.care_bars(e, stage)},BM.rank_name(target_rank)}}
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Greymon', stage = stage, evolves_to = 'MetalGreymon, SkullGreymon', effect = 'X2 Mult if played hand contains [Rank] (rank changes at end of round)'}
+    BM.joker_defs[slug] = {name = 'Greymon', stage = stage, evolves_to = 'MetalGreymon, SkullGreymon', effect = '+16 Mult'}
+    BM.register_inherited(slug, {'{C:mult}+15{} Mult'})
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -222,6 +208,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'MetalGreymon', stage = stage, evolves_to = 'WarGreymon, Machinedramon', effect = 'X3 Mult'}
+    BM.register_inherited(slug, {
+        'This Digimon start with ',
+        '{X:mult,C:white}X3{} Mult',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -276,7 +266,7 @@ do
         key = slug,
         loc_txt = {name = 'Tyrannomon', text = {
             {
-                '{X:mult,C:white}X2{} Mult if played hand contains {V:1}#4#{}',
+                '{X:mult,C:white}X2.5{} Mult if played hand contains {V:1}#4#{}',
                 '{C:inactive}(suit changes at end of round){}',
             },
             {BM.care_status_text(stage)}
@@ -306,7 +296,10 @@ elements = {BM.care_bars(e, stage)},target_suit, colours={(G.C.SUITS and G.C.SUI
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Tyrannomon', stage = stage, evolves_to = 'MetalGreymon, SkullGreymon', effect = 'X2 Mult if played hand contains [Suit] (suit changes at end of round)'}
+    BM.joker_defs[slug] = {name = 'Tyrannomon', stage = stage, evolves_to = 'MetalGreymon, SkullGreymon', effect = 'X2.5 Mult if played hand contains [Suit] (suit changes at end of round)'}
+    BM.register_inherited(slug, {
+        'Additional {X:mult,C:white}X1.5{} Mult',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
