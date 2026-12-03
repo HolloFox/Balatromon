@@ -4,6 +4,8 @@ BM.MOD_ID = 'Balatromon'
 BM.PREFIX = 'DigiMeel'
 BM.MOD = BM.MOD or SMODS.current_mod
 
+BM.x_antibody_effects = {}
+
 BM.big = function(n) return to_big and to_big(n) or n end
 BM.floor = function(n)
     if type(n) == 'number' then return math.floor(n) end
@@ -19,6 +21,7 @@ SMODS.current_mod.optional_features = function()
     return {
         retrigger_joker = true,
         post_trigger = true,
+        quantum_enhancements = true,
         cardareas = {
             discard = true,
             deck = true,
@@ -36,6 +39,13 @@ SMODS.Atlas {
 SMODS.Atlas {
     key = 'Joker_2nd',
     path = 'DigiMeel_Joker_2nd.png',
+    px = 71,
+    py = 95,
+}
+
+SMODS.Atlas {
+    key = 'Joker_3rd',
+    path = 'DigiMeel_Joker_3rd.png',
     px = 71,
     py = 95,
 }
@@ -123,6 +133,20 @@ SMODS.Atlas {
 SMODS.Atlas {
     key = 'Tamer',
     path = 'DigiMeel_Tamer.png',
+    px = 71,
+    py = 95
+}
+
+SMODS.Atlas {
+    key = 'Tamer_Story',
+    path = 'DigiMeel_Tamer_Story.png',
+    px = 71,
+    py = 95
+}
+
+SMODS.Atlas {
+    key = 'Tamer_World',
+    path = 'DigiMeel_Tamer_World.png',
     px = 71,
     py = 95
 }
@@ -515,18 +539,22 @@ assert(SMODS.load_file('src/compat/element_compat.lua'))()
 assert(SMODS.load_file('src/core/rarities.lua'))()
 assert(SMODS.load_file('src/digimon/evolution.lua'))()
 assert(SMODS.load_file('src/digimon/evolution_2.lua'))()
+assert(SMODS.load_file('src/digimon/evolution_3.lua'))()
 assert(SMODS.load_file('src/digimon/progress.lua'))()
 assert(SMODS.load_file('src/digimon/inheritance.lua'))()
 assert(SMODS.load_file('src/items/digi_items.lua'))()
 assert(SMODS.load_file('src/digimon/effects.lua'))()
 assert(SMODS.load_file('src/digimon/effects_2.lua'))()
+assert(SMODS.load_file('src/digimon/effects_3.lua'))()
 assert(SMODS.load_file('src/digimon/inherit.lua'))()
 assert(SMODS.load_file('src/digimon/inherit_2.lua'))()
+assert(SMODS.load_file('src/digimon/inherit_3.lua'))()
 assert(SMODS.load_file('src/gameplay/poker_hands.lua'))()
 assert(SMODS.load_file('src/digimon/royal_knights.lua'))()
 assert(SMODS.load_file('src/digimon/jokers.lua'))()
 load_lua_folder('src/digimon/set_one')
 load_lua_folder('src/digimon/set_two')
+load_lua_folder('src/digimon/set_three')
 assert(SMODS.load_file('src/digimon/attributes.lua'))()
 assert(SMODS.load_file('src/appmon/appmon.lua'))()
 assert(SMODS.load_file('src/appmon/appmon_effect.lua'))()

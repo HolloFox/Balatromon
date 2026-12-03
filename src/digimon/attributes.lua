@@ -6,7 +6,7 @@ BM.register_attribute('Data', {badge_colour = HEX('6495FF')})
 BM.register_attribute('Free', {badge_colour = HEX('646464')})
 BM.register_attribute('None', {badge_colour = HEX('4F4F4F')})
 
-BM.digimon_attributes = {
+local pending_digimon_attributes = {
     aeroveedramon = 'Vaccine',
     agumon = 'Vaccine',
     akatorimon = 'Data',
@@ -285,6 +285,14 @@ BM.digimon_attributes = {
     shivamon = 'Vaccine',
 }
 
+-- allow the Joker.lua to register the attribute and merge tables
+BM.digimon_attributes  = BM.digimon_attributes or {}
+for digimon, attribute in pairs(pending_digimon_attributes) do
+    BM.digimon_attributes[digimon] = attribute
+end
+
 for slug, attribute in pairs(BM.digimon_attributes) do
-    SMODS.Centers[BM.center_key(slug)].balatromon_attribute = attribute
+    if SMODS.Centers[BM.center_key(slug)] then 
+        SMODS.Centers[BM.center_key(slug)].balatromon_attribute = attribute
+    end
 end
