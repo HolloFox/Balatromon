@@ -64,8 +64,6 @@ SMODS.UndiscoveredSprite {
 }
 
 
-
-
 function BM.is_tamer(card)
     local center =
         card
@@ -332,11 +330,9 @@ local function retriggerable_digimon_context(
         return false
     end
 
-    if context.end_of_round
-    or context.setting_blind
+    if context.setting_blind
     or context.ending_shop
     or context.using_consumeable
-    or context.discard
     or context.pre_discard
     or context.first_hand_drawn
     or context.selling_card
@@ -350,12 +346,24 @@ local function retriggerable_digimon_context(
 
     return
         context.joker_main
+        or context.end_of_round
+        or context.discard
         or context.before
         or context.after
         or context.individual
         or context.repetition
         or context.remove_playing_cards
         or context.destroying_card
+end
+
+local function csv_to_table(csv)
+    local result = {}
+
+    for value in string.gmatch(csv, "[^,]+") do
+        table.insert(result, value)
+    end
+
+    return result
 end
 
 local function tamer_calculate(
@@ -372,17 +380,29 @@ local function tamer_calculate(
         and BM.is_digimon(
             context.other_card
         )
-        and BM.tamer_card_in_lineage(
-            context.other_card,
-            root
-        )
         and retriggerable_digimon_context(
             context.other_context
         ) then
-            return {
-                repetitions = 1,
-                message = 'Go!'
-            }
+
+
+            local digimon = csv_to_table(root)
+            local repetitions = 0
+
+            for _, value in ipairs(digimon) do
+                if BM.tamer_card_in_lineage(
+                    context.other_card,
+                    value
+                ) then
+                    repetitions = repetitions + 1
+                end    
+            end
+            
+            if repetitions > 0 then
+                return {
+                    repetitions = repetitions,
+                    message = 'Go!'
+                }
+            end
         end
 
         if effect then
@@ -779,6 +799,73 @@ local function kari_effect(
     end
 end
 
+local function story_effect(card, context)
+    -- When Digimon is sold, check the Stage
+    if context.selling_card and context.card and context.card.config.center and context.card.config.center.balatromon_stage then
+        local sold_joker = context.card
+        local stage = sold_joker.config.center.balatromon_stage
+        local amount = 0
+        if stage == 'Fresh' then
+            amount = 1
+        elseif stage == 'In-Training' then
+            amount = 1
+        elseif stage == 'Rookie' then
+            amount = 2
+        elseif stage == 'Champion' or stage == 'Rare' then
+            amount = 3
+        elseif stage == 'Ultimate' or stage == 'Mega' or stage == 'Beyond' then
+            amount = 4
+        end
+
+        if amount > 0 then
+            local made=0
+            for _=1,amount do 
+                local consumable = SMODS.create_card({
+                    key = 'c_DigiMeel_playball',
+                    area = G.consumeables,
+                    edition = 'e_negative'
+                })
+
+                if consumable then
+                    consumable.sell_cost = 0
+                    G.consumeables:emplace(consumable)
+                end
+                made=made+1
+            end
+            if made>0 then return {message='Load Enhancement!'} end
+        end
+    end
+end
+
+local function yuki_effect(card, context)
+    story_effect(card,context)
+end
+
+local function aiba_effect(card, context)
+    story_effect(card,context)
+end
+
+local function keisuku_effect(card, context)
+    story_effect(card,context)
+end
+
+local function kyoko_effect(card, context)
+    story_effect(card,context)
+end
+
+local function nokia_effect(card, context)
+    -- do nothing as is Punimon and Botamon line
+end
+
+local function mirei_effect(card, context)
+    -- do nothing as Angewomon and LadyDevimon line
+end
+
+
+local function rina_effect(card, context)
+    -- TBD
+end
+
 local TAMERS = {
     {
         key = 'tai',
@@ -971,14 +1058,185 @@ local TAMERS = {
                 'in the {C:attention}YukimiBotamon Line{} once'
             }
         }
-    }
+    },
+
+    {
+        key = 'dan_and_kanan_yuki',
+        name = 'Dan & Kanan Yuki',
+        atlas = 'Tamer_Story',
+        pos = {
+            x = 0,
+            y = 0
+        },
+        root = '-',
+        effect = yuki_effect,
+
+        text = {
+            {
+                'You can peek at the next 3 cards',
+            },
+            {
+                '{C:inactive}Passive:(Applies Digimon Story Effect){}',
+                'Sold Digimon Jokers give negative playball scaling with stage'
+            }
+        }
+    },
+    {
+        key = 'takumi_and_ami_aiba',
+        name = 'Takumi and Ami Aiba',
+        atlas = 'Tamer_Story',
+        pos = {
+            x = 1,
+            y = 0
+        },
+        root = '-',
+        effect = aiba_effect,
+
+        text = {
+            {
+                'Retriggers cards with the Glitch Seal',
+            },
+            {
+                '{C:inactive}Passive:(Applies Digimon Story Effect){}',
+                'Sold Digimon Jokers give negative playball scaling with stage'
+            }
+        }
+    },
+    {
+        key = 'kyoko_kuremi',
+        name = 'Kyoko Kuremi',
+        atlas = 'Tamer_Story',
+        pos = {
+            x = 2,
+            y = 0
+        },
+        root = '-',
+        effect = kyoko_effect,
+
+        text = {
+            {
+                '?',
+            },
+            {
+                '{C:inactive}Passive:(Applies Digimon Story Effect){}',
+                'Sold Digimon Jokers give negative playball scaling with stage'
+            }
+        }
+    },
+    {
+        key = 'nokia_shiramine',
+        name = 'Nokia Shiramine',
+        atlas = 'Tamer_Story',
+        pos = {
+            x = 3,
+            y = 0
+        },
+        root = 'punimon,botamon',
+        effect = nokia_effect,
+
+        text = {
+            {
+                '{C:inactive}Passive:{} Retrigger all Digimon',
+                'in the {C:attention}Punimon Line{} once'
+            },
+            {
+                '{C:inactive}Passive:{} Retrigger all Digimon',
+                'in the {C:attention}Botamon Line{} once'
+            }
+        }
+    },
+    {
+        key = 'rina_shinomiya',
+        name = 'Rina Shinomiya',
+        atlas = 'Tamer_Story',
+        pos = {
+            x = 4,
+            y = 0
+        },
+        root = 'chibomon',
+        effect = rina_effect,
+
+        text = {
+            {
+                'Decode: '
+            },
+            {
+                '{C:inactive}Passive:{} Retrigger all Digimon',
+                'in the {C:attention}Chibomon Line{} once'
+            }
+        }
+    },
+    {
+        key = 'Mirei Mikagura',
+        name = 'Mirei Mikagura',
+        atlas = 'Tamer_Story',
+        pos = {
+            x = 0,
+            y = 1
+        },
+        root = 'yukimibotamon,relemon',
+        effect = mirei_effect,
+
+        text = {
+            {
+                '{C:inactive}Passive:{} Retrigger all Digimon',
+                'in the {C:attention}yukimibotamon Line{} once'
+            },
+            {
+                '{C:inactive}Passive:{} Retrigger all Digimon',
+                'in the {C:attention}relemon Line{} once'
+            }
+        }
+    },
+    {
+        key = 'keisuke_amasawa',
+        name = 'Keisuke Amasawa',
+        atlas = 'Tamer_Story',
+        pos = {
+            x = 1,
+            y = 1
+        },
+        root = '-',
+        effect = keisuku_effect,
+
+        text = {
+            {
+                'Retriggers cards with Signal Enhancement',
+            },
+            {
+                '{C:inactive}Passive:(Applies Digimon Story Effect){}',
+                'Sold Digimon Jokers give negative playball scaling with stage'
+            }
+        }
+    },
+    {
+        key = 'takuto_and_shiki',
+        name = 'Takuto and Shiki',
+        atlas = 'Tamer_World',
+        pos = {
+            x = 0,
+            y = 0
+        },
+        root = '-',
+        effect = yuki_effect,
+
+        text = {
+            {
+                'End of round, First 2 digimon on the left gain an additional bond',
+            },
+            {
+                '{C:inactive}Passive:(Applies Digimon World Effect){}',
+                'TBD'
+            }
+        }
+    },
 }
 
 for _, def in ipairs(TAMERS) do
     SMODS.Consumable {
         set = 'Tamer',
         key = def.key,
-        atlas = 'Tamer',
+        atlas = def.atlas or 'Tamer',
         pos = def.pos,
 
         discovered = false,

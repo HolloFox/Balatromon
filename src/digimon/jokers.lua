@@ -11,6 +11,12 @@ BM.digimon_costs = {
     Beyond = 18,
 }
 
+BM.x_antibody_viable = {}
+BM.x_antibody_extra_evolutions = {}
+BM.x_antibody_tooltips = {}
+BM.x_antibody_forms = {}
+BM.digimon_attributes = {}
+
 function BM.register_digimon(def)
     local slug, stage = def.slug, def.stage
     local extra = {hunger = 1, bond = 0, care_mistakes = 0, care_rounds = 0}
@@ -127,12 +133,39 @@ function BM.register_digimon(def)
         end,
     }
 
+    if def.x_antibody == true then
+        BM.x_antibody_viable[slug] = true
+        if def.x_evolutions then BM.x_antibody_extra_evolutions[slug] = def.x_evolutions end
+        BM.x_antibody_tooltips[slug] = def.x_antibody_tooltip
+        if BM.x_antibody_tooltips[slug] then -- Inherit tooltip values if not supplied
+        BM.x_antibody_tooltips[slug].name = BM.x_antibody_tooltips[slug].name or (def.name .. ' X') 
+            BM.x_antibody_tooltips[slug].stage = BM.x_antibody_tooltips[slug].stage or stage 
+        end
+        BM.x_antibody_forms[slug] = def.x_antibody_form
+    end
+
+    if def.artist_badge ~= nil then
+        -- add artist badge
+    end
+
+    if def.x_artist_badge ~= nil then
+        -- add artist bade for x form
+    end
+
+    -- register inheritence if given
+    if def.inherited then BM.register_inherited(slug,def.inherited) end
+
+    -- register evolution rules
+    BM.evolution_rules[slug] = def.evolution_rules
+
+    local center_key = 'j_' .. SMODS.current_mod.prefix .. '_' .. slug
     BM.joker_defs[slug] = {
         name = def.name,
         stage = stage,
         evolves_to = def.evolves_to,
         effect = def.effect,
-        natural_x = def.natural_x == true
+        natural_x = def.natural_x == true,
+        center = center_key
     }
 
     local weight = BM.stage_shop_weight(stage)
