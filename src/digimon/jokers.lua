@@ -151,9 +151,6 @@ function BM.register_digimon(def)
         -- add artist bade for x form
     end
 
-    -- register inheritence if given
-    if def.inherited then BM.register_inherited(slug,def.inherited) end
-
     -- register evolution rules
     BM.evolution_rules[slug] = def.evolution_rules
 

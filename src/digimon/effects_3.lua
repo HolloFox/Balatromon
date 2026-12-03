@@ -19,38 +19,113 @@ local has_enhancement = function(card, enhancement, recursive)
 end
 
 --#region Argomon Line
-H.argomon_fresh = function(card, context)
+local function times_argomon_triggered()
+    return G.GAME and G.GAME.argomon_triggers or 0
+end
 
+local function increment_argomon()
+    G.GAME.argomon_triggers = times_argomon_triggered() + 1
+end
+
+BM.infected_tally = function()
+    local infected_tally = 0
+    
+    if not G or not G.playing_cards then
+        return infected_tally
+    end
+
+    for _, playing_card in ipairs(G.playing_cards) do
+        if BM.get_playing_attribute(playing_card) == 'Virus' then
+            infected_tally = infected_tally + 1
+        end
+    end
+    return infected_tally
+end
+
+BM.argomon_tally = function()
+    if not G then
+        return 0
+    end
+
+    return #SMODS.find_card("j_DigiMeel_argomon_fresh", true) 
+    + #SMODS.find_card("j_DigiMeel_argomon_in_training", true) 
+    + #SMODS.find_card("j_DigiMeel_argomon_rookie", true) 
+    + #SMODS.find_card("j_DigiMeel_argomon_champion", true) 
+    + #SMODS.find_card("j_DigiMeel_argomon_ultimate", true) 
+    + #SMODS.find_card("j_DigiMeel_argomon_mega", true) 
+end
+
+H.argomon_fresh = function(card, context)
+    if context.end_of_round and context.main_eval and BM.is_boss() and not context.blueprint then
+        local made=0
+        for _=1,2 do 
+            local card = SMODS.add_card {
+                set = 'Tarot',
+                key = 'c_empress',
+                edition = 'e_negative',
+                area = G.consumeables
+            }
+
+            if card then
+                BM.set_attributed_consumable(card, 'Virus') 
+                made=made+1
+            end
+        end
+        if made>0 then 
+            increment_argomon()
+            return {message='Created!'} 
+        end
+    end
 end
 
 H.argomon_in_training = function(card, context)
-    local inherited = H.argomon_fresh(card,context)
-
-    return inherited
+    if context.joker_main then 
+        increment_argomon()
+        card.ability.extra.chips = card.ability.extra.chips or 2
+        return {
+            chips = card.ability.extra.chips * BM.infected_tally()
+        }
+    end
 end
 
 H.argomon_rookie = function(card, context)
-    local inherited = H.argomon_in_training(card,context)
-
-    return inherited
+    if context.individual and context.cardarea==G.play and not context.other_card.debuff and not context.blueprint then
+        if BM.get_playing_attribute(context.other_card) == 'Virus' and SMODS.pseudorandom_probability(card,'argomon_rookie',1,4) then
+            BM.feed(card, BM.inherit_food(card, 1))
+            increment_argomon()
+            return { message='Nom!' }
+        end
+    end
 end
 
 H.argomon_champion = function(card, context)
-    local inherited = H.argomon_rookie(card,context)
-
-    return inherited
+    if context.joker_main then 
+        increment_argomon()
+        card.ability.extra.mult = card.ability.extra.mult or 1
+        return {
+            mult = math.max(1,card.ability.extra.mult * (BM.infected_tally() + BM.argomon_tally()))
+        }
+    end
 end
 
 H.argomon_ultimate = function(card, context)
-    local inherited = H.argomon_champion(card,context)
-
-    return inherited
+    if context.end_of_round and context.main_eval then
+        increment_argomon()
+        SMODS.add_card({
+            key = BM.center_key('argomon_fresh'),
+            area = G.jokers,
+            bypass_limit = true
+        })
+    end
 end
 
 H.argomon_mega = function(card, context)
-    local inherited = H.argomon_ultimate(card,context)
-
-    return inherited
+    if context.joker_main then 
+        increment_argomon()
+        return {
+            xmult = 1 + 0.1 * (G.GAME.argomon_triggers or 0)
+        }
+    end
 end
 --#endregion
 

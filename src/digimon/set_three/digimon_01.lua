@@ -9,15 +9,15 @@ BM.register_digimon({
     stage = 'Fresh',
     attribute = 'None',
     evolves_to = 'Argomon In Training',
-    evolution_rules = {argomon_in_training = {note = "Standard route"}},
     atlas = atlas,
     pos = {x = 0, y = 0},
     extra = {}, -- Replace with actual extra info
     text = {
         'End of Boss Blind creat 2 Negative Empress with Virus Attribute'
     },
+    inherit = {'End of Boss Blind creat 2 Negative Empress with Virus Attribute'},
     -- dynamic_vars = function(card, e) return {e.virus_mult or 0} end, -- Replace with actual dynamic vars
-    effect = 'End of Boss Blind creat 2 Negative Empress with Virus Attribute'
+    effect = 'End of Boss Blind creat 2 Negative Empress with Virus Attribute',
 })
 
 BM.register_digimon({
@@ -28,12 +28,17 @@ BM.register_digimon({
     evolves_to = 'Argomon Rookie',
     atlas = atlas,
     pos = {x = 1, y = 0},
-    extra = {}, -- Replace with actual extra info
+    extra = {
+        chips = 5,
+    }, -- Replace with actual extra info
     text = {
-        ''
+        '{C:chips}+5{} chips per infected card in your full deck',
+        '{C:inactive}(Currently {C:chips}+#4#{} {C:inactive}Chips){}'
     },
+    dynamic_vars = function() return {5 * BM.infected_tally()} end,
+    inherit = { '{C:chips}+5{} chips per infected card in your full deck' },
     -- dynamic_vars = function(card, e) return {e.virus_mult or 0} end, -- Replace with actual dynamic vars
-    effect = ''
+    effect = '+5 chips per infected card in your full deck'
 })
 
 BM.register_digimon({
@@ -46,10 +51,11 @@ BM.register_digimon({
     pos = {x = 2, y = 0},
     extra = {}, -- Replace with actual extra info
     text = {
-        ''
+        'Scoring Infected cards have {C:green}1 in 4{} chance to reduce Hunger'
     },
+    inherit = {'Scoring Infected cards have {C:green}1 in 4{} chance to reduce Hunger'},
     -- dynamic_vars = function(card, e) return {e.virus_mult or 0} end, -- Replace with actual dynamic vars
-    effect = ''
+    effect = 'Scoring Infected cards have 1 in 4 chance to reduce Hunger'
 })
 
 
@@ -61,12 +67,17 @@ BM.register_digimon({
     evolves_to = 'Argomon Ultimate',
     atlas = atlas,
     pos = {x = 3, y = 0},
-    extra = {}, -- Replace with actual extra info
+    extra = {
+        mult = 1,
+    }, -- Replace with actual extra info
     text = {
-        ''
+        '{C:mult}+1{} mult for each argomon and Infected card owned',
+        '{C:inactive}(Currently {C:mult}+#4#{} {C:inactive}Mult){}'
     },
     -- dynamic_vars = function(card, e) return {e.virus_mult or 0} end, -- Replace with actual dynamic vars
-    effect = ''
+    dynamic_vars = function() return {math.max(1,BM.infected_tally() + BM.argomon_tally())} end,
+    inherit = {'{C:mult}+1{} mult for each argomon and Infected card owned'},
+    effect = '+1 mult for each argomon and Infected card owned'
 })
 
 BM.register_digimon({
@@ -79,10 +90,12 @@ BM.register_digimon({
     pos = {x = 4, y = 0},
     extra = {}, -- Replace with actual extra info
     text = {
-        ''
+        'Creates a fresh Argomon at end of round',
+        '{C:inactive}Room is not needed, ALL WILL BE CONSUMED{}'
     },
     -- dynamic_vars = function(card, e) return {e.virus_mult or 0} end, -- Replace with actual dynamic vars
-    effect = ''
+    inherit = {'Creates a fresh Argomon at end of round'},
+    effect = 'Creates a fresh Argomon at end of round'
 })
 
 BM.register_digimon({
@@ -95,10 +108,15 @@ BM.register_digimon({
     pos = {x = 5, y = 0},
     extra = {}, -- Replace with actual extra info
     text = {
-        ''
+        '{X:mult,C:white}X0.1{} Mult for every {C:attention}Argomon Trigger{}',
+        'that has occured this run',
+        '{C:inactive}(Currently {X:mult,C:white}x#4#{} {C:inactive}Mult){}'
     },
+    dynamic_vars = function()
+        return {1 + 0.1 * (G.GAME and G.GAME.argomon_triggers or 0)}
+    end,
     -- dynamic_vars = function(card, e) return {e.virus_mult or 0} end, -- Replace with actual dynamic vars
-    effect = ''
+    effect = 'x0.1 Mult for every Argomon Trigger'
 })
 --#endregion
 
