@@ -967,7 +967,7 @@ do
 
         balatromon = true,
         balatromon_stage = stage,
-        balatromon_evolves_to = 'Cherrymon',
+        balatromon_evolves_to = 'Cherrymon,Argomon Ultimate',
 
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
@@ -1020,7 +1020,7 @@ elements = {BM.care_bars(e, stage)}
     BM.joker_defs[slug] = {
         name = 'Woodmon',
         stage = stage,
-        evolves_to = 'Cherrymon',
+        evolves_to = 'Cherrymon,Argomon Ultimate',
         effect = 'Only the Joker to its left and Woodmon can Digivolve; creates a Farm Seal card each round'
     }
 
