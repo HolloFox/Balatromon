@@ -961,22 +961,12 @@ end
 H.metalseadramon = function(card,context) if context.individual and context.cardarea==G.play and not context.blueprint then context.other_card.ability.perma_bonus=(context.other_card.ability.perma_bonus or 0)+50; return {chips=50,message='+50 Permanent Chips'} end end
 H.poyomon = function(card,context) if context.individual and context.cardarea==G.play and BM.has_enhancement(context.other_card,'m_lucky') then return {mult=2} end end
 H.tokomon = boss_negative_tarot('c_magician',1)
-local patamon_effect = single_to('m_lucky')
-H.patamon = function(card, context)
-    local inherited = H.poyomon(card, context)
-    if inherited then return inherited end
-    inherited = H.tokomon(card, context)
-    if inherited then return inherited end
-    return patamon_effect(card, context)
-end
+H.patamon = single_to('m_lucky')
 H.angemon = function(card,context)
-    local inherited = H.patamon(card,context)
     if context.before and context.main_eval and not context.blueprint then
-        if #context.full_hand==1 then BM.set_enhancement(context.full_hand[1],'m_lucky') end
         for _,c in ipairs(context.full_hand or {}) do if BM.card_has_rank(c,7) then BM.set_enhancement(c,'m_lucky') end end
         return {message='Lucky!'}
     end
-    return inherited
 end
 H.pegasusmon = function(card, context)
     if context.mod_probability then
@@ -999,37 +989,21 @@ H.magnaangemon = function(card,context)
     if context.joker_main then return {xmult=e.xmult} end
 end
 H.seraphimon = function(card,context)
-    local inherited = H.magnaangemon(card, context)
     local e=card.ability.extra
     if context.before and context.main_eval and not context.blueprint then e.lucky_money_hit=false end
     if context.pseudorandom_result and context.result and context.trigger_obj and SMODS.is_playing_card(context.trigger_obj) and BM.has_enhancement(context.trigger_obj,'m_lucky') then
         local id=string.lower(tostring(context.identifier or '')); if id:find('money') or id:find('dollar') then e.lucky_money_hit=true end
     end
-    if context.joker_main and e.lucky_money_hit then
-        local xmult = inherited and inherited.xmult or 1
-        return {xmult=xmult*2}
-    end
-    return inherited
+    if context.joker_main and e.lucky_money_hit then return {xmult=2} end
 end
 H.yukimibotamon = function(card,context) if context.individual and context.cardarea==G.play and BM.has_enhancement(context.other_card,'m_glass') then return {chips=30} end end
 H.nyaromon = boss_negative_tarot('c_justice',2)
-local salamon_effect = single_to('m_glass')
-H.salamon = function(card, context)
-    local inherited = H.yukimibotamon(card, context)
-    if inherited then return inherited end
-    inherited = H.nyaromon(card, context)
-    if inherited then return inherited end
-    return salamon_effect(card, context)
-end
+H.salamon = single_to('m_glass')
 H.gatomon = function(card,context)
-    local inherited = H.salamon(card,context)
     if context.before and context.main_eval and not context.blueprint then
-        local single=#context.full_hand==1
-        if single then BM.set_enhancement(context.full_hand[1],'m_glass') end
-        for _,c in ipairs(context.full_hand or {}) do if BM.is_face(c) and not (single and c==context.full_hand[1]) then BM.set_enhancement(c,'m_glass') end end
+        for _,c in ipairs(context.full_hand or {}) do if BM.is_face(c) then BM.set_enhancement(c,'m_glass') end end
         return {message='Changed!'}
     end
-    return inherited
 end
 H.angewomon = function(card,context)
     local e=card.ability.extra; e.xmult=e.xmult or 1
@@ -1037,47 +1011,33 @@ H.angewomon = function(card,context)
     if context.joker_main then return {xmult=e.xmult} end
 end
 H.magnadramon = function(card,context)
-    local inherited = H.angewomon(card, context)
     if context.individual and context.cardarea==G.play and BM.has_enhancement(context.other_card,'m_glass') and (BM.shivamon_guarantees(context.other_card) or SMODS.pseudorandom_probability(card,'magnadramon',1,2)) then return {xmult=3} end
-    return inherited
 end
 H.pagumon = boss_negative_tarot('c_chariot',2)
 H.demidevimon = single_to('m_steel')
 H.devimon = function(card,context)
-    local inherited = H.pagumon(card, context)
-    if inherited then return inherited end
-    inherited = H.demidevimon(card, context)
-    if inherited then return inherited end
     if (context.hand_drawn or context.first_hand_drawn) and context.main_eval and not context.blueprint then
         local changed=false; for _,c in ipairs(G.hand.cards or {}) do if BM.card_has_rank(c,14) or BM.card_has_rank(c,2) then changed=BM.set_enhancement(c,'m_steel') or changed end end
         if changed then return {message='Steel!'} end
     end
 end
-H.ladydevimon = function(card,context) if context.discard and BM.has_enhancement(context.other_card,'m_steel') then return {dollars=2} end end
+H.ladydevimon = function(card,context) if context.discard and BM.has_enhancement(context.other_card,'m_steel') then return {dollars=3} end end
 H.myotismon = function(card,context) if context.joker_main then local n=BM.count_deck_enhancement('m_steel'); if n>0 then return {xmult=1+0.25*n} end end end
 H.malomyotismon = function(card, context)
-    local inherited = H.myotismon(card, context)
     if context.individual
     and context.cardarea == G.hand
     and not context.end_of_round
     and not context.playing_card_end_of_round
     and BM.card_has_rank(context.other_card, 13) then
         return {
-            xmult = 1.5
+            xmult = 2
         }
     end
-
-    return inherited
 end
 H.piedmon = function(card,context)
-    local inherited = H.myotismon(card, context)
     local e=card.ability.extra; e.xmult=e.xmult or 1
-    if context.remove_playing_cards and not context.blueprint then local n=0; for _,c in ipairs(context.removed or {}) do if BM.is_face(c) then n=n+1 end end; if n>0 then e.xmult=e.xmult+n; return {message='XMult Up!'} end end
-    if context.joker_main then
-        local xmult = inherited and inherited.xmult or 1
-        return {xmult=e.xmult*xmult}
-    end
-    return inherited
+    if context.remove_playing_cards and not context.blueprint then local n=0; for _,c in ipairs(context.removed or {}) do if BM.is_face(c) then n=n+1 end end; if n>0 then e.xmult=e.xmult+1.5*n; return {message='XMult Up!'} end end
+    if context.joker_main then return {xmult=e.xmult} end
 end
 H.sakumon = single_to('m_gold')
 H.sakuttomon = boss_negative_tarot('c_devil',1)
@@ -1236,19 +1196,14 @@ end
 H.renamon = function(card,context)
     local e=card.ability.extra; e.target_rank=BM.ensure_shared_target('renamon_family_rank',BM.deck_ranks(),'renamon_rank')
     if context.end_of_round and context.main_eval and not context.blueprint then e.target_rank=BM.reroll_shared_target('renamon_family_rank',BM.deck_ranks(),'renamon_rank'); return BM.target_change_return(card,'Target: '..BM.rank_name(e.target_rank),G.C.ATTENTION) end
-    if context.discard and BM.card_has_rank(context.other_card,e.target_rank) then return {dollars=5} end
+    if context.discard and BM.card_has_rank(context.other_card,e.target_rank) then return {dollars=3} end
 end
 H.kyubimon = function(card,context)
     local e=card.ability.extra; e.payout=e.payout or 10
     if context.blind_defeated and BM.is_boss() and not context.blueprint then e.payout=e.payout+2; return {message='Payout Up!'} end
 end
 H.taomon = function(card,context) if context.joker_main then return {xmult=BM.cash_mult(15)} end end
-H.sakuyamon = function(card,context)
-    local e=card.ability.extra; e.target_rank=BM.ensure_shared_target('renamon_family_rank',BM.deck_ranks(),'renamon_rank')
-    if context.end_of_round and context.main_eval and not context.blueprint then e.target_rank=BM.reroll_shared_target('renamon_family_rank',BM.deck_ranks(),'renamon_rank'); return BM.target_change_return(card,'Target: '..BM.rank_name(e.target_rank),G.C.ATTENTION) end
-    if context.discard and BM.card_has_rank(context.other_card,e.target_rank) then return {dollars=5} end
-    if context.joker_main then return {xmult=BM.cash_mult(10)} end
-end
+H.sakuyamon = function(card,context) if context.joker_main then return {xmult=BM.cash_mult(10)} end end
 H.zerimon = function(card, context)
     if context.individual
     and context.cardarea == G.hand
@@ -1276,16 +1231,8 @@ H.terriermon = function(card, context)
 end
 
 H.gargomon = function(card, context)
-    local inherited = H.terriermon(card, context)
     local played = context.other_card
-
-    if context.individual and context.cardarea == G.play and (BM.is_face(played) or BM.card_has_rank(played, 14) or BM.card_has_rank(played, 2)) then
-        local result = inherited or {}
-        result.mult = (result.mult or 0) + 5
-        return result
-    end
-
-    return inherited
+    if context.individual and context.cardarea == G.play and (BM.is_face(played) or BM.card_has_rank(played, 14) or BM.card_has_rank(played, 2)) then return {mult = 5} end
 end
 
 H.guardromon = function(card, context)
@@ -1296,23 +1243,14 @@ H.guardromon = function(card, context)
     end
 end
 
-H.machmon = function(card, context)
-    if context.after and context.main_eval and not context.blueprint and not BM.contains_hand(context, 'Straight') then
-        local seal = SMODS.poll_seal{key = 'machmon_seal', guaranteed = true}
-        BM.add_playing_card{area = G.hand, seal = seal}
-        return {message = 'Card Added!'}
-    end
-end
+H.machmon = function() end
 
-H.rapidmon = function(card, context)
-    local e = card.ability.extra
+H.rapidmon = function(card, context, s)
+    local e = s or card.ability.extra
 
     if context.setting_blind and context.main_eval and not context.blueprint then
         e.discard_used = false
     end
-
-    local inherited
-    if not e.discard_used then inherited = H.gargomon(card, context) end
 
     if context.discard and not e.discard_used and not context.blueprint then
         e.discard_used = true
@@ -1320,8 +1258,6 @@ H.rapidmon = function(card, context)
             return {remove = true, dollars = 3}
         end
     end
-
-    return inherited
 end
 
 H.andromon = function() end
@@ -1345,18 +1281,9 @@ H.tankdramon = function(card, context)
 end
 
 H.megagargomon = function(card, context)
-    local e = card.ability.extra
-
-    if context.setting_blind and context.main_eval and not context.blueprint then
-        e.apply_rapidmon = #G.consumeables.cards == 0
-    end
-
-    local inherited
-    if e.apply_rapidmon then inherited = H.rapidmon(card, context) end
-
     if context.ending_shop then
         local candidates = BM.get_copyable_consumables()
-        if #candidates == 0 then return inherited end
+        if #candidates == 0 then return end
 
         G.E_MANAGER:add_event(Event({
             func = function()
@@ -1371,8 +1298,6 @@ H.megagargomon = function(card, context)
 
         return {message = 'Copied!'}
     end
-
-    return inherited
 end
 
 H.hiandromon = function(card,context)
@@ -1597,11 +1522,23 @@ H.puppetmon = function(card, context)
     end
 end
 
+local function has_inherited_effect(slug)
+    if not BM.get_inherited or not G.jokers then return false end
+    for _, joker in ipairs(G.jokers.cards) do
+        if BM.is_digimon(joker) then
+            for _, ancestor in ipairs(BM.get_inherited(joker)) do
+                if ancestor == slug and BM.is_active_digimon(joker) then return true end
+            end
+        end
+    end
+    return false
+end
+
 if not BM._shortcut_patched then
     BM._shortcut_patched=true
     local old_shortcut=SMODS.shortcut
     SMODS.shortcut=function(...)
-        if SMODS.find_card(BM.center_key('machmon'),true)[1] then return true end
+        if SMODS.find_card(BM.center_key('machmon'),true)[1] or has_inherited_effect('machmon') then return true end
         return old_shortcut(...)
     end
 end
@@ -1633,7 +1570,7 @@ if not BM._is_suit_patched and Card and Card.is_suit then
     end
 
     Card.is_suit = function(self, suit, bypass_debuff, flush_calc)
-        if SMODS.find_card(BM.center_key('andromon'), true)[1] then
+        if SMODS.find_card(BM.center_key('andromon'), true)[1] or has_inherited_effect('andromon') then
             if suit == 'Hearts' and bm_is_suit(self, 'Diamonds', bypass_debuff, flush_calc) then return true end
             if suit == 'Diamonds' and bm_is_suit(self, 'Hearts', bypass_debuff, flush_calc) then return true end
             if suit == 'Spades' and bm_is_suit(self, 'Clubs', bypass_debuff, flush_calc) then return true end
@@ -2981,7 +2918,7 @@ end
 H.wormmon = function(card, context)
     return bm_rank_retrigger(
         context,
-        {3, 4, 5},
+        {3, 5},
         1
     )
 end
@@ -2989,7 +2926,7 @@ end
 H.stingmon = function(card, context)
     return bm_rank_retrigger(
         context,
-        {2, 3, 4, 5, 10},
+        {2, 10},
         2
     )
 end
@@ -3748,25 +3685,6 @@ H.aeroveedramon = function(card, context)
 end
 
 H.ultraforceveedramon = function(card, context)
-    if context.repetition
-    and context.cardarea == G.play
-    and context.scoring_hand
-    and context.scoring_hand[1]
-    and context.other_card then
-        local first =
-            context.scoring_hand[1]
-
-        if bm_is_enhanced(first)
-        and bm_same_enhancement(
-            first,
-            context.other_card
-        ) then
-            return {
-                repetitions = 2
-            }
-        end
-    end
-
     if context.individual
     and context.cardarea == G.hand
     and not context.end_of_round

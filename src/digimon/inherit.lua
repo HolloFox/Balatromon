@@ -52,6 +52,16 @@ H.gabumon = {
     end
 }
 
+H.elecmon = {
+    calculate = function(card, context)
+        if context.joker_main then return {xchips = 0.5 * G.GAME.current_round.discards_left} end
+    end
+}
+
+H.grapleomon = {
+    upgrade = function(card) return 0.5 end
+}
+
 H.leomon = {
     care_save = function(card)
         local e = card.ability.extra
@@ -169,6 +179,216 @@ H.seadramon = {
 
 H.zudomon = {calculate = BM.effect_handlers.zudomon}
 
+H.poyomon = {calculate = BM.effect_handlers.poyomon}
+
+H.tokomon = {calculate = BM.effect_handlers.tokomon}
+
+H.patamon = {
+    calculate = function(card, context)
+        if not (context.mod_probability and G.play and context.trigger_obj and context.trigger_obj.area == G.play and BM.has_enhancement(context.trigger_obj, 'm_lucky')) then return end
+        local id = tostring(context.identifier or ''):lower()
+        if not id:find('lucky', 1, true) then return end
+        local count = 0
+        for _, c in ipairs(G.play.cards) do
+            if not c.debuff and BM.has_enhancement(c, 'm_lucky') then count = count + 1 end
+        end
+        if count > 0 then return {numerator = context.numerator + count} end
+    end
+}
+
+H.pegasusmon = {calculate = BM.effect_handlers.pegasusmon}
+
+H.magnaangemon = {
+    calculate = BM.effect_handlers.magnaangemon,
+    loc_vars = function(card) return {card.ability.extra.xmult or 1} end,
+    preview_text = {'Gain {X:mult,C:white}X0.3{} Mult every time a Lucky Card triggers'}
+}
+
+H.yukimibotamon = {calculate = BM.effect_handlers.yukimibotamon}
+
+H.nyaromon = {
+    calculate = function(card, context)
+        if context.end_of_round and context.main_eval and BM.is_boss() and not context.blueprint and BM.add_consumable('Tarot', 'c_justice', 'e_negative') then return {message = 'Created!'} end
+    end
+}
+
+local glass_triggers = setmetatable({}, {__mode = 'k'})
+local glass_hands = setmetatable({}, {__mode = 'kv'})
+H.gatomon = {
+    calculate = function(card, context)
+        if context.before then
+            local source = context.blueprint_card or card
+            glass_triggers[source] = 0
+            glass_hands[source] = context.scoring_hand
+        elseif context.after then
+            local source = context.blueprint_card or card
+            glass_triggers[source] = nil
+            glass_hands[source] = nil
+        end
+    end
+}
+
+function BM.install_inherited_glass()
+    local get_chip_x_mult = Card.get_chip_x_mult
+    function Card:get_chip_x_mult(context, ...)
+        local mult = get_chip_x_mult(self, context, ...)
+        if context and context.main_scoring and context.cardarea == G.play and context.scoring_hand and mult > 0 and next(glass_triggers) and self.config.center.key == 'm_glass' then
+            for source, count in pairs(glass_triggers) do
+                if glass_hands[source] == context.scoring_hand and not source.debuff then
+                    glass_triggers[source] = count + 1
+                    mult = mult + 0.05 * (count + 1)
+                end
+            end
+        end
+        return mult
+    end
+end
+
+H.nefertimon = {
+    calculate = function(card, context)
+        if context.mod_probability and context.identifier == 'glass' and BM.has_enhancement(context.trigger_obj, 'm_glass') then return {numerator = context.numerator * 0.5} end
+    end
+}
+
+H.angewomon = {
+    calculate = BM.effect_handlers.angewomon,
+    loc_vars = function(card) return {card.ability.extra.xmult or 1} end,
+    preview_text = {'Gain {X:mult,C:white}X0.69{} Mult every time a Glass Card breaks'}
+}
+
+H.pagumon = {
+    calculate = function(card, context)
+        if context.end_of_round and context.main_eval and BM.is_boss() and not context.blueprint and BM.add_consumable('Tarot', 'c_chariot', 'e_negative') then return {message = 'Created!'} end
+    end
+}
+
+H.demidevimon = {
+    calculate = function(card, context)
+        if context.repetition and context.cardarea == G.hand and not context.end_of_round and not context.other_card.debuff and BM.has_enhancement(context.other_card, 'm_steel') and SMODS.pseudorandom_probability(card, 'inherit_demidevimon', 1, 2) then return {repetitions = 1} end
+    end
+}
+
+H.ladydevimon = {calculate = BM.effect_handlers.ladydevimon}
+
+H.myotismon = {
+    calculate = BM.effect_handlers.myotismon,
+    loc_vars = function(card) return {1 + 0.25 * BM.count_deck_enhancement('m_steel')} end,
+    preview_text = {'Each Steel Card in deck gives {X:mult,C:white}X0.25{} Mult'}
+}
+
+H.chibomon = {calculate = BM.effect_handlers.chibomon}
+
+H.veemon = {
+    calculate = function(card, context)
+        if context.repetition and context.cardarea == G.play and context.scoring_hand and context.other_card == context.scoring_hand[1] and not BM.is_face(context.other_card) then return {repetitions = 2} end
+    end
+}
+
+H.flamedramon = {calculate = BM.effect_handlers.flamedramon}
+
+H.wingdramon = {calculate = BM.effect_handlers.wingdramon}
+
+H.leafmon = {calculate = BM.effect_handlers.leafmon}
+
+H.minomon = {calculate = BM.effect_handlers.minomon}
+
+H.wormmon = {calculate = BM.effect_handlers.wormmon}
+
+H.stingmon = {
+    retrigger_multiplier = 2,
+    calculate = function(card, context)
+        if context.repetition and context.cardarea == G.play and context.other_card and not context.other_card.debuff and (BM.card_has_rank(context.other_card, 2) or BM.card_has_rank(context.other_card, 10)) then return {repetitions = 1} end
+    end
+}
+
+H.dinobeemon = {calculate = BM.effect_handlers.dinobeemon}
+
+H.raidramon = {
+    calculate = function(card, context)
+        if context.individual and context.cardarea == G.play and SMODS.pseudorandom_probability(card, 'inherit_raidramon', 1, 3) then return {xchips = 1.3} end
+    end
+}
+
+H.aeroveedramon = {calculate = BM.effect_handlers.aeroveedramon}
+
+local function inherit_rank(card, old)
+    local ranks = BM.deck_ranks()
+    if #ranks == 0 then ranks = BM.RANKS end
+    local rank = BM.random_element(ranks, 'inherit_renamon:' .. tostring(card.sort_id or 0) .. ':' .. tostring(G.GAME.round or 0))
+    if rank == old and #ranks > 1 then
+        for i, value in ipairs(ranks) do if value == old then return ranks[i % #ranks + 1] end end
+    end
+    return rank
+end
+
+H.renamon = {
+    on_evolve = function(card, s, old) s.rank = old.target_rank end,
+    calculate = function(card, context, s)
+        if context.end_of_round and context.main_eval and not context.blueprint then
+            s.rank = inherit_rank(card, s.rank)
+            return BM.target_change_return(card, 'Target: ' .. BM.rank_name(s.rank), G.C.ATTENTION)
+        end
+        if context.discard and G.GAME.current_round.discards_used == 0 and s.rank and BM.card_has_rank(context.other_card, s.rank) then return {dollars = 4} end
+    end,
+    loc_vars = function(card, s) return {BM.rank_name(s.rank)} end,
+    preview_text = {'Earn {C:money}$4{} for each discarded {C:attention}[rank]{}', 'on the first discard of each round', '{C:inactive}(Rank changes at end of round){}'}
+}
+
+H.kyubimon = {
+    on_evolve = function(card, s, old) s.payout = old.payout or 10 end,
+    on_return = function(card, s) card.ability.extra.payout = s.payout or 10 end,
+    payout = function(card, s) return s.payout or 10 end,
+    loc_vars = function(card, s) return {s.payout or 10} end,
+    preview_text = {"Earn Kyubimon's final payout", 'at the end of each round'}
+}
+
+H.taomon = {
+    on_evolve = function(card, s)
+        local inherited = card.ability.extra.bm_inherited_state
+        s.rank = inherited.renamon and inherited.renamon.rank or inherit_rank(card)
+        BM.thrash(card, 'renamon')
+    end,
+    calculate = function(card, context, s)
+        if context.discard and s.rank and BM.card_has_rank(context.other_card, s.rank) then return {dollars = 5} end
+    end,
+    loc_vars = function(card, s) return {BM.rank_name(s.rank)} end,
+    preview_text = {'Thrash Renamon inherited effect', 'Earn {C:money}$5{} for each discarded {C:attention}[rank]{}'}
+}
+
+H.zerimon = {calculate = BM.effect_handlers.zerimon}
+
+H.terriermon = {calculate = BM.effect_handlers.terriermon}
+
+H.gargomon = {
+    calculate = function(card, context)
+        local played = context.other_card
+        if context.individual and context.cardarea == G.play and (BM.is_face(played) or BM.card_has_rank(played, 14) or BM.card_has_rank(played, 2)) then return {mult = 3} end
+    end
+}
+
+H.guardromon = {
+    calculate = function(card, context)
+        if context.after and context.main_eval and not context.blueprint and not BM.contains_hand(context, 'Straight') then
+            local seal = SMODS.poll_seal{key = 'inherit_guardromon_seal', guaranteed = true}
+            BM.add_playing_card{area = G.hand, seal = seal}
+            return {message = 'Card Added!'}
+        end
+    end
+}
+
+H.machmon = {}
+
+H.rapidmon = {
+    calculate = function(card, context, s)
+        if context.discard and G.GAME.current_round.discards_used ~= 0 then return end
+        return BM.effect_handlers.rapidmon(card, context, s)
+    end
+}
+
+H.andromon = {}
+
+H.tankdramon = {calculate = BM.effect_handlers.tankdramon}
+
 function BM.inherit_food(card, amount)
     for _, slug in ipairs(BM.get_inherited(card)) do amount = amount + (BM.inherited_defs[slug].food or 0) end
     return amount
@@ -180,11 +400,15 @@ function BM.install_inherited_suits()
     local wild
     local function wild_cards(hand)
         local count = 0
-        for _, joker in ipairs(BM.active_digimon()) do
-            for _, slug in ipairs(BM.get_inherited(joker)) do count = count + (BM.inherited_defs[slug].wild or 0) end
+        if G.jokers then
+            for _, joker in ipairs(G.jokers.cards) do
+                if BM.is_active_digimon(joker) then
+                    for _, slug in ipairs(BM.get_inherited(joker)) do count = count + (BM.inherited_defs[slug].wild or 0) end
+                end
+            end
         end
+        if count == 0 then return false end
         local cards = {}
-        if count == 0 then return cards end
         local seen, duplicates = {}, {}
         for _, card in ipairs(hand) do
             local identity = BM.native_card_identity(card)
@@ -204,8 +428,12 @@ function BM.install_inherited_suits()
     function Card:is_suit(suit, ...)
         if is_suit(self, suit, ...) then return true end
         if self.debuff then return false end
-        if wild then return wild[self] == true end
-        return G.play and self.area == G.play and wild_cards(G.play.cards)[self] == true or false
+        if wild ~= nil then return wild and wild[self] == true or false end
+        if G.play and self.area == G.play then
+            local cards = wild_cards(G.play.cards)
+            return cards and cards[self] == true or false
+        end
+        return false
     end
     evaluate_poker_hand = function(hand)
         local previous = wild
