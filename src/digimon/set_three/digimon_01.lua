@@ -1,4 +1,5 @@
 local BM = Balatromon
+local config = SMODS.current_mod.config
 local atlas = "Joker_3rd"
 
 -- This is the Argomon Line
@@ -190,14 +191,25 @@ BM.register_digimon({
     extra = {}, -- Replace with actual extra info
     text = {
         'Glass and Steel cards are interchangeable',
-        'Multiple Mult by {X:mult,C:white}X1.1{} every time',
-        'a Glass or Steel card triggers',
+        'Add {X:mult,C:white}x0.3{} to mult on',
+        'Glass and Steel card triggers',
         'Applies Angewomon’s and LadyDevimon’s effect',
         '{C:inactive}(Currently {X:mult,C:white}X#4#{C:inactive} Mult){}'
     },
     digimon_tooltips = {'angewomon', 'ladydevimon'},
     dynamic_vars = function(card, e) return {e.xmult or 1} end, -- Replace with actual dynamic vars
-    effect = 'Glass and Steel cards are interchangeable and Multiple Mult by {X:mult,C:white}X1.1{} every time a Glass or Steel card triggers'
+    effect = 'Glass and Steel cards are interchangeable and Multiple Mult by {X:mult,C:white}X1.1{} every time a Glass or Steel card triggers',
+    x_antibody = false, --for now it's a manual update to enable x-antibody until i get the config working
+    x_antibody_tooltip = {
+        text = {
+            'Glass and Steel cards are interchangeable',
+            'Multiply mult by {X:mult,C:white}x1.1{} on',
+            'Glass and Steel card triggers',
+            'Applies Angewomon’s and LadyDevimon’s effect',
+            '{C:inactive}(Currently {X:mult,C:white}X#4#{C:inactive} Mult){}'
+        }
+    },
+    x_antibody_form = { pos = { x = 8, y = 2 } },
 })
 
 

@@ -165,7 +165,18 @@ X.ophanimon_falldown_mode = function(card, context, base)
    
 end
 
-H.mastemon = function(card, context)
+
+-- Mastemon
+local function mastemon(card, context, x)
+    local mult = function (value)
+        return value + 0.3
+    end
+    if x then
+        mult = function (value)
+        return value * 1.1
+        end
+    end
+    
     -- Boss Blind, create 1 of each negative justice and negative chariot
     if context.end_of_round and context.main_eval and BM.is_boss() then
         BM.add_consumable('Tarot','c_chariot','e_negative')
@@ -198,11 +209,11 @@ H.mastemon = function(card, context)
     if context.individual and context.cardarea==G.play
     and not context.other_card.debuff and not context.blueprint then
         if BM.has_enhancement(context.other_card,'m_glass') then
-            e.xmult = e.xmult*1.1
+            e.xmult = mult(e.xmult)
             return { message='XMult Up!' }
         end
         if BM.has_enhancement(context.other_card,'m_steel')  then
-            e.xmult = e.xmult*1.1
+            e.xmult = mult(e.xmult)
             -- add glass scoring to steel
             return { message='XMult Up!', xmult = 2 }
         end 
@@ -212,12 +223,12 @@ H.mastemon = function(card, context)
     if not context.end_of_round and context.individual and context.cardarea == G.hand
     and not context.other_card.debuff and not context.blueprint  then
         if BM.has_enhancement(context.other_card,'m_glass') then
-            e.xmult = e.xmult*1.1
+            e.xmult = mult(e.xmult)
             -- add steel scoring to glass
             return { message='XMult Up!', xmult = 1.5 }
         end
         if BM.has_enhancement(context.other_card,'m_steel')  then
-            e.xmult = e.xmult*1.1
+            e.xmult = mult(e.xmult)
             return { message='XMult Up!' }
         end
     end
@@ -225,4 +236,7 @@ H.mastemon = function(card, context)
     -- return the current xmult
     if context.joker_main then return {xmult=e.xmult} end 
 end
+
+X.mastemon = function (card, context) return mastemon(card, context, true) end
+H.mastemon = function(card, context) return mastemon(card, context, false) end
 --#endregion
