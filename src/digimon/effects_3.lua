@@ -1,6 +1,8 @@
 local BM = Balatromon
 local H = BM.effect_handlers
 local X = BM.x_antibody_effects 
+local AH = BM.on_add_handler
+local RH = BM.on_remove_handler
 
 local attributes = {'Data', 'Vaccine', 'Virus', 'Free'}
 local count_fields = {
@@ -9,14 +11,6 @@ local count_fields = {
     Virus = 'virus_count',
     Free = 'free_count'
 }
-
-local has_enhancement = function(card, enhancement, recursive)
-  if recursive then
-    return SMODS.has_enhancement(card, enhancement)
-  else
-    return card.config.center.key == enhancement
-  end
-end
 
 --#region Argomon Line
 local function times_argomon_triggered()
@@ -166,8 +160,11 @@ X.ophanimon_falldown_mode = function(card, context, base)
 end
 
 
+local MastemonTriggers = {}
+
 -- Mastemon
 local function mastemon(card, context, x)
+
     local mult = function (value)
         return value + 0.3
     end
@@ -176,67 +173,101 @@ local function mastemon(card, context, x)
         return value * 1.1
         end
     end
+
+    local e=card.ability.extra; 
+    e.xmult=e.xmult or 1
     
-    -- Boss Blind, create 1 of each negative justice and negative chariot
-    if context.end_of_round and context.main_eval and BM.is_boss() then
-        BM.add_consumable('Tarot','c_chariot','e_negative')
-        BM.add_consumable('Tarot','c_justice','e_negative')
-        return {message='Created!'}
-    end
-
-    local e=card.ability.extra; e.xmult=e.xmult or 1
-
-    -- Angewomon (glass and steel)
-    if context.remove_playing_cards and not context.blueprint then local n=0; for _,c in ipairs(context.removed or {}) do if BM.has_enhancement(c,'m_steel') then n=n+1 end end; if n>0 then e.xmult=e.xmult+0.69*n; return {message='XMult Up!'} end end    
-    local inherited = H.angewomon(card, context)
-    if inherited then return inherited end
-
-    -- LadyDevimon (glass and steel)
-    if context.discard and BM.has_enhancement(context.other_card,'m_glass') then return {dollars=2} end
-    inherited = H.ladydevimon(card, context)
-    if inherited then return inherited end
-
-    if context.check_enhancement then
-      if has_enhancement(context.other_card, 'm_glass') then
-          return {m_steel = true}
-      end
-      if has_enhancement(context.other_card, 'm_steel') then
-          return {m_glass = true}
-      end
-    end
-
     -- glass scoring in play
     if context.individual and context.cardarea==G.play
     and not context.other_card.debuff and not context.blueprint then
         if BM.has_enhancement(context.other_card,'m_glass') then
             e.xmult = mult(e.xmult)
-            return { message='XMult Up!' }
-        end
-        if BM.has_enhancement(context.other_card,'m_steel')  then
-            e.xmult = mult(e.xmult)
-            -- add glass scoring to steel
-            return { message='XMult Up!', xmult = 2 }
         end 
     end
 
     -- steel scoring in hand
     if not context.end_of_round and context.individual and context.cardarea == G.hand
     and not context.other_card.debuff and not context.blueprint  then
-        if BM.has_enhancement(context.other_card,'m_glass') then
-            e.xmult = mult(e.xmult)
-            -- add steel scoring to glass
-            return { message='XMult Up!', xmult = 1.5 }
-        end
         if BM.has_enhancement(context.other_card,'m_steel')  then
             e.xmult = mult(e.xmult)
-            return { message='XMult Up!' }
         end
     end
 
-    -- return the current xmult
-    if context.joker_main then return {xmult=e.xmult} end 
+    -- glass scoring in hand
+    if context.individual and context.other_card then
+        local joker_id = card.ID
+        local playing_card_id = context.other_card and context.other_card.ID
+
+        if (not MastemonTriggers[playing_card_id] or MastemonTriggers[playing_card_id] == joker_id) then
+            MastemonTriggers[playing_card_id] = joker_id
+
+            if context.cardarea == G.hand and not context.other_card.debuff then
+                if context.other_card.config.center.key == 'm_glass' then
+                    return {
+                        x_mult = 1.5,
+                        card = card
+                    }
+                end
+            end
+
+            -- steel scoring in play
+            if context.cardarea==G.play and not context.other_card.debuff and not context.blueprint then
+                if context.other_card.config.center.key == 'm_steel' then
+                    return {
+                        x_mult = 2.0,
+                        card = card
+                    }
+                end 
+            end
+        end
+    end
+
+    -- return the current xmult and reset the trigger
+    if context.joker_main then
+        MastemonTriggers = {}
+        return {xmult=e.xmult}
+    end 
 end
 
 X.mastemon = function (card, context) return mastemon(card, context, true) end
 H.mastemon = function(card, context) return mastemon(card, context, false) end
+
+AH.mastemon = function(card)
+    if G and G.GAME then
+        if not G.GAME.enhancement_chaining then
+            G.GAME.enhancement_chaining = {}
+        end
+
+        if not G.GAME.enhancement_chaining.m_steel then
+            G.GAME.enhancement_chaining.m_steel = {}
+        end
+        if not G.GAME.enhancement_chaining.m_glass then
+            G.GAME.enhancement_chaining.m_glass = {}
+        end
+
+        G.GAME.enhancement_chaining.m_steel.m_glass = true
+        G.GAME.enhancement_chaining.m_glass.m_steel = true
+    end
+end
+
+RH.mastemon = function(card)
+    if #SMODS.find_card("j_DigiMeel_mastemon", true)  == 0 then
+        if G and G.GAME then
+        if not G.GAME.enhancement_chaining then
+            G.GAME.enhancement_chaining = {}
+        end
+
+        if not G.GAME.enhancement_chaining.m_steel then
+            G.GAME.enhancement_chaining.m_steel = {}
+        end
+        if not G.GAME.enhancement_chaining.m_glass then
+            G.GAME.enhancement_chaining.m_glass = {}
+        end
+
+        G.GAME.enhancement_chaining.m_steel.m_glass = false
+        G.GAME.enhancement_chaining.m_glass.m_steel = false
+    end
+    end
+end
+
 --#endregion

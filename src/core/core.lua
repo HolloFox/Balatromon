@@ -1764,8 +1764,51 @@ function BM.is_face(card)
         or false
 end
 
+BM.get_chained_enhancements = function(key)
+    local visited = {}
+    local results = {}
+
+    local function traverse(current)
+        if visited[current] then return end
+
+        visited[current] = true
+        results[#results + 1] = current
+
+        local connections = G.GAME.enhancement_chaining[current]
+        if not connections then return end
+
+        for enhancement, enabled in pairs(connections) do
+            if enabled then
+                traverse(enhancement)
+            end
+        end
+    end
+
+    traverse(key)
+
+    return results
+end
+
+
 function BM.has_enhancement(card, key)
-    return card and SMODS.has_enhancement and SMODS.has_enhancement(card, key)
+    if not card or not card.config or not card.config.center then
+        return false
+    end
+
+    if G and G.GAME and G.GAME.enhancement_chaining then
+    
+        local card_enhancements = BM.get_chained_enhancements(
+            card.config.center.key
+        )
+
+        for _, enhancement in ipairs(card_enhancements) do
+            if enhancement == key then
+                return true
+            end
+        end
+    end
+
+    return false
 end
 
 function BM.is_unenhanced(card)
@@ -3168,6 +3211,49 @@ function BM.stage_rarity(stage)
     return BM.stage_rarity_keys[stage] or 1
 end
 
+
+BM.on_add_handler = {}
+local AH = BM.on_add_handler
+AH.digitamamon = function(card) card.ability.rental = true end
+AH.polarbearmon = function (card)
+    G.E_MANAGER:add_event(Event({
+            trigger = 'after',
+            delay = 0,
+
+            func = function()
+                BM.refresh_planet_shop_costs()
+                return true
+            end
+        }))
+end
+AH.skadimon = AH.polarbearmon
+AH.redvegiemon = function(card)
+    G.E_MANAGER:add_event(Event({
+            trigger = 'after',
+            delay = 0,
+            func = function()
+                BM.refresh_redvegiemon_shop_costs()
+                return true
+            end
+        }))
+end
+AH.sunflowmon = function(card)
+    G.E_MANAGER:add_event(Event({
+            trigger = 'after',
+            delay = 0,
+            func = function()
+                BM.refresh_sunflowmon_shop_packs()
+                return true
+            end
+        }))
+end
+AH.imperialdramon_paladin_mode = function(card)
+    if not card.ability.extra._paladin_hand_size then
+        G.hand:change_size(3)
+        card.ability.extra._paladin_hand_size = true
+    end
+end
+
 function BM.on_add(card, slug)
     if card._bm_suppress_on_add then return end
 
@@ -3176,13 +3262,17 @@ function BM.on_add(card, slug)
     elseif card.ability.extra._bm_passive_slug then
         BM.remove_passive_deck_effect(card, slug)
     end
-
-    if slug == 'digitamamon' then
-        card.ability.rental = true
+    
+    if AH[slug] then
+        AH[slug](card)
     end
+end
 
-    if slug == 'polarbearmon' or slug == 'skadimon' then
-        G.E_MANAGER:add_event(Event({
+BM.on_remove_handler = {}
+local RH = BM.on_remove_handler
+
+RH.polarbearmon = function(card)
+    G.E_MANAGER:add_event(Event({
             trigger = 'after',
             delay = 0,
 
@@ -3191,9 +3281,10 @@ function BM.on_add(card, slug)
                 return true
             end
         }))
-    end
-    if slug == 'redvegiemon' then
-        G.E_MANAGER:add_event(Event({
+end
+RH.skadimon = RH.polarbearmon
+RH.redvegiemon = function (card)
+    G.E_MANAGER:add_event(Event({
             trigger = 'after',
             delay = 0,
             func = function()
@@ -3201,63 +3292,26 @@ function BM.on_add(card, slug)
                 return true
             end
         }))
-    end
-
-    if slug == 'sunflowmon' then
-        G.E_MANAGER:add_event(Event({
-            trigger = 'after',
-            delay = 0,
-            func = function()
-                BM.refresh_sunflowmon_shop_packs()
-                return true
-            end
-        }))
-    end
-
-    if slug == 'imperialdramon_paladin_mode' and not card.ability.extra._paladin_hand_size then
-        G.hand:change_size(3)
+end
+RH.imperialdramon_paladin_mode = function(card)
+    if card.ability.extra._paladin_hand_size then
+        G.hand:change_size(-3)
 
         card.ability.extra._paladin_hand_size =
-            true
+            nil
     end
-
 end
+
+
 
 function BM.on_remove(card, slug)
     if BM.has_passive_deck_effect(slug) or card.ability.extra._bm_passive_slug then
         BM.remove_passive_deck_effect(card, slug)
     end
 
-    if slug == 'polarbearmon' or slug == 'skadimon' then
-        G.E_MANAGER:add_event(Event({
-            trigger = 'after',
-            delay = 0,
-
-            func = function()
-                BM.refresh_planet_shop_costs()
-                return true
-            end
-        }))
+    if RH[slug] then
+        RH[slug](card)
     end
-
-    if slug == 'redvegiemon' then
-        G.E_MANAGER:add_event(Event({
-            trigger = 'after',
-            delay = 0,
-            func = function()
-                BM.refresh_redvegiemon_shop_costs()
-                return true
-            end
-        }))
-    end
-
-    if slug == 'imperialdramon_paladin_mode' and card.ability.extra._paladin_hand_size then
-        G.hand:change_size(-3)
-
-        card.ability.extra._paladin_hand_size =
-            nil
-    end
-
 end
 
 function BM.can_sell(card, slug)
