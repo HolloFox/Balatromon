@@ -199,8 +199,12 @@ H.patamon = {
 H.pegasusmon = {calculate = BM.effect_handlers.pegasusmon}
 
 H.magnaangemon = {
-    calculate = BM.effect_handlers.magnaangemon,
-    loc_vars = function(card) return {card.ability.extra.xmult or 1} end,
+    calculate = function(card, context, s)
+        if not s.granted then return BM.effect_handlers.magnaangemon(card, context) end
+        if context.pseudorandom_result and context.result and context.trigger_obj and SMODS.is_playing_card(context.trigger_obj) and BM.has_enhancement(context.trigger_obj, 'm_lucky') and not context.blueprint then s.xmult = (s.xmult or 1) + 0.3; return {message = 'XMult Up!'} end
+        if context.joker_main then return {xmult = s.xmult or 1} end
+    end,
+    loc_vars = function(card, s) return {s.granted and (s.xmult or 1) or card.ability.extra.xmult or 1} end,
     preview_text = {'Gain {X:mult,C:white}X0.3{} Mult every time a Lucky Card triggers'}
 }
 
@@ -251,8 +255,16 @@ H.nefertimon = {
 }
 
 H.angewomon = {
-    calculate = BM.effect_handlers.angewomon,
-    loc_vars = function(card) return {card.ability.extra.xmult or 1} end,
+    calculate = function(card, context, s)
+        if not s.granted then return BM.effect_handlers.angewomon(card, context) end
+        if context.remove_playing_cards and not context.blueprint then
+            local n = 0
+            for _, c in ipairs(context.removed or {}) do if BM.has_enhancement(c, 'm_glass') then n = n + 1 end end
+            if n > 0 then s.xmult = (s.xmult or 1) + 0.69 * n; return {message = 'XMult Up!'} end
+        end
+        if context.joker_main then return {xmult = s.xmult or 1} end
+    end,
+    loc_vars = function(card, s) return {s.granted and (s.xmult or 1) or card.ability.extra.xmult or 1} end,
     preview_text = {'Gain {X:mult,C:white}X0.69{} Mult every time a Glass Card breaks'}
 }
 
@@ -286,7 +298,14 @@ H.veemon = {
 
 H.flamedramon = {calculate = BM.effect_handlers.flamedramon}
 
-H.wingdramon = {calculate = BM.effect_handlers.wingdramon}
+H.wingdramon = {calculate = function(card, context, s)
+    if not s.granted then return BM.effect_handlers.wingdramon(card, context) end
+    if context.setting_blind and context.main_eval and not context.blueprint then s.used_discard_upgrade = false end
+    if context.pre_discard and context.main_eval and not s.used_discard_upgrade and not context.blueprint then
+        local hand = BM.get_poker_hand_name(G.hand.highlighted)
+        if hand then s.used_discard_upgrade = true; SMODS.upgrade_poker_hands{hands = hand, level_up = 1, from = card}; return {message = 'Hand Upgraded!'} end
+    end
+end}
 
 H.leafmon = {calculate = BM.effect_handlers.leafmon}
 
@@ -459,6 +478,81 @@ H.antylamon = {
     end,
     preview_text = {'Retain the final {C:green}Good{} or {C:purple}Evil{} stat', 'as {X:mult,C:white}XMult{} depending on the', 'previous Digivolution route'}
 }
+
+H.poromon = {}
+
+H.hawkmon = {signal_unlimited = true}
+
+H.biyomon = {calculate = BM.effect_handlers.biyomon}
+
+H.aquilamon = {calculate = BM.effect_handlers.aquilamon}
+
+H.halsemon = {calculate = BM.effect_handlers.halsemon}
+
+H.parrotmon = {calculate = BM.effect_handlers.parrotmon}
+
+H.hippogryphonmon = {calculate = BM.effect_handlers.hippogryphonmon}
+
+H.tsumemon = {pseudo_empty = 1}
+
+H.keramon = {pseudo_empty = 1}
+
+H.bakemon = {pseudo_empty = 1}
+
+H.phantomon = {calculate = BM.effect_handlers.phantomon}
+
+H.pumpkinmon = {calculate = BM.effect_handlers.pumpkinmon}
+
+H.tanemon = {calculate = BM.effect_handlers.tanemon}
+
+H.palmon = {
+    calculate = function(card, context)
+        if context.joker_main then return {mult = 2 * (card.ability.extra.food_fed or 0)} end
+    end,
+    loc_vars = function(card) return {2 * (card.ability.extra.food_fed or 0)} end,
+    preview_text = {'{C:mult}+2{} Mult for every {C:attention}Food Item{}', 'fed to this Digimon'}
+}
+
+H.lalamon = {
+    calculate = function(card, context)
+        if context.joker_main then return {chips = 50 * (card.ability.extra.food_fed or 0)} end
+    end,
+    loc_vars = function(card) return {50 * (card.ability.extra.food_fed or 0)} end,
+    preview_text = {'{C:chips}+50{} Chips for every {C:attention}Food Item{}', 'fed to this Digimon'}
+}
+
+H.mushroomon = {
+    payout = function(card) return 2 * (card.ability.extra.food_fed or 0) end,
+    loc_vars = function(card) return {2 * (card.ability.extra.food_fed or 0)} end,
+    preview_text = {'Earn {C:money}$2{} at end of round for every', '{C:attention}Food Item{} fed to this Digimon'}
+}
+
+H.togemon = {calculate = BM.effect_handlers.togemon, loc_vars = function(card) return {1 + 0.75 * BM.count_food()} end, preview_text = {'Each {C:attention}Food Item{} held gives', '{X:mult,C:white}X0.75{} Mult'}}
+
+local function refresh_plant_shop()
+    G.E_MANAGER:add_event(Event({trigger = 'after', delay = 0, func = function()
+        BM.refresh_sunflowmon_shop_packs()
+        BM.refresh_planet_shop_costs()
+        return true
+    end}))
+end
+
+H.sunflowmon = {on_add = refresh_plant_shop, on_remove = refresh_plant_shop}
+
+H.redvegiemon = {on_add = refresh_plant_shop, on_remove = refresh_plant_shop}
+
+H.woodmon = {calculate = BM.effect_handlers.woodmon}
+
+function BM.signal_ignores_hand_size()
+    for _, joker in ipairs(G.jokers and G.jokers.cards or {}) do
+        if BM.is_active_digimon(joker) then
+            for _, slug in ipairs(BM.get_inherited(joker)) do
+                if BM.inherited_defs[slug].signal_unlimited then return true end
+            end
+        end
+    end
+    return false
+end
 
 function BM.inherit_food(card, amount)
     for _, slug in ipairs(BM.get_inherited(card)) do amount = amount + (BM.inherited_defs[slug].food or 0) end

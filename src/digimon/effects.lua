@@ -1432,11 +1432,22 @@ H.tsumemon = function(card, context)
     end
 end
 
+function BM.kuramon_empty_slots(exclude_kuramon, exclude_yuramon)
+    if not G.jokers then return 0 end
+    local occupied, pseudo = 0, 0
+    for _, joker in ipairs(G.jokers.cards) do
+        local slug = BM.get_card_slug(joker)
+        if not (exclude_kuramon and (slug == 'pumpkinmon' or BM.tamer_card_in_lineage(joker, 'kuramon'))) and not (exclude_yuramon and BM.tamer_card_in_lineage(joker, 'yuramon')) then occupied = occupied + 1 end
+        if BM.is_active_digimon(joker) then
+            for _, ancestor in ipairs(BM.get_inherited(joker)) do pseudo = pseudo + (BM.inherited_defs[ancestor].pseudo_empty or 0) end
+        end
+    end
+    return math.max(0, G.jokers.config.card_limit - occupied) + pseudo
+end
+
 H.keramon = function(card, context)
     if context.joker_main then
-        local empty = BM.empty_joker_slots({
-            keramon = true
-        })
+        local empty = BM.kuramon_empty_slots(true)
 
         return {
             mult = empty * 8
@@ -1454,12 +1465,7 @@ end
 
 H.bakemon = function(card, context)
     if context.joker_main then
-        local empty = BM.empty_joker_slots({
-            raremon = true,
-            phantomon = true,
-            pumpkinmon = true,
-            bakemon = true,
-        })
+        local empty = BM.kuramon_empty_slots(true)
 
         return {
             xmult = empty * 0.5
@@ -1469,12 +1475,7 @@ end
 
 H.phantomon = function(card, context)
     if context.joker_main then
-        local empty = BM.empty_joker_slots({
-            raremon = true,
-            phantomon = true,
-            pumpkinmon = true,
-            bakemon = true,
-        })
+        local empty = BM.kuramon_empty_slots(true)
 
         return {
             xmult = empty
@@ -1484,12 +1485,7 @@ end
 
 H.pumpkinmon = function(card, context)
     if context.joker_main then
-        local empty = BM.empty_joker_slots({
-            raremon = true,
-            phantomon = true,
-            pumpkinmon = true,
-            bakemon = true,
-        })
+        local empty = BM.kuramon_empty_slots(true, true)
 
         return {
             xmult = empty
@@ -1504,7 +1500,7 @@ H.puppetmon = function(card, context)
     if context.end_of_round
     and context.main_eval
     and not context.blueprint then
-        local empty = BM.empty_joker_slots()
+        local empty = BM.kuramon_empty_slots()
 
         if empty > 0 then
             e.xmult = e.xmult + empty
@@ -1831,24 +1827,6 @@ local function create_farm_card(with_bloom)
     return created
 end
 
-local function consume_self(card)
-    if not card or card.REMOVED then
-        return
-    end
-
-    G.E_MANAGER:add_event(Event({
-        trigger = 'after',
-        delay = 0.1,
-        func = function()
-            if card and not card.REMOVED then
-                card:start_dissolve()
-            end
-
-            return true
-        end
-    }))
-end
-
 local function bm_hand_has_rank(
     cards,
     rank
@@ -1972,8 +1950,6 @@ H.palmon = function(card, context)
             }
         end
     end
-
-    return plant_boss_food(card, context)
 end
 
 H.lalamon = function(card, context)
@@ -1986,8 +1962,6 @@ H.lalamon = function(card, context)
             }
         end
     end
-
-    return plant_boss_food(card, context)
 end
 
 H.mushroomon = function(card, context)
@@ -1996,7 +1970,6 @@ H.mushroomon = function(card, context)
     elseif context.end_of_round and context.main_eval and not context.blueprint then
         card.ability.extra.round_money = BM.count_food() * 2
     end
-    return plant_boss_food(card, context)
 end
 
 H.togemon = function(card, context)
@@ -2005,8 +1978,6 @@ H.togemon = function(card, context)
             xmult = 1 + 0.75 * BM.count_food()
         }
     end
-
-    return plant_boss_food(card, context)
 end
 
 local function lillymon_base_effect(card, context, seed)
@@ -2020,11 +1991,9 @@ local function lillymon_base_effect(card, context, seed)
         end
     end
 
-    return H.togemon(card, context)
 end
 
-H.sunflowmon = function(card, context)
-    return H.lalamon(card, context)
+H.sunflowmon = function()
 end
 
 H.redvegiemon = function()
@@ -2043,57 +2012,18 @@ H.woodmon = function(card, context)
 end
 
 H.lillymon = function(card, context)
-    local food_before = BM.count_food()
-
-    local inherited = lillymon_base_effect(
-        card,
-        context,
-        'lillymon_bloom_'
-    )
-
-    if context.end_of_round
-    and context.main_eval
-    and not context.blueprint
-    and food_before == 0 then
-        consume_self(card)
-
-        return {
-            message = 'Consumed!'
-        }
-    end
-
-    return inherited
+    return lillymon_base_effect(card, context, 'lillymon_bloom_')
 end
 
 H.lilamon = function(card, context)
-    if context.first_hand_drawn
-    and context.main_eval
-    and not context.blueprint then
-        if apply_random_bloom(
-            card,
-            'lilamon_bloom_'
-        ) then
-            return {
-                message = 'Bloom!'
-            }
+    if context.first_hand_drawn and context.main_eval and not context.blueprint and G.hand and #G.hand.cards > 0 then
+        local target = BM.random_element(G.hand.cards, 'lilamon_farm_' .. tostring(card.sort_id or 0))
+        if target then
+            target:set_seal(BM.PREFIX .. '_farm', true, false)
+            target:juice_up(0.7, 0.5)
+            return {message = 'Farm Seal!'}
         end
     end
-
-    local food_before = BM.count_food()
-    local inherited = H.sunflowmon(card, context)
-
-    if context.end_of_round
-    and context.main_eval
-    and not context.blueprint
-    and food_before > 0 then
-        consume_self(card)
-
-        return {
-            message = 'Consumed!'
-        }
-    end
-
-    return inherited
 end
 
 H.jagamon = function()
@@ -2141,11 +2071,6 @@ H.rosemon = function(card, context)
         end
     end
 
-    return lillymon_base_effect(
-        card,
-        context,
-        'rosemon_bloom_'
-    )
 end
 
 function BM.is_digivolution_blocked(card)
@@ -2159,8 +2084,11 @@ function BM.is_digivolution_blocked(card)
     for _, joker in ipairs(G.jokers.cards or {}) do
         local slug = BM.get_card_slug(joker)
 
-        if (slug == 'woodmon' or slug == 'cherrymon')
-        and BM.is_active_digimon(joker) then
+        local inherited = false
+        for _, ancestor in ipairs(BM.get_inherited(joker)) do
+            if ancestor == 'woodmon' then inherited = true; break end
+        end
+        if (slug == 'woodmon' or inherited) and BM.is_active_digimon(joker) then
             blockers[#blockers + 1] = joker
         end
     end
@@ -2364,7 +2292,7 @@ function BM.on_food_used()
 end
 
 function BM.apply_redvegiemon_shop_cost(card)
-    if BM.has_active_digimon('redvegiemon')
+    if (BM.has_active_digimon('redvegiemon') or has_inherited_effect('redvegiemon'))
     and card.area == G.shop_jokers
     and BM.is_food_card(card) then
         card.cost = 0
@@ -2373,7 +2301,13 @@ end
 
 function BM.has_sunflowmon_effect()
     return BM.has_active_digimon('sunflowmon')
-        or BM.has_active_digimon('lilamon')
+        or has_inherited_effect('sunflowmon')
+end
+
+function BM.apply_sunflowmon_shop_cost(card)
+    if G.shop_booster and card.area == G.shop_booster and BM.digital_pack_size(card.config.center.key) and has_inherited_effect('sunflowmon') then
+        card.cost = math.min(card.cost, 4)
+    end
 end
 
 local function bm_insect_seed(prefix, card)

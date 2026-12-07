@@ -705,12 +705,13 @@ function BM.add_digivice_requirement_tooltip(info_queue)
     }
 end
 
-local poromon_line = {
-    hawkmon = true, biyomon = true, birdramon = true,
-    aquilamon = true, halsemon = true, garudamon = true,
-    parrotmon = true, hippogryphonmon = true,
-    phoenixmon = true, valkyrimon = true,
-}
+local function inherited_poromon(card)
+    if not card then return false end
+    for _, ancestor in ipairs(BM.get_inherited(card)) do
+        if ancestor == 'poromon' then return true end
+    end
+    return false
+end
 
 function BM.vikemon_size(card, hands)
     local e = card.ability.extra
@@ -720,10 +721,10 @@ function BM.vikemon_size(card, hands)
     e.vikemon_size = size
 end
 
-function BM.has_passive_deck_effect(slug)
+function BM.has_passive_deck_effect(slug, card)
     return slug == 'pururumon'
         or slug == 'poromon'
-        or poromon_line[slug]
+        or inherited_poromon(card)
         or slug == 'herculeskabuterimon'
         or slug == 'vikemon'
 end
@@ -732,18 +733,28 @@ function BM.apply_passive_deck_effect(card, slug)
     local e = card and card.ability and card.ability.extra
     if not e then return end
 
+    local poromon = inherited_poromon(card)
     if e._bm_passive_applied and not e._bm_passive_removed then
+        if poromon and e._bm_passive_slug ~= 'poromon' and not e._bm_inherited_poromon_applied then
+            SMODS.change_discard_limit(1)
+            e._bm_inherited_poromon_applied = true
+        end
         return
     end
 
     e._bm_passive_applied = true
     e._bm_passive_removed = nil
-    e._bm_passive_slug = poromon_line[slug] and 'poromon' or slug
+    local own = BM.has_passive_deck_effect(slug)
+    e._bm_passive_slug = own and slug or (poromon and 'poromon' or slug)
+    if poromon and e._bm_passive_slug ~= 'poromon' then
+        SMODS.change_discard_limit(1)
+        e._bm_inherited_poromon_applied = true
+    end
 
     if slug == 'pururumon' then
         G.hand:change_size(1)
 
-    elseif slug == 'poromon' or poromon_line[slug] then
+    elseif e._bm_passive_slug == 'poromon' then
         SMODS.change_discard_limit(1)
 
     elseif slug == 'vikemon' then
@@ -765,6 +776,10 @@ function BM.remove_passive_deck_effect(card, slug)
     if e._bm_passive_removed then return end
 
     local applied_slug = e._bm_passive_slug or slug
+    if e._bm_inherited_poromon_applied then
+        SMODS.change_discard_limit(-1)
+        e._bm_inherited_poromon_applied = nil
+    end
 
     if applied_slug == 'pururumon' then
         G.hand:change_size(-1)
@@ -1087,7 +1102,7 @@ function BM.make_tired(card, hands)
         BM.get_card_slug(card)
 
     if slug
-    and BM.has_passive_deck_effect(slug)
+    and BM.has_passive_deck_effect(slug, card)
     and e._bm_passive_applied
     and not e._bm_passive_removed then
 
@@ -1138,7 +1153,7 @@ function BM.wake_tired(card)
 
         if not e.permanently_disabled
         and slug
-        and BM.has_passive_deck_effect(slug) then
+        and BM.has_passive_deck_effect(slug, card) then
             BM.apply_passive_deck_effect(
                 card,
                 slug
@@ -2423,7 +2438,7 @@ function BM.bad_care_animation(card, message)
     )
 end
 
-function BM.feed(card, amount)
+function BM.feed(card, amount, food_item)
     if not BM.is_digimon(card) then return end
 
     local e = card.ability.extra
@@ -2432,6 +2447,8 @@ function BM.feed(card, amount)
     if was_starved and not BM.can_revive_starved() then
         return
     end
+
+    if food_item then e.food_fed = (e.food_fed or 0) + 1 end
 
     e.hunger = math.max(
         1,
@@ -2453,7 +2470,7 @@ function BM.feed(card, amount)
         SMODS.recalc_debuff(card)
 
         local slug = BM.get_card_slug(card)
-        if slug and BM.has_passive_deck_effect(slug) then
+        if slug and BM.has_passive_deck_effect(slug, card) then
             BM.on_add(card, slug)
         end
 
@@ -2806,7 +2823,7 @@ function BM.care_tick(card, context)
 
         if slug
         and BM.has_passive_deck_effect(
-            slug
+            slug, card
         ) then
             BM.on_remove(
                 card,
@@ -3154,7 +3171,7 @@ end
 function BM.on_add(card, slug)
     if card._bm_suppress_on_add then return end
 
-    if BM.has_passive_deck_effect(slug) then
+    if BM.has_passive_deck_effect(slug, card) then
         BM.apply_passive_deck_effect(card, slug)
     elseif card.ability.extra._bm_passive_slug then
         BM.remove_passive_deck_effect(card, slug)
@@ -3186,7 +3203,7 @@ function BM.on_add(card, slug)
         }))
     end
 
-    if slug == 'sunflowmon' or slug == 'lilamon' then
+    if slug == 'sunflowmon' then
         G.E_MANAGER:add_event(Event({
             trigger = 'after',
             delay = 0,

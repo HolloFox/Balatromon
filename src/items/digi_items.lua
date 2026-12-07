@@ -688,17 +688,8 @@ local function tick_food_spoilage(card, context)
     end
 end
 
-local function food_in_pool(
-    self,
-    args
-)
-    if args
-    and args.source
-        == 'digital_pack' then
-        return false
-    end
-
-    return true
+local function food_in_pool()
+    return true, {allow_duplicates = true}
 end
 
 
@@ -777,7 +768,7 @@ SMODS.Consumable {
         BM.remember_digi_item(card)
 
         for _, target in ipairs(targets) do
-            BM.feed(target, BM.inherit_food(target, 1))
+            BM.feed(target, BM.inherit_food(target, 1), true)
         end
 
         if BM.on_food_used then
@@ -837,7 +828,7 @@ SMODS.Consumable {
 
         local t = selected_digimon(1)[1]
         if t then
-            BM.feed(t, BM.inherit_food(t, 2))
+            BM.feed(t, BM.inherit_food(t, 2), true)
         end
 
         if BM.on_food_used then
@@ -939,7 +930,7 @@ SMODS.Consumable {
         for i, target in ipairs(
             targets
         ) do
-            BM.feed(target, BM.inherit_food(target, 1))
+            BM.feed(target, BM.inherit_food(target, 1), true)
 
             maybe_make_tired(
                 card,
@@ -1085,7 +1076,7 @@ SMODS.Consumable {
         for i, target in ipairs(
             targets
         ) do
-            BM.feed(target, BM.inherit_food(target, 1))
+            BM.feed(target, BM.inherit_food(target, 1), true)
 
             maybe_make_tired(
                 card,
