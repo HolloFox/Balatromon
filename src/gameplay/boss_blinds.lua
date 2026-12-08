@@ -1520,6 +1520,45 @@ SMODS.Blind {
         )
 }
 
+local debuff_attribute = function(card, attribute)
+    if BM.is_digimon(card) and BM.has_attribute(card, attribute) then 
+        return true 
+    end
+    return false
+end
+
+SMODS.Blind {
+    key = 'data_breach',
+
+    loc_txt = {
+        name = 'Data Breach',
+        text = {
+            'All Vaccine Digimon',
+            'are debuffed'
+        }
+    },
+
+    atlas = 'BossBlinds',
+    pos = {
+        x = 0,
+        y = 11 -- temp, should be 15 once the boss blind art is made
+    },
+
+    discovered = false,
+    dollars = 8,
+    mult = 1.75,
+
+    boss = {
+        showdown = true
+    },
+
+    boss_colour =
+        HEX('138FD0'),
+
+    recalc_debuff = function(self, card, from_blind)
+        return debuff_attribute(card, 'Vaccine')
+    end,
+}
 
 if BM.run_effect
 and not BM._hacked_decoder_wrapped then
