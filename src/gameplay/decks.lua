@@ -906,7 +906,7 @@ SMODS.Back {
 
     atlas = 'Deck',
     pos = {
-        x = 1,
+        x = 6,
         y = 0
     },
 
@@ -922,7 +922,7 @@ SMODS.Back {
         name = 'Unity Deck',
 
         text = {
-            'Start with {C:attention}Nokia{}, {C:attention}Botamon{} and {C:attention}Punimon{}',
+            'Start with {C:attention}Nokia{}, {C:attention}Koromon{} and {C:attention}Tsunomon{}',
             'Face {C:attention}Data Breach{} on {C:attention}Ante 8{}'
         },
 
@@ -980,11 +980,11 @@ SMODS.Back {
 
                 key =
                     BM.center_key(
-                        'botamon'
+                        'koromon'
                     ),
 
                 key_append =
-                    'balatromon_unity_botamon',
+                    'balatromon_unity_koromon',
 
                 target_area =
                     'jokers'
@@ -995,11 +995,11 @@ SMODS.Back {
 
                 key =
                     BM.center_key(
-                        'punimon'
+                        'tsunomon'
                     ),
 
                 key_append =
-                    'balatromon_unity_punimon',
+                    'balatromon_unity_tsunomon',
 
                 target_area =
                     'jokers'
