@@ -17,8 +17,8 @@ local function times_argomon_triggered()
     return G.GAME and G.GAME.argomon_triggers or 0
 end
 
-local function increment_argomon()
-    G.GAME.argomon_triggers = times_argomon_triggered() + 1
+local function increment_argomon(amount)
+    G.GAME.argomon_triggers = times_argomon_triggered() + (amount or 1)
 end
 
 BM.infected_tally = function()
@@ -40,19 +40,40 @@ BM.argomon_tally = function()
     if not G then
         return 0
     end
+    local cards = {}
 
-    return #SMODS.find_card("j_DigiMeel_argomon_fresh", true) 
-    + #SMODS.find_card("j_DigiMeel_argomon_in_training", true) 
-    + #SMODS.find_card("j_DigiMeel_argomon_rookie", true) 
-    + #SMODS.find_card("j_DigiMeel_argomon_champion", true) 
-    + #SMODS.find_card("j_DigiMeel_argomon_ultimate", true) 
-    + #SMODS.find_card("j_DigiMeel_argomon_mega", true) 
+    local keys = {
+        "j_DigiMeel_argomon_fresh",
+        "j_DigiMeel_argomon_in_training",
+        "j_DigiMeel_argomon_rookie",
+        "j_DigiMeel_argomon_champion",
+        "j_DigiMeel_argomon_ultimate",
+        "j_DigiMeel_argomon_mega"
+    }
+
+    local count = 0
+    for _, key in ipairs(keys) do
+        for _, card in ipairs(SMODS.find_card(key, true)) do
+            table.insert(cards, card)
+        end
+    end
+
+    -- Iterate over all matching cards
+    for _, card in ipairs(cards) do
+        if card.ability.extra and card.ability.extra.argomon_count then
+            count = count + card.ability.extra.argomon_count
+        end
+    end
+
+    return count
 end
 
 H.argomon_fresh = function(card, context)
+    card.ability.extra.argomon_count = card.ability.extra.argomon_count or 1
+
     if context.end_of_round and context.main_eval and BM.is_boss() and not context.blueprint then
         local made=0
-        for _=1,2 do 
+        for _=1,2*card.ability.extra.argomon_count do 
             local card = SMODS.add_card {
                 set = 'Tarot',
                 key = 'c_empress',
@@ -66,59 +87,60 @@ H.argomon_fresh = function(card, context)
             end
         end
         if made>0 then 
-            increment_argomon()
+            increment_argomon(card.ability.extra.argomon_count)
             return {message='Created!'} 
         end
     end
 end
 
 H.argomon_in_training = function(card, context)
+    card.ability.extra.argomon_count = card.ability.extra.argomon_count or 1
     if context.joker_main then 
-        increment_argomon()
+        increment_argomon(card.ability.extra.argomon_count)
         card.ability.extra.chips = card.ability.extra.chips or 2
         return {
-            chips = card.ability.extra.chips * BM.infected_tally()
+            chips = card.ability.extra.argomon_count * card.ability.extra.chips * BM.infected_tally()
         }
     end
 end
 
 H.argomon_rookie = function(card, context)
+    card.ability.extra.argomon_count = card.ability.extra.argomon_count or 1
     if context.individual and context.cardarea==G.play and not context.other_card.debuff and not context.blueprint then
-        if BM.get_playing_attribute(context.other_card) == 'Virus' and SMODS.pseudorandom_probability(card,'argomon_rookie',1,4) then
+        if BM.get_playing_attribute(context.other_card) == 'Virus' and SMODS.pseudorandom_probability(card,'argomon_feed',1,4) then
             BM.feed(card, BM.inherit_food(card, 1))
-            increment_argomon()
+            increment_argomon(card.ability.extra.argomon_count)
             return { message='Nom!' }
         end
     end
 end
 
 H.argomon_champion = function(card, context)
+    card.ability.extra.argomon_count = card.ability.extra.argomon_count or 1
     if context.joker_main then 
-        increment_argomon()
+        increment_argomon(card.ability.extra.argomon_count)
         card.ability.extra.mult = card.ability.extra.mult or 1
         return {
-            mult = math.max(1,card.ability.extra.mult * (BM.infected_tally() + BM.argomon_tally()))
+            mult = math.max(1,card.ability.extra.argomon_count * card.ability.extra.mult * (BM.infected_tally() + BM.argomon_tally()))
         }
     end
 end
 
 H.argomon_ultimate = function(card, context)
-    if context.end_of_round and context.main_eval then
-        increment_argomon()
-        SMODS.add_card({
-            key = BM.center_key('argomon_fresh'),
-            area = G.jokers,
-            bypass_limit = true
-        })
+    card.ability.extra.argomon_count = card.ability.extra.argomon_count or 1
+    if context.joker_main then 
+        increment_argomon(card.ability.extra.argomon_count)
+        return {
+            xmult = (1 + 0.1 * (G.GAME.argomon_triggers or 0)) ^ card.ability.extra.argomon_count
+        }
     end
 end
 
 H.argomon_mega = function(card, context)
-    if context.joker_main then 
-        increment_argomon()
-        return {
-            xmult = 1 + 0.1 * (G.GAME.argomon_triggers or 0)
-        }
+    card.ability.extra.argomon_count = card.ability.extra.argomon_count or 1
+    if context.end_of_round and context.main_eval then
+        increment_argomon(1)
+        card.ability.extra.argomon_count = card.ability.extra.argomon_count + 1
     end
 end
 --#endregion

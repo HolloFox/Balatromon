@@ -11,7 +11,9 @@ BM.register_digimon({
     evolves_to = 'Argomon In Training',
     atlas = atlas,
     pos = {x = 0, y = 0},
-    extra = {}, -- Replace with actual extra info
+    extra = {
+        argomon_count = 1,
+    }, -- Replace with actual extra info
     text = {
         'End of Boss Blind creat 2 Negative Empress with Virus Attribute'
     },
@@ -30,6 +32,7 @@ BM.register_digimon({
     pos = {x = 1, y = 0},
     extra = {
         chips = 5,
+        argomon_count = 1,
     }, -- Replace with actual extra info
     text = {
         '{C:chips}+5{} chips per infected card in your full deck',
@@ -49,12 +52,28 @@ BM.register_digimon({
     evolves_to = 'Argomon Champion',
     atlas = atlas,
     pos = {x = 2, y = 0},
-    extra = {}, -- Replace with actual extra info
+    extra = {
+        argomon_count = 1,
+    }, -- Replace with actual extra info
     text = {
-        'Scoring Infected cards have {C:green}1 in 4{} chance to reduce Hunger'
+        'Scoring Infected cards have {C:green}#4# in #5#{} chance to reduce Hunger'
     },
-    inherit = {'Scoring Infected cards have {C:green}1 in 4{} chance to reduce Hunger'},
-    -- dynamic_vars = function(card, e) return {e.virus_mult or 0} end, -- Replace with actual dynamic vars
+    inherit = {'Scoring Infected cards have {C:green}#4# in #5#{} chance to reduce Hunger'},
+    dynamic_vars =
+    function(card, e)
+        local numerator,
+        denominator =
+            SMODS.get_probability_vars(
+                card,
+                1,
+                4,
+                'argomon_feed'
+            )
+        return {
+            numerator,
+            denominator
+        }
+    end,
     effect = 'Scoring Infected cards have 1 in 4 chance to reduce Hunger'
 })
 
@@ -88,14 +107,23 @@ BM.register_digimon({
     evolves_to = 'Argomon Mega',
     atlas = atlas,
     pos = {x = 4, y = 0},
-    extra = {}, -- Replace with actual extra info
+    extra = {
+        argomon_count = 1,
+    }, -- Replace with actual extra info
     text = {
-        'Creates a fresh Argomon at end of round',
-        '{C:inactive}Room is not needed, ALL WILL BE CONSUMED{}'
+        '{X:mult,C:white}X0.1{} Mult for every {C:attention}Argomon Trigger{}',
+        'that has occured this run',
+        '{C:inactive}(Currently {X:mult,C:white}x#4#{} {C:inactive}Mult){}'
     },
-    -- dynamic_vars = function(card, e) return {e.virus_mult or 0} end, -- Replace with actual dynamic vars
-    inherit = {'Creates a fresh Argomon at end of round'},
-    effect = 'Creates a fresh Argomon at end of round'
+    inherit = {
+        '{X:mult,C:white}X0.1{} Mult for every {C:attention}Argomon Trigger{}',
+        'that has occured this run',
+        '{C:inactive}(Currently {X:mult,C:white}x#4#{} {C:inactive}Mult){}'
+    },
+    dynamic_vars = function()
+        return {1 + 0.1 * (G.GAME and G.GAME.argomon_triggers or 0)}
+    end,
+    effect = 'x0.1 Mult for every Argomon Trigger'
 })
 
 BM.register_digimon({
@@ -106,17 +134,15 @@ BM.register_digimon({
     evolves_to = '-',
     atlas = atlas,
     pos = {x = 5, y = 0},
-    extra = {}, -- Replace with actual extra info
+    extra = {
+        argomon_count = 1,
+    }, -- Replace with actual extra info
     text = {
-        '{X:mult,C:white}X0.1{} Mult for every {C:attention}Argomon Trigger{}',
-        'that has occured this run',
-        '{C:inactive}(Currently {X:mult,C:white}x#4#{} {C:inactive}Mult){}'
+        'Compound: Increase Argomon count and triggers by 1 at end of round',
+        '{C:inactive}Current count: #4#{}'
     },
-    dynamic_vars = function()
-        return {1 + 0.1 * (G.GAME and G.GAME.argomon_triggers or 0)}
-    end,
-    -- dynamic_vars = function(card, e) return {e.virus_mult or 0} end, -- Replace with actual dynamic vars
-    effect = 'x0.1 Mult for every Argomon Trigger'
+    dynamic_vars = function(card, e) return {card.ability.extra.argomon_count} end, -- Replace with actual dynamic vars
+    effect = 'Compound: Increase Argomon count and triggers by 1 at end of round'
 })
 --#endregion
 
