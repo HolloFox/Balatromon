@@ -236,7 +236,7 @@ do
         atlas = 'Joker', pos = {x = 8, y = 6},
         blueprint_compat = true, eternal_compat = true, perishable_compat = true,
         balatromon = true,
-        balatromon_stage = stage, balatromon_evolves_to = 'Magnadramon, Ophanimon, Mastemon',
+        balatromon_stage = stage, balatromon_evolves_to = 'Magnadramon, Ophanimon, Mastemon, Venusmon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0,
@@ -254,7 +254,7 @@ elements = {BM.care_bars(e, stage)},e.xmult or 1}}
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Angewomon', stage = stage, evolves_to = 'Magnadramon, Ophanimon, Mastemon', effect = 'Gain X0.69 Mult every time a glass card breaks'}
+    BM.joker_defs[slug] = {name = 'Angewomon', stage = stage, evolves_to = 'Magnadramon, Ophanimon, Mastemon, Venusmon', effect = 'Gain X0.69 Mult every time a glass card breaks'}
     BM.register_inherited(slug, {
         'Gain {X:mult,C:white}X0.69{} Mult every time a Glass Card breaks',
         '{C:inactive}(Currently {X:mult,C:white}X#1#{C:inactive} Mult){}',

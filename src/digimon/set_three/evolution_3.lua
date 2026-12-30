@@ -14,6 +14,7 @@ BM.evolution_rules.ophanimon = {
 -- insert Mastemon rules to existing rules
 BM.evolution_rules.angewomon = {
     mastemon = golden_d_ark_rule,
+    venusmon = standard_route,
 }
 BM.evolution_rules.ladydevimon = {
     mastemon = golden_d_ark_rule,
@@ -26,6 +27,7 @@ BM.evolution_rules.lilamon.minervamon = standard_route
 BM.evolution_rules.devimon.astamon = standard_route
 BM.evolution_rules.keramon.chrysalimon = standard_route
 BM.evolution_rules.renamon.youkomon = standard_route
+BM.evolution_rules.taomon.venusmon = standard_route
 BM.evolution_rules.sakuyamon = {
     sakuyamon_maid_mode = beyond_route
 }

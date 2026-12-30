@@ -143,39 +143,6 @@ end
 --#endregion
 
 --#region Angels
-H.ophanimon = function(card, context)
-    local inherited = H.angewomon(card, context)
-    if context.hand_drawn and not context.blueprint then 
-        for _,c in ipairs(context.hand_drawn or {}) do 
-            if BM.has_enhancement(c,'m_glass') and not (c.seal == 'Red') then 
-                c:set_seal('Red', false, false)
-            end 
-        end; 
-    end
-    return inherited
-end
-
--- Ophanimon line: both forms share one growth value, stored as XMult.
--- The X forms use a tenth of it as ^Mult, so X0.69 is the same growth as ^0.069
-function BM.xmult_to_emult(xmult)
-    return 1 + ((xmult or 1) - 1) / 10
-end
-
-X.ophanimon = function(card, context, base)
-    local e = card.ability.extra
-
-    if context.hand_drawn and not context.blueprint then
-        for _,c in ipairs(context.hand_drawn or {}) do
-            if not (c.seal == 'Red') then
-            c:set_seal('Red', false, false)
-            end
-        end
-    end
-
-    if context.joker_main then return BM.emult(card, BM.xmult_to_emult(e.xmult)) end
-    return H.angewomon(card, context)
-end
-
 local function red_seal_drawn(context, glass_only)
     if not context.hand_drawn or context.blueprint then return end
     for _, c in ipairs(context.hand_drawn) do
@@ -185,13 +152,58 @@ local function red_seal_drawn(context, glass_only)
     end
 end
 
+-- Glass breaking and the XMult from it come from Angewomon's inherited effect
+H.ophanimon = function(card, context)
+    red_seal_drawn(context, true)
+end
+
+-- The X forms use a tenth of the XMult growth as ^Mult, so X0.69 is the same growth as ^0.069
+function BM.xmult_to_emult(xmult)
+    return 1 + ((xmult or 1) - 1) / 10
+end
+
+local function glass_broken(context)
+    local broken = 0
+    if context.remove_playing_cards and not context.blueprint then
+        for _, c in ipairs(context.removed or {}) do
+            if BM.has_enhancement(c, 'm_glass') then broken = broken + 1 end
+        end
+    end
+    return broken
+end
+
+-- Angewomon's inherited effect already raises extra.xmult, unless it was granted by another Digimon,
+-- which keeps its own value
+local function angewomon_grows_xmult(card)
+    for _, slug in ipairs(BM.get_inherited(card)) do
+        if slug == 'angewomon' then
+            local states = card.ability.extra.bm_inherited_state
+            return not (states and states.angewomon and states.angewomon.granted)
+        end
+    end
+    return false
+end
+
+X.ophanimon = function(card, context, base)
+    local e = card.ability.extra
+    red_seal_drawn(context, false)
+
+    local broken = glass_broken(context)
+    if broken > 0 and not angewomon_grows_xmult(card) then
+        e.xmult = (e.xmult or 1) + 0.69 * broken
+        return {message = '^Mult Up!', colour = G.C.MULT}
+    end
+
+    if context.joker_main then return BM.emult(card, BM.xmult_to_emult(e.xmult)) end
+end
+
 local function glass_scored(context)
     return context.individual and context.cardarea == G.play and not context.blueprint
         and context.other_card and not context.other_card.debuff
         and BM.has_enhancement(context.other_card, 'm_glass')
 end
 
--- Uses its own falldown_xmult: the inherited Angewomon effect already grows and applies extra.xmult
+-- Has its own falldown_xmult, next to the extra.xmult that Angewomon's inherited effect grows and applies
 H.ophanimon_falldown_mode = function(card, context)
     local e = card.ability.extra
     e.falldown_xmult = e.falldown_xmult or 1
@@ -204,38 +216,37 @@ H.ophanimon_falldown_mode = function(card, context)
         return {message = 'XMult Up!', colour = G.C.MULT}
     end
 
-    if context.remove_playing_cards and not context.blueprint then
-        local broken = 0
-        for _, c in ipairs(context.removed or {}) do
-            if BM.has_enhancement(c, 'm_glass') then broken = broken + 1 end
-        end
-        if broken > 0 then
-            e.falldown_gain = e.falldown_gain + (e.falldown_gain_up or 0.02) * broken
-            return {message = 'Gain Up!', colour = G.C.MULT}
-        end
+    local broken = glass_broken(context)
+    if broken > 0 then
+        e.falldown_gain = e.falldown_gain + (e.falldown_gain_up or 0.02) * broken
+        return {message = 'Gain Up!', colour = G.C.MULT}
     end
 
     if context.joker_main and e.falldown_xmult > 1 then return {xmult = e.falldown_xmult} end
 end
 
+-- ^Mult counts Angewomon's growth and Falldown Mode's own, so Ophanimon X's ^Mult carries over
+function BM.falldown_emult(e)
+    return BM.xmult_to_emult((e.xmult or 1) + (e.falldown_xmult or 1) - 1)
+end
+
 -- Everything the normal form does, plus growth from Glass Cards breaking
 X.ophanimon_falldown_mode = function(card, context, base)
     local e = card.ability.extra
-    if context.joker_main then return BM.emult(card, BM.xmult_to_emult(e.falldown_xmult)) end
+    if context.joker_main then return BM.emult(card, BM.falldown_emult(e)) end
 
     red_seal_drawn(context, false)
     local result = H.ophanimon_falldown_mode(card, context)
 
-    if context.remove_playing_cards and not context.blueprint then
-        for _, c in ipairs(context.removed or {}) do
-            if BM.has_enhancement(c, 'm_glass') then e.falldown_xmult = e.falldown_xmult + 0.69 end
-        end
+    if not angewomon_grows_xmult(card) then
+        e.falldown_xmult = e.falldown_xmult + 0.69 * glass_broken(context)
     end
     return result
 end
 
 
 -- Mastemon
+-- Has its own mastemon_xmult, next to the extra.xmult that Angewomon's inherited effect grows and applies
 local function mastemon(card, context, x)
 
     local mult = function (value)
@@ -248,13 +259,13 @@ local function mastemon(card, context, x)
     end
 
     local e=card.ability.extra; 
-    e.xmult=e.xmult or 1
+    e.mastemon_xmult=e.mastemon_xmult or 1
     
     -- glass scoring in play
     if context.individual and context.cardarea==G.play
     and not context.other_card.debuff and not context.blueprint then
         if BM.has_enhancement(context.other_card,'m_glass') then
-            e.xmult = mult(e.xmult)
+            e.mastemon_xmult = mult(e.mastemon_xmult)
         end 
     end
 
@@ -262,12 +273,12 @@ local function mastemon(card, context, x)
     if not context.end_of_round and context.individual and context.cardarea == G.hand
     and not context.other_card.debuff and not context.blueprint  then
         if BM.has_enhancement(context.other_card,'m_steel')  then
-            e.xmult = mult(e.xmult)
+            e.mastemon_xmult = mult(e.mastemon_xmult)
         end
     end
 
     if context.joker_main then
-        return {xmult=e.xmult}
+        return {xmult=e.mastemon_xmult}
     end 
 end
 
@@ -305,6 +316,7 @@ local single_hand_slugs = {
     minervamon = true,
     mervamon = true,
     xrosupmervamon = true,
+    venusmon = true,
 }
 
 local function is_single_hand(card)
@@ -496,19 +508,15 @@ if golden_digivice then
     end
 end
 
--- Carries growth through evolution, on top of what progress.lua tracks.
--- capture: field read from a Digimon, restore: field written on the Digimon it becomes
-local growth_fields = {
-    ophanimon = {capture = 'xmult', kind = 'xmult'},
-    ophanimon_falldown_mode = {capture = 'falldown_xmult', restore = 'falldown_xmult', kind = 'xmult'},
-}
+-- Angewomon's inherited effect grows extra.xmult. These have no XMult entry in progress.lua,
+-- so evolving would reset it to X1
+local keeps_xmult = {ophanimon = true, ophanimon_falldown_mode = true, mastemon = true, venusmon = true}
 
 local capture_progress_ref = BM.capture_digimon_progress
 function BM.capture_digimon_progress(card, slug)
     local bank = capture_progress_ref(card, slug)
-    local growth = growth_fields[slug]
-    if growth then
-        bank[growth.kind] = {kind = growth.kind, gain = math.max(0, (card.ability.extra[growth.capture] or 1) - 1)}
+    if keeps_xmult[slug] then
+        bank.xmult = {kind = 'xmult', gain = math.max(0, (card.ability.extra.xmult or 1) - 1)}
     end
     return bank
 end
@@ -516,10 +524,7 @@ end
 local restore_progress_ref = BM.restore_digimon_progress
 function BM.restore_digimon_progress(card, slug, bank, has_x)
     restore_progress_ref(card, slug, bank, has_x)
-    local growth = growth_fields[slug]
-    if growth and growth.restore and bank[growth.kind] then
-        card.ability.extra[growth.restore] = 1 + bank[growth.kind].gain
-    end
+    if keeps_xmult[slug] and bank.xmult then card.ability.extra.xmult = 1 + bank.xmult.gain end
 end
 
 -- Normal retriggers, and every scored trigger of a played card gives XMult
@@ -839,6 +844,36 @@ H.armageddemon = function(card, context)
 
     if context.joker_main and (e.xmult or 1) > 1 then
         return {xmult = e.xmult}
+    end
+end
+--#endregion
+
+--#region Venusmon
+-- Part of the 1 hand per round archetype, kept here because it needs available_money from above.
+-- The Glass feeds Angewomon's inherited effect, the money comes from Taomon's
+function BM.venusmon_xmult(e)
+    local steps = math.floor(available_money() / (e and e.money_step or 10))
+    return 1 + (e and e.xmult_per_step or 0.1) * steps
+end
+
+H.venusmon = function(card, context)
+    if context.before and context.main_eval
+    and not context.blueprint and not context.retrigger_joker then
+        local left = BM.would_be_hands()
+        for _, played in ipairs(context.scoring_hand or {}) do
+            if left > 0 and not played.debuff and BM.is_unenhanced(played) and BM.card_has_suit(played, 'Hearts') then
+                BM.set_enhancement(played, 'm_glass')
+                left = left - 1
+            end
+        end
+        if left < BM.would_be_hands() then return {message = 'Glass!'} end
+    end
+
+    if context.individual and context.cardarea == G.play
+    and context.other_card and not context.other_card.debuff
+    and BM.card_has_suit(context.other_card, 'Hearts') then
+        local xmult = BM.venusmon_xmult(card.ability.extra)
+        if xmult > 1 then return {xmult = xmult} end
     end
 end
 --#endregion

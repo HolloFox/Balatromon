@@ -203,7 +203,7 @@ do
         atlas = 'Joker', pos = {x = 3, y = 10},
         blueprint_compat = true, eternal_compat = true, perishable_compat = true,
         balatromon = true,
-        balatromon_stage = stage, balatromon_evolves_to = 'Sakuyamon, Piedmon',
+        balatromon_stage = stage, balatromon_evolves_to = 'Sakuyamon, Venusmon, Piedmon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
             local current = BM.cash_mult(15)
@@ -222,7 +222,7 @@ elements = {BM.care_bars(e, stage)},current}}
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Taomon', stage = stage, evolves_to = 'Sakuyamon, Piedmon', effect = 'X1 Mult for every $15 owned'}
+    BM.joker_defs[slug] = {name = 'Taomon', stage = stage, evolves_to = 'Sakuyamon, Venusmon, Piedmon', effect = 'X1 Mult for every $15 owned'}
     BM.register_inherited(slug, {
         'Earn {C:money}$5{} for each discarded {C:attention}#1#{}',
     })

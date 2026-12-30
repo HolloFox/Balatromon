@@ -146,23 +146,19 @@ BM.register_digimon({
     pos = {x = 6, y = 0},
     extra = {}, 
     text = {
-        'Apply Red Seal on drawn Glass Cards',
-        'Applies Angewomon’s',
-        '{C:inactive}(Currently {X:mult,C:white}X#4#{C:inactive} Mult){}'
+        'Apply {C:red}Red Seal{} on drawn {C:attention}Glass Cards{}'
     },
-    digimon_tooltips = {'angewomon'},
     dynamic_vars = function(card, e)
-        return {string.format('%.2f', e.xmult or 1), string.format('%.3f', BM.xmult_to_emult(e.xmult))}
+        return {string.format('%.3f', BM.xmult_to_emult(e.xmult))}
     end,
-    effect = 'Applies Red Seal on drawn Glass Cards and applies Angewomon’s effect',
+    effect = 'Applies Red Seal on drawn Glass Cards',
     x_antibody = true,
     x_antibody_tooltip = {
         text = {
-            'Applies red Seal to all drawn cards',
+            'Apply {C:red}Red Seal{} on all drawn cards',
             'Gain {X:mult,C:white}^0.069{} Mult every time',
             'a {C:attention}Glass Card{} breaks',
-            '{C:inactive}(Shares its growth with the normal form){}',
-            '{C:inactive}(Currently {X:mult,C:white}^#5#{C:inactive} Mult){}'
+            '{C:inactive}(Currently {X:mult,C:white}^#4#{C:inactive} Mult){}'
         }
     },
     -- Uses the normal art until there is an X form sprite
@@ -187,10 +183,8 @@ BM.register_digimon({
         'Apply {C:red}Red Seal{} on drawn {C:attention}Glass Cards{}',
         'Gain {X:mult,C:white}X#4#{} Mult every time a {C:attention}Glass Card{} scores',
         'Every {C:attention}Glass Card{} that breaks raises this gain by {X:mult,C:white}X#5#{}',
-        '{C:inactive}(Keeps the growth of Ophanimon){}',
         '{C:inactive}(Currently {X:mult,C:white}X#6#{C:inactive} Mult){}'
     },
-    digimon_tooltips = {'ophanimon', 'angewomon'},
     dynamic_vars = function(card, e)
         local gain, gain_up = e.falldown_gain or 0.1, e.falldown_gain_up or 0.02
         return {
@@ -199,7 +193,7 @@ BM.register_digimon({
             string.format('%.2f', e.falldown_xmult or 1),
             string.format('%.3f', gain / 10),
             gain_up / 10,
-            string.format('%.3f', BM.xmult_to_emult(e.falldown_xmult))
+            string.format('%.3f', BM.falldown_emult(e))
         }
     end,
     effect = 'Applies Red Seal on drawn Glass Cards. Gain X0.1 Mult every time a Glass Card scores. Every Glass Card that breaks raises this gain by X0.02',
@@ -210,7 +204,6 @@ BM.register_digimon({
             'Gain {X:mult,C:white}^#7#{} Mult every time a {C:attention}Glass Card{} scores',
             'and {X:mult,C:white}^0.069{} Mult every time one breaks',
             'Every {C:attention}Glass Card{} that breaks raises the scoring gain by {X:mult,C:white}^#8#{}',
-            '{C:inactive}(Shares its growth with the normal form){}',
             '{C:inactive}(Currently {X:mult,C:white}^#9#{C:inactive} Mult){}'
         }
     },
@@ -233,7 +226,7 @@ BM.register_digimon({
         'Glass and Steel card triggers',
         '{C:inactive}(Currently {X:mult,C:white}X#4#{C:inactive} Mult){}'
     },
-    dynamic_vars = function(card, e) return {e.xmult or 1} end, -- Replace with actual dynamic vars
+    dynamic_vars = function(card, e) return {e.mastemon_xmult or 1} end,
     effect = 'Glass and Steel cards are interchangeable and Multiple Mult by {X:mult,C:white}X1.1{} every time a Glass or Steel card triggers',
     x_antibody = false, --for now it's a manual update to enable x-antibody until i get the config working
     x_antibody_tooltip = {

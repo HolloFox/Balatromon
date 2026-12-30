@@ -167,6 +167,33 @@ BM.register_digimon({
     effect = 'Play only 1 hand each round. Gain ^0.002 Mult per hand you would have had, for every card drawn, discarded or scored',
 })
 
+BM.register_digimon({
+    slug = 'venusmon',
+    name = 'Venusmon',
+    stage = 'Mega',
+    attribute = 'Vaccine',
+    evolves_to = '-',
+    atlas = atlas,
+    pos = {x = 6, y = 2},
+    joker_tooltips = {'m_glass'},
+    extra = {
+        xmult_per_step = 0.1,
+        money_step = 10,
+    },
+    text = {
+        'Play only {C:blue}1{} hand each round',
+        'Turn an unenhanced scoring {C:hearts}Heart{} into a {C:attention}Glass Card{}',
+        'for each hand you would have had this round',
+        'Scored {C:hearts}Hearts{} give {X:mult,C:white}X#4#{} Mult',
+        'for every {C:money}$#5#{} owned',
+        '{C:inactive}(Currently {C:attention}#7#{C:inactive} Glass, {X:mult,C:white}X#6#{C:inactive} Mult per Heart){}'
+    },
+    dynamic_vars = function(card, e)
+        return {e.xmult_per_step or 0.1, e.money_step or 10, BM.venusmon_xmult(e), BM.would_be_hands()}
+    end,
+    effect = 'Play only 1 hand each round. Turn an unenhanced scoring Heart into Glass for each hand you would have had. Scored Hearts give X0.1 Mult for every $10 owned',
+})
+
 -- #endregion
 
 -- #region Beelzemon line
