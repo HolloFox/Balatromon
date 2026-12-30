@@ -174,3 +174,33 @@ H.sakuyamon = {
     preview_text = {'{X:mult,C:white}X1{} Mult for every {C:money}$20{} owned'}
 }
 --#endregion
+
+--#region Diaboromon line
+H.chrysalimon = {
+    calculate = EH.chrysalimon,
+    loc_vars = function(card, s) return {BM.empty_slot_xmult()} end,
+    preview_text = {
+        '{X:mult,C:white}X0.5{} Mult for every empty Joker slot',
+        '{C:inactive}(Kuramon line ignored){}'
+    }
+}
+H.infermon = {pseudo_empty = 1}
+-- Keeps cloning, but the Mult it gained stops growing
+H.diaboromon = {
+    on_evolve = function(card, s, old) s.xmult = old.xmult or 1 end,
+    on_return = function(card, s) card.ability.extra.xmult = s.xmult or 1 end,
+    calculate = function(card, context, s)
+        if context.setting_blind and context.main_eval
+        and not context.blueprint and not context.retrigger_joker then
+            if BM.add_temporary_jokers('diaboromon') > 0 then return {message = 'Multiply!'} end
+        end
+        if context.joker_main and (s.xmult or 1) > 1 then return {xmult = s.xmult} end
+    end,
+    loc_vars = function(card, s) return {s.xmult or 1} end,
+    preview_text = {
+        "Keep Diaboromon's {X:mult,C:white}XMult{}",
+        'When {C:attention}Blind{} is selected, fill empty',
+        'Joker slots with temporary clones'
+    }
+}
+--#endregion

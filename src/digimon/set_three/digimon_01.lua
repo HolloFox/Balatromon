@@ -142,9 +142,6 @@ BM.register_digimon({
     stage = 'Mega',
     attribute = 'Vaccine',
     evolves_to = 'Ophanimon Falldown Mode',
-    evolution_rules = {
-        ophanimon_falldown_mode = {device = 'golden_digivice', note = 'Beyond route'}
-    },
     atlas = atlas,
     pos = {x = 6, y = 0},
     extra = {}, 

@@ -84,9 +84,6 @@ BM.register_digimon({
     stage = 'Mega',
     attribute = 'Virus',
     evolves_to = 'Mervamon',
-    evolution_rules = {
-        mervamon = {device = 'golden_digivice', note = 'Beyond route'}
-    },
     atlas = atlas,
     pos = {x = 1, y = 1},
     extra = {
@@ -125,9 +122,6 @@ BM.register_digimon({
     stage = 'Beyond',
     attribute = 'Virus',
     evolves_to = 'XrosUpMervamon',
-    evolution_rules = {
-        xrosupmervamon = {device = 'golden_digivice', note = 'Lateral Beyond route'}
-    },
     atlas = atlas,
     pos = {x = 2, y = 1},
     extra = {
@@ -211,9 +205,6 @@ BM.register_digimon({
     stage = 'Mega',
     attribute = 'Virus',
     evolves_to = 'Beelzemon Blast Mode',
-    evolution_rules = {
-        beelzemon_blast_mode = {device = 'golden_digivice', note = 'Beyond route'}
-    },
     atlas = atlas,
     pos = {x = 9, y = 1},
     extra = {
@@ -243,9 +234,6 @@ BM.register_digimon({
     stage = 'Beyond',
     attribute = 'Virus',
     evolves_to = 'XrosUpMervamon',
-    evolution_rules = {
-        xrosupmervamon = {device = 'golden_digivice', note = 'Lateral Beyond route'}
-    },
     atlas = atlas,
     pos = {x = 1, y = 2},
     extra = {
@@ -326,9 +314,6 @@ BM.register_digimon({
     stage = 'Mega',
     attribute = 'Data',
     evolves_to = 'Kuzuhamon Maid Mode',
-    evolution_rules = {
-        kuzuhamon_maid_mode = {device = 'golden_digivice', note = 'Beyond route'}
-    },
     atlas = atlas,
     pos = {x = 5, y = 1},
     extra = {},
@@ -391,4 +376,117 @@ BM.register_digimon({
     dynamic_vars = function(card, e) return {e.xmult_per_dollar or 0.02, string.format('%.2f', e.xmult or 1)} end,
     effect = 'Gain X0.02 Mult for every $1 earned',
 })
+-- #endregion
+
+-- #region Diaboromon line
+-- Fills empty Joker slots. The Kuramon line is ignored when empty slots are counted, so the copies don't cost any
+BM.register_digimon({
+    slug = 'chrysalimon',
+    name = 'Chrysalimon',
+    stage = 'Champion',
+    attribute = 'Free',
+    evolves_to = 'Infermon',
+    atlas = atlas,
+    pos = {x = 2, y = 2},
+    text = {
+        '{X:mult,C:white}X0.5{} Mult for every empty Joker slot',
+        '{C:inactive}(Kuramon line ignored){}',
+        '{C:inactive}(Currently {X:mult,C:white}X#4#{C:inactive} Mult){}'
+    },
+    inherit = {
+        '{X:mult,C:white}X0.5{} Mult for every empty Joker slot',
+        '{C:inactive}(Kuramon line ignored){}',
+        '{C:inactive}(Currently {X:mult,C:white}X#1#{C:inactive} Mult){}'
+    },
+    dynamic_vars = function(card, e)
+        return {BM.empty_slot_xmult()}
+    end,
+    effect = 'X0.5 Mult for every empty Joker slot, Kuramon line ignored',
+})
+
+BM.register_digimon({
+    slug = 'infermon',
+    name = 'Infermon',
+    stage = 'Ultimate',
+    attribute = 'Free',
+    evolves_to = 'Diaboromon',
+    atlas = atlas,
+    pos = {x = 3, y = 2},
+    blueprint_compat = false,
+    digimon_tooltips = {'kuramon'},
+    text = {
+        'When {C:attention}Blind{} is selected, create',
+        'a temporary {C:attention}Kuramon{}',
+        '{C:inactive}(Must have room, lasts until end of round){}'
+    },
+    inherit = {
+        '{C:attention}+1{} Pseudo-Empty Slot'
+    },
+    effect = 'When Blind is selected, create a Kuramon that lasts until end of round',
+})
+
+BM.register_digimon({
+    slug = 'diaboromon',
+    name = 'Diaboromon',
+    stage = 'Mega',
+    attribute = 'Free',
+    evolves_to = 'Armageddemon',
+    atlas = atlas,
+    pos = {x = 4, y = 2},
+    extra = {
+        xmult = 1,
+        xmult_per_clone = 1,
+    },
+    text = {
+        'When {C:attention}Blind{} is selected, fill empty',
+        'Joker slots with temporary clones',
+        'and gain {X:mult,C:white}X#4#{} Mult for each',
+        '{C:inactive}(Clones do nothing, last until end of round){}',
+        '{C:inactive}(Currently {X:mult,C:white}X#5#{C:inactive} Mult){}'
+    },
+    inherit = {
+        'When {C:attention}Blind{} is selected, fill empty',
+        'Joker slots with temporary clones',
+        '{C:inactive}(Kept {X:mult,C:white}X#1#{C:inactive} Mult){}'
+    },
+    dynamic_vars = function(card, e)
+        return {e.xmult_per_clone or 1, e.xmult or 1}
+    end,
+    effect = 'When Blind is selected, fill empty Joker slots with temporary clones and gain X1 Mult for each',
+})
+
+BM.register_digimon({
+    slug = 'armageddemon',
+    name = 'Armageddemon',
+    stage = 'Beyond',
+    attribute = 'Free',
+    evolves_to = '-',
+    atlas = atlas,
+    pos = {x = 5, y = 2},
+    extra = {
+        xmult = 1,
+        xmult_per_clone = 1,
+    },
+    text = {
+        'At end of round, absorb all temporary',
+        'Digimon and gain {X:mult,C:white}X#4#{} Mult for each',
+        '{C:inactive}(Currently {X:mult,C:white}X#5#{C:inactive} Mult){}'
+    },
+    dynamic_vars = function(card, e)
+        return {e.xmult_per_clone or 1, e.xmult or 1}
+    end,
+    effect = 'At end of round, absorb all temporary Digimon and gain X1 Mult for each',
+})
+
+-- Mark the temporary ones, as they look the same as the real Digimon
+for _, slug in ipairs({'kuramon', 'diaboromon'}) do
+    local center = SMODS.Centers[BM.center_key(slug)]
+    local set_badges = center.set_badges
+    center.set_badges = function(self, card, badges)
+        if set_badges then set_badges(self, card, badges) end
+        if BM.is_temporary(card) then
+            badges[#badges + 1] = create_badge('Temporary', G.C.RED, G.C.WHITE, 1)
+        end
+    end
+end
 -- #endregion

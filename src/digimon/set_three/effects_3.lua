@@ -680,3 +680,165 @@ end
 H.sakuyamon_maid_mode = money_growth(1)
 H.kuzuhamon_maid_mode = money_growth(-1)
 --#endregion
+
+--#region Diaboromon line
+-- Temporary Jokers only last for the current Blind. The mark is kept in ability.extra, so it is saved
+-- with the run and any copy made of one is temporary too
+function BM.is_temporary(card)
+    local extra = card and card.ability and card.ability.extra
+    return type(extra) == 'table' and extra.bm_temporary == true
+end
+
+-- Fills up to amount empty Joker slots (all of them if there is no amount). Returns how many will be made.
+-- on_left puts them before the other Jokers, for ones that give +Mult
+function BM.add_temporary_jokers(slug, amount, on_left)
+    G.jokers:handle_card_limit()
+    local room = G.jokers.config.card_limit - #G.jokers.cards - (G.GAME.joker_buffer or 0)
+    amount = math.max(0, math.min(amount or room, room))
+    if amount == 0 then return 0 end
+
+    -- Reserve the slots, so other Jokers that create Jokers don't overfill them
+    G.GAME.joker_buffer = (G.GAME.joker_buffer or 0) + amount
+    G.E_MANAGER:add_event(Event({
+        func = function()
+            G.GAME.joker_buffer = math.max(0, (G.GAME.joker_buffer or 0) - amount)
+            for _ = 1, amount do
+                local card = SMODS.add_card {
+                    set = 'Joker',
+                    area = G.jokers,
+                    key = BM.center_key(slug),
+                    no_edition = true,
+                    key_append = 'bm_temporary'
+                }
+                if card then
+                    card.ability.extra.bm_temporary = true
+                    card:set_cost()
+                    if on_left then
+                        table.remove(G.jokers.cards, BM.joker_index(card))
+                        table.insert(G.jokers.cards, 1, card)
+                    end
+                end
+            end
+            return true
+        end
+    }))
+    return amount
+end
+
+local function temporary_jokers()
+    local found = {}
+    for _, joker in ipairs(G.jokers and G.jokers.cards or {}) do
+        if BM.is_temporary(joker) and not joker.bm_leaving then found[#found + 1] = joker end
+    end
+    return found
+end
+
+-- Gone before any end of round effect runs, so they don't get hungry or take up a slot there.
+-- The amount is kept with its round for Armageddemon, which runs after they are gone
+local end_round_ref = end_round
+function end_round(...)
+    local temporary = temporary_jokers()
+    if #temporary > 0 then
+        G.GAME.bm_absorbable = {round = G.GAME.round, amount = #temporary}
+        for _, joker in ipairs(temporary) do
+            joker.bm_leaving = true
+            joker:start_dissolve()
+        end
+        G.E_MANAGER:add_event(Event({
+            trigger = 'after',
+            delay = 0.8,
+            func = function()
+                for _, joker in ipairs(temporary) do
+                    if not joker.REMOVED then joker:remove() end
+                end
+                return true
+            end
+        }))
+    end
+    return end_round_ref(...)
+end
+
+-- Temporary Jokers have no lasting value: they can't be sold, digivolve or pass on inherited effects
+local set_cost_ref = Card.set_cost
+function Card:set_cost(...)
+    local result = set_cost_ref(self, ...)
+    if BM.is_temporary(self) then
+        self.sell_cost = 0
+        self.sell_cost_label = self.facing == 'back' and '?' or 0
+    end
+    return result
+end
+
+local can_sell_ref = BM.can_sell
+function BM.can_sell(card, slug)
+    return not BM.is_temporary(card) and can_sell_ref(card, slug)
+end
+
+local get_valid_evolutions_ref = BM.get_valid_evolutions
+function BM.get_valid_evolutions(card, ...)
+    if BM.is_temporary(card) then return {} end
+    return get_valid_evolutions_ref(card, ...)
+end
+
+local can_grant_inherited_ref = BM.can_grant_inherited
+function BM.can_grant_inherited(card, slug, donor)
+    return not BM.is_temporary(donor) and can_grant_inherited_ref(card, slug, donor)
+end
+
+function BM.empty_slot_xmult()
+    return 1 + 0.5 * BM.kuramon_empty_slots(true)
+end
+
+H.chrysalimon = function(card, context)
+    if context.joker_main then
+        local xmult = BM.empty_slot_xmult()
+        if xmult > 1 then return {xmult = xmult} end
+    end
+end
+
+local function blind_selected(context)
+    return context.setting_blind and context.main_eval
+        and not context.blueprint and not context.retrigger_joker
+end
+
+H.infermon = function(card, context)
+    if blind_selected(context) and BM.add_temporary_jokers('kuramon', 1, true) > 0 then
+        return {message = 'Infected!'}
+    end
+end
+
+H.diaboromon = function(card, context)
+    if BM.is_temporary(card) then return end -- clones do nothing
+    local e = card.ability.extra
+
+    if blind_selected(context) then
+        local clones = BM.add_temporary_jokers('diaboromon')
+        if clones > 0 then
+            e.xmult = (e.xmult or 1) + clones * (e.xmult_per_clone or 1)
+            return {message = 'Multiply!'}
+        end
+    end
+
+    if context.joker_main and (e.xmult or 1) > 1 then
+        return {xmult = e.xmult}
+    end
+end
+
+-- The clones it absorbs come from Diaboromon's inherited effect
+H.armageddemon = function(card, context)
+    local e = card.ability.extra
+
+    if context.end_of_round and context.main_eval
+    and not context.blueprint and not context.retrigger_joker then
+        local absorbable = G.GAME.bm_absorbable
+        if absorbable and absorbable.round == G.GAME.round and absorbable.amount > 0 then
+            e.xmult = (e.xmult or 1) + absorbable.amount * (e.xmult_per_clone or 1)
+            return {message = 'Absorbed!'}
+        end
+    end
+
+    if context.joker_main and (e.xmult or 1) > 1 then
+        return {xmult = e.xmult}
+    end
+end
+--#endregion

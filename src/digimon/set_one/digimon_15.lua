@@ -269,7 +269,7 @@ do
 
         balatromon = true,
         balatromon_stage = stage,
-        balatromon_evolves_to = 'Bakemon, Raremon',
+        balatromon_evolves_to = 'Bakemon, Chrysalimon, Raremon',
 
         loc_vars = function(self, info_queue, card)
             local e =
@@ -330,7 +330,7 @@ elements = {BM.care_bars(e, stage)},
     BM.joker_defs[slug] = {
         name = 'Keramon',
         stage = stage,
-        evolves_to = 'Bakemon, Raremon',
+        evolves_to = 'Bakemon, Chrysalimon, Raremon',
         effect = '+8 Mult for every empty Joker slot, excluding the Kuramon line'
     }
 
