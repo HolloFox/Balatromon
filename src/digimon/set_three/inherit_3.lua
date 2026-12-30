@@ -97,6 +97,24 @@ H.mervamon = {
 --#endregion
 
 --#region Beelzemon line
+H.impmon = {
+    calculate = EH.impmon,
+    loc_vars = function(card, s) return {4 * BM.unused_hands()} end,
+    preview_text = {
+        '{C:mult}+4{} Mult for each',
+        'unused {C:blue}hand{}',
+        '{C:inactive}(Includes hands you would have had){}'
+    }
+}
+H.sangloupmon = {
+    calculate = EH.sangloupmon,
+    loc_vars = function(card, s) return {2 * BM.unused_hands()} end,
+    preview_text = {
+        'Scored cards give {C:mult}+2{} Mult',
+        'for each unused {C:blue}hand{}',
+        '{C:inactive}(Includes hands you would have had){}'
+    }
+}
 H.astamon = {
     calculate = EH.astamon,
     loc_vars = function(card, s) return {1 + 0.5 * BM.unused_hands()} end,
@@ -254,4 +272,128 @@ H.meteormon = {calculate = EH.meteormon}
 H.iceleomon = {calculate = EH.iceleomon}
 H.pandamon = {calculate = EH.pandamon}
 H.cerberusmon = {calculate = EH.cerberusmon}
+--#endregion
+
+--#region Black Agumon and Black Gabumon lines
+H.agumon_black = {
+    calculate = function(card, context)
+        local mult = 2 * BM.missing_cards()
+        if context.joker_main and mult > 0 then return {mult = mult} end
+    end,
+    loc_vars = function(card, s) return {2 * BM.missing_cards()} end,
+    preview_text = {
+        '{C:mult}+2{} Mult for each',
+        'card your full deck is below its {C:attention}starting size{}'
+    }
+}
+H.greymon_blue = {calculate = BM.greymon_blue_destroy}
+H.darktyrannomon = {calculate = EH.darktyrannomon}
+-- Same as what MetalGreymon does for WarGreymon
+H.metalgreymon_virus = {
+    base = function(card, field, initial)
+        if BM.get_card_slug(card) == 'blackwargreymon' then
+            if field == 'xmult' then return 3 end
+            if field == 'x_blackwargreymon_emult' then return 1.2 end
+        end
+        return initial
+    end
+}
+H.metaltyrannomon = {calculate = EH.metaltyrannomon}
+H.gabumon_black = {calculate = EH.gabumon_black}
+H.psychemon = {calculate = EH.psychemon}
+H.garurumon_black = {calculate = EH.garurumon_black}
+H.weregarurumon_black = {calculate = EH.weregarurumon_black}
+H.kiimon = {calculate = EH.kiimon}
+H.caprimon = {calculate = EH.caprimon}
+H.snowagumon = {calculate = EH.snowagumon}
+H.mojyamon = {calculate = EH.mojyamon}
+H.toyagumon = {calculate = EH.toyagumon}
+H.clearagumon = {calculate = EH.clearagumon}
+H.geogreymon = {calculate = EH.geogreymon}
+H.guardromon_gold = {calculate = EH.guardromon_gold}
+--#endregion
+
+--#region Dark Digimon, black Terriermon and Guilmon lines, Dracomon extras
+H.zurumon = {calculate = EH.zurumon}
+H.yaamon = {calculate = EH.yaamon}
+H.tsukaimon = {calculate = EH.tsukaimon}
+H.gazimon = {calculate = EH.gazimon}
+H.blackgatomon = {calculate = EH.blackgatomon}
+H.skullsatamon = {calculate = EH.skullsatamon}
+H.terriermon_assistant = {calculate = EH.terriermon_assistant}
+H.blackgargomon = {calculate = EH.blackgargomon}
+H.blackrapidmon = {calculate = EH.blackrapidmon}
+H.blackgrowlmon = {calculate = EH.blackgrowlmon}
+H.blackwargrowlmon = {calculate = EH.blackwargrowlmon}
+H.petitmon = {calculate = EH.petitmon}
+H.babydmon = {calculate = EH.babydmon}
+H.coredramon_green = {calculate = EH.coredramon_green}
+H.groundramon = {
+    calculate = EH.groundramon,
+    loc_vars = function(card, s) return {60 * BM.full_house_level()} end,
+    preview_text = {
+        '{C:chips}+60{} Chips for each level',
+        'of {C:attention}Full House{}'
+    }
+}
+--#endregion
+
+--#region Water, plants, insects, luck and Mamemon
+H.betamon = {calculate = EH.betamon}
+H.modokibetamon = {calculate = EH.modokibetamon}
+H.syakomon = {calculate = EH.syakomon}
+H.waruseadramon = {calculate = EH.waruseadramon}
+H.budmon = {calculate = EH.budmon}
+H.floramon = {calculate = EH.floramon}
+H.alraumon = {calculate = EH.alraumon}
+H.weedmon = {calculate = EH.weedmon}
+H.junglemojyamon = {calculate = EH.junglemojyamon}
+H.megakabuterimon_blue = {calculate = EH.megakabuterimon_blue}
+H.otamamon = {
+    calculate = EH.otamamon,
+    loc_vars = function(card, s) local n, d = SMODS.get_probability_vars(card, 1, 2, 'otamamon') return {n or 1, d or 2} end,
+    preview_text = {
+        '{C:green}chance{} for {C:mult}+20{} Mult'
+    }
+}
+H.otamamon_red = {
+    calculate = EH.otamamon_red,
+    loc_vars = function(card, s) local n, d = SMODS.get_probability_vars(card, 1, 2, 'otamamon_red') return {n or 1, d or 2} end,
+    preview_text = {
+        '{C:green}chance{} for {C:chips}+100{} Chips'
+    }
+}
+H.geremon = {
+    calculate = EH.geremon,
+    loc_vars = function(card, s) local n, d = SMODS.get_probability_vars(card, 1, 3, 'geremon') return {n or 1, d or 3} end,
+    preview_text = {
+        '{C:green}chance{} for {X:mult,C:white}X4{} Mult'
+    }
+}
+H.sukamon = {
+    calculate = EH.sukamon,
+    loc_vars = function(card, s) local n, d = SMODS.get_probability_vars(card, 1, 3, 'sukamon') return {n or 1, d or 3} end,
+    preview_text = {
+        'Discarded cards have a',
+        '{C:green}chance{} to earn {C:money}$1{}'
+    }
+}
+H.platinumsukamon = {
+    calculate = EH.platinumsukamon,
+    loc_vars = function(card, s) local n, d = SMODS.get_probability_vars(card, 1, 4, 'platinumsukamon') return {n or 1, d or 4} end,
+    preview_text = {
+        'Scored cards have a',
+        '{C:green}chance{} to earn {C:money}$2{}'
+    }
+}
+H.etemon = {
+    calculate = EH.etemon,
+    loc_vars = function(card, s) local n, d = SMODS.get_probability_vars(card, 1, 2, 'etemon') return {n or 1, d or 2} end,
+    preview_text = {
+        'Scored cards have a',
+        '{C:green}chance{} to retrigger'
+    }
+}
+H.mamemon = {calculate = EH.mamemon}
+H.metalmamemon = {calculate = EH.metalmamemon}
 --#endregion

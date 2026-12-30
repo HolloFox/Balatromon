@@ -394,7 +394,7 @@ do
         atlas = 'Joker', pos = {x = 0, y = 7},
         blueprint_compat = true, eternal_compat = true, perishable_compat = true,
         balatromon = true,
-        balatromon_stage = stage, balatromon_evolves_to = 'DemiDevimon',
+        balatromon_stage = stage, balatromon_evolves_to = 'DemiDevimon, Gabumon (Black), Psychemon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
@@ -411,7 +411,7 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Pagumon', stage = stage, evolves_to = 'DemiDevimon', effect = 'Create 2 negative chariot at the end of a boss blind'}
+    BM.joker_defs[slug] = {name = 'Pagumon', stage = stage, evolves_to = 'DemiDevimon, Gabumon (Black), Psychemon', effect = 'Create 2 negative chariot at the end of a boss blind'}
     BM.register_inherited(slug, {
         'Create a {C:dark_edition}Negative{} Chariot',
         'at the end of a Boss Blind',
@@ -483,7 +483,7 @@ do
         atlas = 'Joker', pos = {x = 2, y = 7},
         blueprint_compat = true, eternal_compat = true, perishable_compat = true,
         balatromon = true,
-        balatromon_stage = stage, balatromon_evolves_to = 'Myotismon, LadyDevimon, Kimeramon, Astamon',
+        balatromon_stage = stage, balatromon_evolves_to = 'Myotismon, LadyDevimon, Kimeramon, Astamon, SkullSatamon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
@@ -500,7 +500,7 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Devimon', stage = stage, evolves_to = 'Myotismon, LadyDevimon, Kimeramon, Astamon', effect = 'Ace and 2 held in hand turn into steel cards'}
+    BM.joker_defs[slug] = {name = 'Devimon', stage = stage, evolves_to = 'Myotismon, LadyDevimon, Kimeramon, Astamon, SkullSatamon', effect = 'Ace and 2 held in hand turn into steel cards'}
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end

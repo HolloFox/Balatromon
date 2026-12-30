@@ -58,7 +58,7 @@ do
         atlas = 'Joker', pos = {x = 4, y = 4},
         blueprint_compat = true, eternal_compat = true, perishable_compat = true,
         balatromon = true,
-        balatromon_stage = stage, balatromon_evolves_to = 'Gomamon, Crabmon',
+        balatromon_stage = stage, balatromon_evolves_to = 'Gomamon, Crabmon, Betamon, ModokiBetamon, Syakomon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
@@ -75,7 +75,7 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Bukamon', stage = stage, evolves_to = 'Gomamon, Crabmon', effect = '+100 Chips if played hand contains a Pair'}
+    BM.joker_defs[slug] = {name = 'Bukamon', stage = stage, evolves_to = 'Gomamon, Crabmon, Betamon, ModokiBetamon, Syakomon', effect = '+100 Chips if played hand contains a Pair'}
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -277,7 +277,7 @@ do
         atlas = 'Joker', pos = {x = 9, y = 4},
         blueprint_compat = true, eternal_compat = true, perishable_compat = true,
         balatromon = true,
-        balatromon_stage = stage, balatromon_evolves_to = 'MegaSeadramon',
+        balatromon_stage = stage, balatromon_evolves_to = 'MegaSeadramon, WaruSeadramon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
@@ -294,7 +294,7 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Seadramon', stage = stage, evolves_to = 'MegaSeadramon', effect = 'Every face card gives +30 Chips'}
+    BM.joker_defs[slug] = {name = 'Seadramon', stage = stage, evolves_to = 'MegaSeadramon, WaruSeadramon', effect = 'Every face card gives +30 Chips'}
     BM.register_inherited(slug, {
         'First scoring face card gives',
         '{X:chips,C:white}X2{} Chips',

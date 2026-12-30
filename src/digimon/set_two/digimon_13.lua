@@ -20,7 +20,7 @@ BM.register_digimon({
     name = 'Kekkomon',
     stage = 'In-Training',
     attribute = 'None',
-    evolves_to = 'Gekkomon, Snakemon',
+    evolves_to = 'Gekkomon, Snakemon, Otamamon, Otamamon (Red)',
     atlas = atlas,
     pos = {x = 3, y = 11},
     text = {'{C:green}#4# in #5#{} chance each hand to copy', 'a random Digimon', '{C:inactive}#6#{}'},

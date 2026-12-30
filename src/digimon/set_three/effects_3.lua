@@ -559,6 +559,21 @@ function BM.unused_hands()
     return math.max(0, round and round.hands_left or 0)
 end
 
+H.impmon = function(card, context)
+    if context.joker_main then
+        local mult = 4 * BM.unused_hands()
+        if mult > 0 then return {mult = mult} end
+    end
+end
+
+H.sangloupmon = function(card, context)
+    if context.individual and context.cardarea == G.play
+    and context.other_card and not context.other_card.debuff then
+        local mult = 2 * BM.unused_hands()
+        if mult > 0 then return {mult = mult} end
+    end
+end
+
 -- Inherited at full strength, where the card has no value of its own and the default applies
 H.astamon = function(card, context)
     if context.joker_main then
@@ -1427,4 +1442,437 @@ H.plutomon = function(card, context)
     end
     if context.joker_main and (e.xmult or 1) > 1 then return {xmult = e.xmult} end
 end
+--#endregion
+
+--#region Shared by digimon_04, digimon_05 and digimon_06
+local function scored(context)
+    return context.individual and context.cardarea == G.play
+        and context.other_card and not context.other_card.debuff
+end
+
+local function held(context)
+    return context.individual and context.cardarea == G.hand
+        and not context.end_of_round and not context.playing_card_end_of_round
+        and context.other_card and not context.other_card.debuff
+end
+
+-- For effects that change something, which copies shouldn't do again
+local function changes(context)
+    return not context.blueprint and not context.retrigger_joker
+end
+
+local function before(context)
+    return context.before and context.main_eval and changes(context)
+end
+
+local function first_hand()
+    return G.GAME.current_round.hands_played == 0
+end
+
+local function first_single_discard(context)
+    return context.discard and changes(context)
+        and G.GAME.current_round.discards_used <= 0
+        and context.other_card and not context.other_card.debuff
+        and #(context.full_hand or {}) == 1
+end
+
+local function permanent_chips(target, amount)
+    target.ability.perma_bonus = (target.ability.perma_bonus or 0) + amount
+    return {message = localize('k_upgrade_ex'), colour = G.C.CHIPS}
+end
+
+local function boss_tarots(card, context, key)
+    if context.end_of_round and context.main_eval and BM.is_boss() and changes(context) then
+        for _ = 1, 2 do BM.add_consumable('Tarot', key, 'e_negative', card) end
+        return {message = 'Created!'}
+    end
+end
+
+-- A card with several suits, like a Wild Card, fills in for one missing suit
+local function suit_count(cards)
+    local seen, count, flexible = {}, 0, 0
+    for _, playing_card in ipairs(cards or {}) do
+        local suits = {}
+        if not playing_card.debuff then
+            for _, suit in ipairs({'Spades', 'Hearts', 'Clubs', 'Diamonds'}) do
+                if BM.card_has_suit(playing_card, suit) then suits[#suits + 1] = suit end
+            end
+        end
+        if #suits > 1 then
+            flexible = flexible + 1
+        elseif suits[1] and not seen[suits[1]] then
+            seen[suits[1]] = true
+            count = count + 1
+        end
+    end
+    return math.min(4, count + flexible)
+end
+
+function BM.missing_cards()
+    if not G.playing_cards then return 0 end
+    return math.max(0, (G.GAME and G.GAME.starting_deck_size or 52) - #G.playing_cards)
+end
+
+function BM.consumables_owned()
+    return G.consumeables and G.consumeables.cards and #G.consumeables.cards or 0
+end
+--#endregion
+
+--#region Black Agumon and Black Gabumon lines
+H.agumon_black = function(card, context)
+    if context.joker_main then return {mult = 6 + 2 * BM.missing_cards()} end
+end
+
+-- Inherited without the +12 Mult
+function BM.greymon_blue_destroy(card, context)
+    if context.destroying_card and context.cardarea == G.play and changes(context)
+    and first_hand() and #(context.full_hand or {}) == 1 then
+        return {remove = true}
+    end
+end
+
+H.greymon_blue = function(card, context)
+    if context.joker_main then return {mult = 12} end
+    return BM.greymon_blue_destroy(card, context)
+end
+
+H.darktyrannomon = function(card, context)
+    if context.joker_main then
+        for _, scoring in ipairs(context.scoring_hand or {}) do
+            if BM.card_has_suit(scoring, 'Hearts') or BM.card_has_suit(scoring, 'Diamonds') then return end
+        end
+        return {xmult = 2.5}
+    end
+end
+
+H.metalgreymon_virus = function(card, context)
+    if context.joker_main then return {xmult = 2 + 0.1 * BM.missing_cards()} end
+end
+
+H.metaltyrannomon = function(card, context)
+    if scored(context) and BM.has_enhancement(context.other_card, 'm_steel') then return {xmult = 1.5} end
+end
+
+H.gabumon_black = function(card, context)
+    if context.joker_main then
+        for _, scoring in ipairs(context.scoring_hand or {}) do
+            if BM.is_face(scoring) then return end
+        end
+        return {chips = 50}
+    end
+end
+
+H.psychemon = function(card, context)
+    if context.joker_main then
+        local left = G.GAME.current_round.discards_left or 0
+        if left > 0 then return {chips = 20 * left} end
+    end
+end
+
+H.garurumon_black = function(card, context)
+    if held(context) and BM.is_face(context.other_card) then return {chips = 30} end
+end
+
+H.weregarurumon_black = function(card, context)
+    if held(context) and BM.is_face(context.other_card) then return {chips = 80} end
+end
+
+H.blackmetalgarurumon = function(card, context)
+    if context.joker_main then
+        local faces = 0
+        for _, card_held in ipairs(G.hand and G.hand.cards or {}) do
+            if not card_held.debuff and BM.is_face(card_held) then faces = faces + 1 end
+        end
+        if faces > 0 then return {xchips = 1 + 0.5 * faces} end
+    end
+end
+
+-- Digivolving resets the values, so BlackWarGreymon's XMult is handed over here
+local black_xmult = setmetatable({}, {__mode = 'k'})
+
+local capture_black_ref = BM.capture_digimon_progress
+function BM.capture_digimon_progress(card, slug)
+    black_xmult[card] = slug == 'blackwargreymon' and card.ability.extra.xmult or nil
+    return capture_black_ref(card, slug)
+end
+
+local restore_black_ref = BM.restore_digimon_progress
+function BM.restore_digimon_progress(card, slug, bank, has_x)
+    restore_black_ref(card, slug, bank, has_x)
+    local e = card.ability.extra
+    if slug == 'omegamon_zwart' and black_xmult[card] then
+        e.xmult = math.max(e.xmult or 3, black_xmult[card])
+    end
+    black_xmult[card] = nil
+end
+
+H.omegamon_zwart = function(card, context)
+    local e = card.ability.extra
+    if context.remove_playing_cards and changes(context) then
+        local destroyed = #(context.removed or {})
+        if destroyed > 0 then
+            e.xmult = (e.xmult or 3) + 0.5 * destroyed
+            e.xchips = (e.xchips or 2) + 0.25 * destroyed
+            return {message = localize('k_upgrade_ex'), colour = G.C.MULT}
+        end
+    end
+    if context.joker_main then return {xmult = e.xmult or 3, xchips = e.xchips or 2} end
+end
+
+H.kiimon = function(card, context)
+    if context.end_of_round and context.main_eval then return {dollars = 1} end
+end
+
+H.caprimon = function(card, context)
+    return boss_tarots(card, context, 'c_devil')
+end
+
+H.snowagumon = function(card, context)
+    if held(context) then return {mult = 2} end
+end
+
+H.mojyamon = function(card, context)
+    if context.joker_main then
+        local suits = suit_count(context.scoring_hand)
+        if suits > 0 then return {xmult = 1 + 0.25 * suits} end
+    end
+end
+
+H.toyagumon = function(card, context)
+    if scored(context) and not BM.is_unenhanced(context.other_card) then return {mult = 4} end
+end
+
+H.clearagumon = function(card, context)
+    if scored(context) and BM.is_unenhanced(context.other_card) then return {mult = 2} end
+end
+
+H.geogreymon = function(card, context)
+    if context.joker_main then return {mult = BM.is_boss() and 30 or 15} end
+end
+
+H.guardromon_gold = function(card, context)
+    if context.end_of_round and context.individual and context.cardarea == G.hand
+    and context.other_card and not context.other_card.debuff and BM.has_enhancement(context.other_card, 'm_gold') then
+        return {dollars = 2}
+    end
+end
+
+--#endregion
+
+--#region Dark Digimon, black Terriermon and Guilmon lines, Dracomon extras
+H.zurumon = function(card, context)
+    if context.joker_main and (G.GAME.current_round.discards_used or 0) <= 0 then return {mult = 3} end
+end
+
+H.yaamon = function(card, context)
+    return boss_tarots(card, context, 'c_hanged_man')
+end
+
+H.tsukaimon = function(card, context)
+    if first_single_discard(context) and not BM.has_enhancement(context.other_card, 'm_steel') then
+        BM.set_enhancement(context.other_card, 'm_steel')
+        return {message = 'Steel!'}
+    end
+end
+
+H.gazimon = function(card, context)
+    if held(context) and BM.has_enhancement(context.other_card, 'm_steel') then return {mult = 6} end
+end
+
+H.blackgatomon = function(card, context)
+    if before(context) and first_hand() then
+        local faces = {}
+        for _, card_held in ipairs(G.hand and G.hand.cards or {}) do
+            if not card_held.debuff and BM.is_face(card_held) and not BM.has_enhancement(card_held, 'm_steel') then
+                faces[#faces + 1] = card_held
+            end
+        end
+        if #faces == 0 then return end
+        BM.set_enhancement(BM.random_element(faces, 'blackgatomon_steel'), 'm_steel')
+        return {message = 'Steel!'}
+    end
+end
+
+H.skullsatamon = function(card, context)
+    if context.repetition and context.cardarea == G.hand
+    and not context.end_of_round and not context.playing_card_end_of_round
+    and context.other_card and not context.other_card.debuff and BM.has_enhancement(context.other_card, 'm_steel') then
+        return {repetitions = 1}
+    end
+end
+
+H.terriermon_assistant = function(card, context)
+    if context.joker_main then
+        local owned = BM.consumables_owned()
+        if owned > 0 then return {mult = 8 * owned} end
+    end
+end
+
+H.blackgargomon = function(card, context)
+    if scored(context) then
+        for rank = 7, 10 do
+            if BM.card_has_rank(context.other_card, rank) then return {mult = 6} end
+        end
+    end
+end
+
+H.blackrapidmon = function(card, context)
+    if first_single_discard(context) then
+        if BM.has_room(G.consumeables) then BM.add_consumable('Tarot', nil, nil, card) end
+        return {remove = true}
+    end
+end
+
+H.blackmegagargomon = function(card, context)
+    if context.joker_main then
+        local owned = BM.consumables_owned()
+        if owned > 0 then return {xmult = 1 + owned} end
+    end
+end
+
+H.blackgrowlmon = function(card, context)
+    if context.joker_main then
+        local hand = G.GAME.hands[context.scoring_name]
+        if hand and (hand.played_this_round or 0) > 1 then return {mult = 25} end
+    end
+end
+
+H.blackwargrowlmon = function(card, context)
+    if context.joker_main then
+        local hand = G.GAME.hands[context.scoring_name]
+        if hand and (hand.played or 0) > 0 then return {mult = 4 * hand.played} end
+    end
+end
+
+H.chaosgallantmon = function(card, context)
+    if context.joker_main then
+        local hand = G.GAME.hands[context.scoring_name]
+        if hand and (hand.played or 0) > 0 then return {xmult = 1 + 0.2 * hand.played} end
+    end
+end
+
+H.petitmon = function(card, context)
+    if context.joker_main and next(context.poker_hands and context.poker_hands['Pair'] or {}) then return {chips = 25} end
+end
+
+H.babydmon = function(card, context)
+    if context.joker_main and next(context.poker_hands and context.poker_hands['Three of a Kind'] or {}) then return {mult = 8} end
+end
+
+H.coredramon_green = function(card, context)
+    if scored(context) and next(context.poker_hands and context.poker_hands['Full House'] or {}) then return {mult = 5} end
+end
+
+H.groundramon = function(card, context)
+    if context.joker_main then return {chips = 60 * BM.full_house_level()} end
+end
+
+--#endregion
+
+--#region Water, plants, insects, luck and Mamemon
+H.betamon = function(card, context)
+    if scored(context) and BM.card_has_suit(context.other_card, 'Clubs') then return {chips = 20} end
+end
+
+H.modokibetamon = function(card, context)
+    if held(context) and BM.card_has_suit(context.other_card, 'Clubs') then return {chips = 20} end
+end
+
+H.syakomon = function(card, context)
+    if scored(context) and changes(context) and context.scoring_hand and context.other_card == context.scoring_hand[1] then
+        return permanent_chips(context.other_card, 10)
+    end
+end
+
+H.waruseadramon = function(card, context)
+    if held(context) and changes(context) and BM.is_face(context.other_card) then return permanent_chips(context.other_card, 20) end
+end
+
+H.gigaseadramon = function(card, context)
+    if held(context) and changes(context) then return permanent_chips(context.other_card, 25) end
+end
+
+H.budmon = function(card, context)
+    return boss_tarots(card, context, 'c_lovers')
+end
+
+H.floramon = function(card, context)
+    if scored(context) and BM.has_enhancement(context.other_card, 'm_wild') then return {mult = 8} end
+end
+
+H.alraumon = function(card, context)
+    if held(context) and BM.has_enhancement(context.other_card, 'm_wild') then return {chips = 40} end
+end
+
+H.weedmon = function(card, context)
+    if before(context) and first_hand() then
+        for _, scoring in ipairs(context.scoring_hand or {}) do
+            if not scoring.debuff and BM.is_unenhanced(scoring) then
+                BM.set_enhancement(scoring, 'm_wild')
+                return {message = 'Wild!'}
+            end
+        end
+    end
+end
+
+H.junglemojyamon = function(card, context)
+    if context.joker_main then
+        local suits = suit_count(G.hand and G.hand.cards)
+        if suits > 0 then return {mult = 8 * suits} end
+    end
+end
+
+H.megakabuterimon_blue = function(card, context)
+    if scored(context) and BM.card_has_rank(context.other_card, 8) then return {xmult = 1.8} end
+end
+
+H.otamamon = function(card, context)
+    if context.joker_main and SMODS.pseudorandom_probability(card, 'otamamon', 1, 2) then return {mult = 20} end
+end
+
+H.otamamon_red = function(card, context)
+    if context.joker_main and SMODS.pseudorandom_probability(card, 'otamamon_red', 1, 2) then return {chips = 100} end
+end
+
+H.geremon = function(card, context)
+    if context.joker_main and SMODS.pseudorandom_probability(card, 'geremon', 1, 3) then return {xmult = 4} end
+end
+
+H.sukamon = function(card, context)
+    if context.discard and context.other_card and not context.other_card.debuff and SMODS.pseudorandom_probability(card, 'sukamon', 1, 3) then return {dollars = 1} end
+end
+
+H.platinumsukamon = function(card, context)
+    if scored(context) and SMODS.pseudorandom_probability(card, 'platinumsukamon', 1, 4) then return {dollars = 2} end
+end
+
+H.etemon = function(card, context)
+    if context.repetition and context.cardarea == G.play and context.other_card and not context.other_card.debuff
+    and SMODS.pseudorandom_probability(card, 'etemon', 1, 2) then
+        return {repetitions = 1}
+    end
+end
+
+H.metaletemon = function(card, context)
+    if scored(context) and SMODS.pseudorandom_probability(card, 'metaletemon', 1, 2) then return {xmult = 1.75} end
+end
+
+H.mamemon = function(card, context)
+    if context.joker_main and #(context.full_hand or {}) == 1 then return {xmult = 4} end
+end
+
+H.metalmamemon = function(card, context)
+    if context.repetition and context.cardarea == G.play and context.other_card and not context.other_card.debuff
+    and #(context.full_hand or {}) <= 2 then
+        return {repetitions = 2}
+    end
+end
+
+H.princemamemon = function(card, context)
+    if context.joker_main then
+        local missing = 5 - #(context.full_hand or {})
+        if missing > 0 then return {xmult = 1 + missing} end
+    end
+end
+
 --#endregion

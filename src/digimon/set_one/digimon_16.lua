@@ -43,7 +43,7 @@ do
         balatromon = true,
         balatromon_self_feed = true,
         balatromon_stage = stage,
-        balatromon_evolves_to = 'Tanemon',
+        balatromon_evolves_to = 'Tanemon, Budmon',
 
         loc_vars = function(self, info_queue, card)
             local e = card
@@ -103,7 +103,7 @@ elements = {BM.care_bars(e, stage)}
     BM.joker_defs[slug] = {
         name = 'Yuramon',
         stage = stage,
-        evolves_to = 'Tanemon',
+        evolves_to = 'Tanemon, Budmon',
         effect = 'Feeds itself and only itself at the end of each round'
     }
 

@@ -135,7 +135,7 @@ do
         atlas = 'Joker', pos = {x = 6, y = 10},
         blueprint_compat = true, eternal_compat = true, perishable_compat = true,
         balatromon = true,
-        balatromon_stage = stage, balatromon_evolves_to = 'Terriermon',
+        balatromon_stage = stage, balatromon_evolves_to = 'Terriermon, Terriermon Assistant',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
@@ -152,7 +152,7 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Gummymon', stage = stage, evolves_to = 'Terriermon', effect = 'Add $1 of sell value to every Joker and Consumable card at end of round'}
+    BM.joker_defs[slug] = {name = 'Gummymon', stage = stage, evolves_to = 'Terriermon, Terriermon Assistant', effect = 'Add $1 of sell value to every Joker and Consumable card at end of round'}
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end

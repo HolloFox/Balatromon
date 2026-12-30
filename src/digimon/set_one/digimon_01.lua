@@ -58,7 +58,7 @@ do
         atlas = 'Joker', pos = {x = 1, y = 0},
         blueprint_compat = true, eternal_compat = true, perishable_compat = true,
         balatromon = true,
-        balatromon_stage = stage, balatromon_evolves_to = 'Agumon',
+        balatromon_stage = stage, balatromon_evolves_to = 'Agumon, Agumon (Black), SnowAgumon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
@@ -75,7 +75,7 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Koromon', stage = stage, evolves_to = 'Agumon', effect = '+4 Mult'}
+    BM.joker_defs[slug] = {name = 'Koromon', stage = stage, evolves_to = 'Agumon, Agumon (Black), SnowAgumon', effect = '+4 Mult'}
     BM.register_inherited(slug, {
         'Digimon from the {C:attention}Botamon{} line',
         'cost {C:money}$1{} less in shops',
@@ -567,7 +567,7 @@ do
         atlas = 'Joker', pos = {x = 1, y = 1},
         blueprint_compat = true, eternal_compat = true, perishable_compat = true,
         balatromon = true,
-        balatromon_stage = stage, balatromon_evolves_to = '-',
+        balatromon_stage = stage, balatromon_evolves_to = 'Omegamon Zwart',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0,
@@ -585,7 +585,7 @@ elements = {BM.care_bars(e, stage)},e.xmult or 1}}
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'BlackWarGreymon', stage = stage, evolves_to = '-', effect = 'Gain X0.5 Mult every time a card is destroyed'}
+    BM.joker_defs[slug] = {name = 'BlackWarGreymon', stage = stage, evolves_to = 'Omegamon Zwart', effect = 'Gain X0.5 Mult every time a card is destroyed'}
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end

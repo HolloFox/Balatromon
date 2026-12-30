@@ -200,7 +200,7 @@ BM.register_digimon({
     slug = 'kabuterimon',
     name = 'Kabuterimon',
     stage = 'Champion',
-    evolves_to = 'MegaKabuterimon',
+    evolves_to = 'MegaKabuterimon, MegaKabuterimon (Blue)',
     pos = {x = 2, y = 16},
     blueprint_compat = false,
     text = {

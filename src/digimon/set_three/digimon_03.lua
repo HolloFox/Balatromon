@@ -173,7 +173,7 @@ BM.register_digimon({
     name = 'Dracomon',
     stage = 'Rookie',
     attribute = 'Data',
-    evolves_to = 'Coredramon',
+    evolves_to = 'Coredramon, Coredramon (Green)',
     atlas = atlas,
     pos = {x = 6, y = 3},
     text = {

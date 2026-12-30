@@ -78,3 +78,23 @@ BM.evolution_rules.tsunomon.goblimon = standard_route
 BM.evolution_rules.tsunomon.snowgoblimon = standard_route
 BM.evolution_rules.motimon = BM.evolution_rules.motimon or {}
 BM.evolution_rules.motimon.gotsumon = standard_route
+
+-- Lines from digimon_04, digimon_05 and digimon_06 that start from Digimon in other files
+local function add_routes(source, targets, rule)
+    BM.evolution_rules[source] = BM.evolution_rules[source] or {}
+    for _, target in ipairs(targets) do BM.evolution_rules[source][target] = rule end
+end
+
+add_routes('koromon', {'agumon_black', 'snowagumon'}, standard_route)
+add_routes('pagumon', {'gabumon_black', 'psychemon'}, standard_route)
+add_routes('yuramon', {'budmon'}, standard_route)
+add_routes('gummymon', {'terriermon_assistant'}, standard_route)
+add_routes('guilmon', {'blackgrowlmon'}, standard_route)
+add_routes('bukamon', {'betamon', 'modokibetamon', 'syakomon'}, standard_route)
+add_routes('kekkomon', {'otamamon', 'otamamon_red'}, standard_route)
+add_routes('kabuterimon', {'megakabuterimon_blue'}, standard_route)
+add_routes('seadramon', {'waruseadramon'}, standard_route)
+add_routes('devimon', {'skullsatamon'}, standard_route)
+add_routes('dracomon', {'coredramon_green'}, standard_route)
+add_routes('blackwargreymon', {'omegamon_zwart'}, beyond_route)
+add_routes('blackmetalgarurumon', {'omegamon_zwart'}, beyond_route)

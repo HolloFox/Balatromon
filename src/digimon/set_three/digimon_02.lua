@@ -4,6 +4,55 @@ local H = BM.inherit_handlers
 
 -- #region Beelzemon line
 -- Counts the hands you would have had, so it works well with the 1 hand archetype, but doesn't set the 1 hand rule
+-- Impmon comes from Yaamon in digimon_05.lua
+BM.register_digimon({
+    slug = 'impmon',
+    name = 'Impmon',
+    stage = 'Rookie',
+    attribute = 'Virus',
+    evolves_to = 'Sangloupmon, Devimon, BlackGatomon',
+    atlas = atlas,
+    pos = {x = 7, y = 11},
+    text = {
+        '{C:mult}+4{} Mult for each',
+        'unused {C:blue}hand{}',
+        '{C:inactive}(Includes hands you would have had){}',
+        '{C:inactive}(Currently {C:mult}+#4#{C:inactive} Mult){}'
+    },
+    inherit = {
+        '{C:mult}+4{} Mult for each',
+        'unused {C:blue}hand{}',
+        '{C:inactive}(Includes hands you would have had){}',
+        '{C:inactive}(Currently {C:mult}+#1#{C:inactive} Mult){}'
+    },
+    dynamic_vars = function(card, e) return {4 * BM.unused_hands()} end,
+    effect = '+4 Mult for each unused hand, including hands you would have had',
+})
+
+BM.register_digimon({
+    slug = 'sangloupmon',
+    name = 'Sangloupmon',
+    stage = 'Champion',
+    attribute = 'Virus',
+    evolves_to = 'Astamon, Myotismon, Cerberusmon',
+    atlas = atlas,
+    pos = {x = 8, y = 11},
+    text = {
+        'Scored cards give {C:mult}+2{} Mult',
+        'for each unused {C:blue}hand{}',
+        '{C:inactive}(Includes hands you would have had){}',
+        '{C:inactive}(Currently {C:mult}+#4#{C:inactive} Mult per card){}'
+    },
+    inherit = {
+        'Scored cards give {C:mult}+2{} Mult',
+        'for each unused {C:blue}hand{}',
+        '{C:inactive}(Includes hands you would have had){}',
+        '{C:inactive}(Currently {C:mult}+#1#{C:inactive} Mult per card){}'
+    },
+    dynamic_vars = function(card, e) return {2 * BM.unused_hands()} end,
+    effect = 'Scored cards give +2 Mult for each unused hand, including hands you would have had',
+})
+
 BM.register_digimon({
     slug = 'astamon',
     name = 'Astamon',
