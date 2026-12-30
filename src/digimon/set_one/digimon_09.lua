@@ -396,7 +396,7 @@ do
         atlas = 'Joker', pos = {x = 1, y = 9},
         blueprint_compat = true, eternal_compat = true, perishable_compat = true,
         balatromon = true,
-        balatromon_stage = stage, balatromon_evolves_to = 'Gallantmon, BlackWarGreymon',
+        balatromon_stage = stage, balatromon_evolves_to = 'Gallantmon, BlackWarGreymon, Examon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
@@ -413,7 +413,7 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Wingdramon', stage = stage, evolves_to = 'Gallantmon, BlackWarGreymon', effect = 'Upgrade the level of the first discarded poker hand each round'}
+    BM.joker_defs[slug] = {name = 'Wingdramon', stage = stage, evolves_to = 'Gallantmon, BlackWarGreymon, Examon', effect = 'Upgrade the level of the first discarded poker hand each round'}
     BM.register_inherited(slug, {
         'Upgrade the level of the first discarded poker',
         'hand each round',

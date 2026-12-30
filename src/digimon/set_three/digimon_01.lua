@@ -161,8 +161,7 @@ BM.register_digimon({
             '{C:inactive}(Currently {X:mult,C:white}^#4#{C:inactive} Mult){}'
         }
     },
-    -- Uses the normal art until there is an X form sprite
-    x_antibody_form = { atlas = atlas, pos = { x = 6, y = 0 } },
+    x_antibody_form = { atlas = atlas, pos = { x = 6, y = 20 } },
 })
 
 
@@ -207,8 +206,7 @@ BM.register_digimon({
             '{C:inactive}(Currently {X:mult,C:white}^#9#{C:inactive} Mult){}'
         }
     },
-    -- Uses the normal art until there is an X form sprite
-    x_antibody_form = { atlas = atlas, pos = { x = 7, y = 0 } },
+    x_antibody_form = { atlas = atlas, pos = { x = 7, y = 20 } },
 })
 
 BM.register_digimon({
@@ -222,12 +220,12 @@ BM.register_digimon({
     extra = {}, 
     text = {
         'Glass and Steel cards are interchangeable',
-        'Add {X:mult,C:white}x0.3{} to mult on',
+        'Gain {X:mult,C:white}X0.1{} Mult on',
         'Glass and Steel card triggers',
         '{C:inactive}(Currently {X:mult,C:white}X#4#{C:inactive} Mult){}'
     },
     dynamic_vars = function(card, e) return {e.mastemon_xmult or 1} end,
-    effect = 'Glass and Steel cards are interchangeable and Multiple Mult by {X:mult,C:white}X1.1{} every time a Glass or Steel card triggers',
+    effect = 'Glass and Steel cards are interchangeable. Gain X0.1 Mult every time a Glass or Steel card triggers',
     x_antibody = false, --for now it's a manual update to enable x-antibody until i get the config working
     x_antibody_tooltip = {
         text = {
@@ -237,9 +235,9 @@ BM.register_digimon({
             '{C:inactive}(Currently {X:mult,C:white}X#4#{C:inactive} Mult){}'
         }
     },
-    x_antibody_form = { pos = { x = 8, y = 2 } },
+    x_antibody_form = { atlas = atlas, pos = { x = 9, y = 20 } },
 })
-BM.link_mastemon_enhancements()
+BM.link_enhancements('mastemon', 'm_glass', 'm_steel')
 
 
 --#endregion

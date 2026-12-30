@@ -567,7 +567,7 @@ do
         atlas = 'Joker', pos = {x = 4, y = 7},
         blueprint_compat = true, eternal_compat = true, perishable_compat = true,
         balatromon = true,
-        balatromon_stage = stage, balatromon_evolves_to = 'MaloMyotismon',
+        balatromon_stage = stage, balatromon_evolves_to = 'MaloMyotismon, Daemon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
             local current = 1 + 0.25 * BM.count_deck_enhancement('m_steel')
@@ -586,7 +586,7 @@ elements = {BM.care_bars(e, stage)},current}}
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Myotismon', stage = stage, evolves_to = 'MaloMyotismon', effect = 'Each Steel card in deck gives X0.25 Mult'}
+    BM.joker_defs[slug] = {name = 'Myotismon', stage = stage, evolves_to = 'MaloMyotismon, Daemon', effect = 'Each Steel card in deck gives X0.25 Mult'}
     BM.register_inherited(slug, {
         'Each Steel Card in deck gives {X:mult,C:white}X0.25{} Mult',
         '{C:inactive}(Currently {X:mult,C:white}X#1#{C:inactive} Mult){}',

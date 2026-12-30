@@ -49,3 +49,24 @@ BM.evolution_rules.kuzuhamon = {
 BM.evolution_rules.diaboromon = {
     armageddemon = beyond_route
 }
+BM.evolution_rules.lucemon_chaos_mode = {
+    lucemon_shadowlord_mode = {
+        note = 'Needs an empty Joker slot',
+        valid = function() return BM.has_room_for_larva() end
+    }
+}
+
+-- Seven Great Demon Lords
+BM.evolution_rules.phantomon.barbamon = standard_route
+BM.evolution_rules.megaseadramon = {
+    leviamon = standard_route
+}
+BM.evolution_rules.myotismon = {
+    daemon = standard_route
+}
+BM.evolution_rules.astamon = {
+    belphemon = standard_route
+}
+
+BM.evolution_rules.kyokyomon.dracomon = standard_route
+BM.evolution_rules.wingdramon.examon = standard_route

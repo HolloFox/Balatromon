@@ -20,7 +20,7 @@ BM.register_digimon({
     slug = 'kyokyomon',
     name = 'Kyokyomon',
     stage = 'In-Training',
-    evolves_to = 'Ryudamon',
+    evolves_to = 'Ryudamon, Dracomon',
     atlas = atlas,
     pos = {x = 6, y = 2},
     natural_x = true,

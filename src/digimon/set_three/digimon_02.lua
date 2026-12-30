@@ -36,8 +36,7 @@ BM.register_digimon({
             '{C:inactive}(Currently {C:attention}#5#{C:inactive} retriggers){}'
         }
     },
-    -- Uses the normal art until there is an X form sprite
-    x_antibody_form = { atlas = atlas, pos = { x = 9, y = 0 } },
+    x_antibody_form = { atlas = atlas, pos = { x = 0, y = 20 } },
 })
 
 BM.register_digimon({
@@ -74,8 +73,7 @@ BM.register_digimon({
             '{C:inactive}(Currently {X:mult,C:white}^#7#{C:inactive} Mult){}'
         }
     },
-    -- Uses the normal art until there is an X form sprite
-    x_antibody_form = { atlas = atlas, pos = { x = 0, y = 1 } },
+    x_antibody_form = { atlas = atlas, pos = { x = 1, y = 20 } },
 })
 
 BM.register_digimon({
@@ -112,8 +110,7 @@ BM.register_digimon({
             '{C:inactive}(Currently {X:chips,C:white}^#4#{C:inactive} Chips, {X:chips,C:white}^#5#{C:inactive} per card){}'
         }
     },
-    -- Uses the normal art until there is an X form sprite
-    x_antibody_form = { atlas = atlas, pos = { x = 1, y = 1 } },
+    x_antibody_form = { atlas = atlas, pos = { x = 2, y = 20 } },
 })
 
 BM.register_digimon({
@@ -203,7 +200,7 @@ BM.register_digimon({
     name = 'Astamon',
     stage = 'Ultimate',
     attribute = 'Virus',
-    evolves_to = 'Beelzemon',
+    evolves_to = 'Beelzemon, Belphemon',
     atlas = atlas,
     pos = {x = 8, y = 1},
     extra = {
@@ -252,6 +249,16 @@ BM.register_digimon({
         return {per_hand, 1 + per_hand * BM.would_be_hands()}
     end,
     effect = 'Scored cards give X0.1 Mult for each hand you would have had this round',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            'Scored cards and cards {C:attention}held in hand{}',
+            'give {X:mult,C:white}X#4#{} Mult for each',
+            'hand you would have had this round',
+            '{C:inactive}(Currently {X:mult,C:white}X#5#{C:inactive} Mult per card){}'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 3, y = 20 } },
 })
 
 -- Beelzemon's inherited effect covers scored cards, this one covers the cards held in hand
@@ -477,9 +484,21 @@ BM.register_digimon({
         '{C:inactive}(Kept {X:mult,C:white}X#1#{C:inactive} Mult){}'
     },
     dynamic_vars = function(card, e)
-        return {e.xmult_per_clone or 1, e.xmult or 1}
+        return {e.xmult_per_clone or 1, e.xmult or 1, e.x_clone_xmult or 1.25}
     end,
     effect = 'When Blind is selected, fill empty Joker slots with temporary clones and gain X1 Mult for each',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            'When {C:attention}Blind{} is selected, fill empty',
+            'Joker slots with temporary clones',
+            'and gain {X:mult,C:white}X#4#{} Mult for each',
+            'Each temporary Joker also gives {X:mult,C:white}X#6#{} Mult',
+            '{C:inactive}(Clones last until end of round){}',
+            '{C:inactive}(Currently {X:mult,C:white}X#5#{C:inactive} Mult){}'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 7, y = 19 } },
 })
 
 BM.register_digimon({
@@ -516,4 +535,343 @@ for _, slug in ipairs({'kuramon', 'diaboromon'}) do
         end
     end
 end
+-- #endregion
+
+-- #region Lucemon line
+-- Has no Champion form
+BM.register_digimon({
+    slug = 'lucemon',
+    name = 'Lucemon',
+    stage = 'Rookie',
+    attribute = 'Vaccine',
+    evolves_to = 'Lucemon Chaos Mode',
+    atlas = atlas,
+    pos = {x = 7, y = 2},
+    blueprint_compat = false,
+    text = {
+        'Each hand, the first scoring card without',
+        'an enhancement becomes a {C:attention}Lucky Card{}'
+    },
+    inherit = {
+        'First hand of each round, the first scoring card',
+        'without an enhancement becomes a {C:attention}Lucky Card{}'
+    },
+    effect = 'Each hand, the first scoring card without an enhancement becomes a Lucky Card',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            'Each hand, the first {C:attention}2{} scoring cards without',
+            'an enhancement become {C:attention}Lucky Cards{}',
+            'Scored {C:attention}Lucky Cards{} give {X:mult,C:white}X1.1{} Mult'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 8, y = 19 } },
+})
+
+BM.register_digimon({
+    slug = 'lucemon_chaos_mode',
+    name = 'Lucemon Chaos Mode',
+    stage = 'Ultimate',
+    attribute = 'Virus',
+    evolves_to = 'Lucemon Shadowlord Mode',
+    atlas = atlas,
+    pos = {x = 8, y = 2},
+    blueprint_compat = false,
+    text = {
+        '{C:attention}Lucky Cards{} always give their {C:mult}Mult{}',
+        'Each {C:attention}Lucky{} trigger turns a random unenhanced',
+        'card held in hand into {C:attention}Steel{}'
+    },
+    inherit = {
+        '{C:attention}Lucky Cards{} always give their {C:mult}Mult{}',
+        'Each {C:attention}Lucky{} trigger turns a random unenhanced',
+        'card held in hand into {C:attention}Steel{}'
+    },
+    effect = 'Lucky Cards always give their Mult. Each Lucky trigger turns a random unenhanced card held in hand into Steel',
+})
+
+BM.register_digimon({
+    slug = 'lucemon_shadowlord_mode',
+    name = 'Lucemon Shadowlord Mode',
+    stage = 'Mega',
+    attribute = 'Virus',
+    evolves_to = '-',
+    atlas = atlas,
+    pos = {x = 9, y = 2},
+    digimon_tooltips = {'lucemon_larva'},
+    extra = {
+        xmult = 1,
+        xmult_gain = 0.2,
+    },
+    text = {
+        'Summons an {C:attention}Eternal{} {C:attention}Lucemon Larva{}',
+        'Gain {X:mult,C:white}X#4#{} Mult every time a',
+        '{C:attention}Lucky{} or {C:attention}Steel Card{} triggers',
+        '{C:inactive}(Currently {X:mult,C:white}X#5#{C:inactive} Mult){}'
+    },
+    dynamic_vars = function(card, e)
+        return {e.xmult_gain or 0.2, string.format('%.2f', e.xmult or 1)}
+    end,
+    effect = 'Summons an Eternal Lucemon Larva. Gain X0.2 Mult every time a Lucky or Steel Card triggers',
+})
+
+-- Made and removed by Shadowlord Mode (see effects_3.lua). Beyond, as Megas can come from random effects
+BM.register_digimon({
+    slug = 'lucemon_larva',
+    name = 'Lucemon Larva',
+    stage = 'Beyond',
+    attribute = 'Virus',
+    evolves_to = '-',
+    atlas = atlas,
+    pos = {x = 0, y = 3},
+    cost = 1,
+    blueprint_compat = false,
+    text = {
+        '{C:attention}Lucky{} and {C:attention}Steel Cards{} are interchangeable',
+        'Doubles the chance of {C:attention}Lucky Cards{} giving {C:money}money{}',
+        '{C:inactive}(Never gets hungry, leaves with Shadowlord Mode){}'
+    },
+    effect = 'Lucky and Steel Cards are interchangeable. Doubles the chance of Lucky Cards giving money',
+})
+BM.link_enhancements('lucemon_larva', 'm_lucky', 'm_steel')
+-- #endregion
+
+-- #region Seven Great Demon Lords
+-- Beelzemon, Lilithmon and Lucemon have their own regions above. Each of these uses its sin
+BM.register_digimon({
+    slug = 'barbamon',
+    name = 'Barbamon',
+    stage = 'Mega',
+    attribute = 'Virus',
+    evolves_to = '-',
+    atlas = atlas,
+    pos = {x = 1, y = 3},
+    extra = {
+        xmult = 1,
+        xmult_gain = 0.25,
+    },
+    text = {
+        'Gain {X:mult,C:white}X#4#{} Mult every time',
+        'the shop is {C:green}rerolled{}',
+        '{C:inactive}(Currently {X:mult,C:white}X#5#{C:inactive} Mult){}'
+    },
+    dynamic_vars = function(card, e)
+        return {e.xmult_gain or 0.25, string.format('%.2f', e.xmult or 1), e.x_xmult_per_buy or 0.1}
+    end,
+    effect = 'Gain X0.25 Mult every time the shop is rerolled',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            'Gain {X:mult,C:white}X#4#{} Mult every time the shop',
+            'is {C:green}rerolled{} and {X:mult,C:white}X#6#{} Mult for',
+            'each card bought in the shop',
+            '{C:inactive}(Currently {X:mult,C:white}X#5#{C:inactive} Mult){}'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 4, y = 20 } },
+})
+
+BM.register_digimon({
+    slug = 'leviamon',
+    name = 'Leviamon',
+    stage = 'Mega',
+    attribute = 'Virus',
+    evolves_to = '-',
+    atlas = atlas,
+    pos = {x = 2, y = 3},
+    extra = {
+        xmult_per_edition = 0.5,
+    },
+    text = {
+        '{X:mult,C:white}X#4#{} Mult for each card',
+        'you own with an {C:dark_edition}edition{}',
+        '{C:inactive}(Full deck, Jokers and consumables){}',
+        '{C:inactive}(Currently {X:mult,C:white}X#5#{C:inactive} Mult){}'
+    },
+    dynamic_vars = function(card, e)
+        return {e.xmult_per_edition or 0.5, BM.leviamon_xmult(e), BM.leviamon_xmult(e, true)}
+    end,
+    effect = 'X0.5 Mult for each card with an edition in your full deck, Jokers and consumables',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            '{X:mult,C:white}X#4#{} Mult for each {C:dark_edition}edition{} and',
+            'each {C:attention}enhancement{} on cards you own',
+            '{C:inactive}(Full deck, Jokers and consumables){}',
+            '{C:inactive}(Currently {X:mult,C:white}X#6#{C:inactive} Mult){}'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 5, y = 20 } },
+})
+
+BM.register_digimon({
+    slug = 'belphemon',
+    name = 'Belphemon',
+    stage = 'Mega',
+    attribute = 'Virus',
+    evolves_to = '-',
+    atlas = atlas,
+    pos = {x = 3, y = 3},
+    extra = {
+        xmult = 1,
+        xmult_per_unused = 0.2,
+        x_xmult_per_discard = 0.1,
+    },
+    text = {
+        '{C:attention}Rage Mode{} {C:inactive}(during a Blind){}',
+        'Gives the stored {X:mult,C:white}X#5#{} Mult',
+        '{C:attention}Rest Mode{} {C:inactive}(outside of Blinds){}',
+        'Stores {X:mult,C:white}X#4#{} Mult for each {C:blue}hand{} left unused',
+        '{C:inactive}(Includes hands you would have had){}'
+    },
+    dynamic_vars = function(card, e)
+        return {e.xmult_per_unused or 0.2, string.format('%.1f', e.xmult or 1), e.x_xmult_per_discard or 0.1}
+    end,
+    effect = 'Rest Mode stores X0.2 Mult for each hand left unused at end of round. Rage Mode gives it during Blinds',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            'Gives the stored {X:mult,C:white}X#5#{} Mult,',
+            '{C:attention}twice{} on the first hand of round',
+            'At end of round, stores {X:mult,C:white}X#4#{} Mult for each {C:blue}hand{}',
+            'and {X:mult,C:white}X#6#{} Mult for each {C:red}discard{} left unused',
+            '{C:inactive}(Includes hands you would have had){}'
+        }
+    },
+    -- The X form has no modes, so it keeps this art in and out of Blinds
+    x_antibody_form = { atlas = atlas, pos = { x = 8, y = 20 } },
+})
+
+-- Swaps the art with the mode. Checked in update, so it is also right after loading a run or copying him
+local belphemon_art = {rest = {x = 3, y = 3}, rage = {x = 4, y = 3}}
+
+local function shows(sprite, pos)
+    return sprite.sprite_pos.x == pos.x and sprite.sprite_pos.y == pos.y
+end
+
+SMODS.Centers[BM.center_key('belphemon')].update = function(self, card, dt)
+    local sprite = card.children and card.children.center
+    if not sprite or not sprite.sprite_pos or not G.GAME then return end
+    local raging = BM.is_belphemon_raging(card)
+    local old = raging and belphemon_art.rest or belphemon_art.rage
+    -- Leaves the X form, and the locked and undiscovered pictures in the collection, alone
+    if shows(sprite, old) then
+        sprite:set_sprite_pos(raging and belphemon_art.rage or belphemon_art.rest)
+        if raging then card:juice_up() end
+    end
+end
+
+BM.register_digimon({
+    slug = 'daemon',
+    name = 'Daemon',
+    stage = 'Mega',
+    attribute = 'Virus',
+    evolves_to = '-',
+    atlas = atlas,
+    pos = {x = 5, y = 3},
+    extra = {
+        debuff_xmult = 1.5,
+    },
+    text = {
+        '{V:1}#4#{} are {C:attention}debuffed{} during Blinds',
+        '{C:attention}Debuffed{} playing cards still score,',
+        'and give {X:mult,C:white}X#5#{} Mult when they do',
+        '{C:inactive}(Suit changes at end of round){}'
+    },
+    dynamic_vars = function(card, e)
+        local suit = e.target_suit
+        return {
+            suit and localize(suit, 'suits_plural') or 'Cards of a random suit',
+            e.debuff_xmult or 1.5,
+            colours = {suit and G.C.SUITS[suit] or G.C.FILTER}
+        }
+    end,
+    effect = 'One suit is debuffed during Blinds, changing each round. Debuffed playing cards still score and give X1.5 Mult',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            '{V:1}#4#{} are {C:attention}debuffed{} during Blinds',
+            '{C:attention}Debuffed{} playing cards still work,',
+            'and give {X:mult,C:white}X#5#{} Mult when scored',
+            'or {C:attention}held in hand{}',
+            '{C:inactive}(Suit changes at end of round){}'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 6, y = 19 } },
+})
+-- #endregion
+
+-- #region Examon line
+-- Coredramon digivolves into the Wingdramon in set_one/digimon_09.lua
+BM.register_digimon({
+    slug = 'dracomon',
+    name = 'Dracomon',
+    stage = 'Rookie',
+    attribute = 'Data',
+    evolves_to = 'Coredramon',
+    atlas = atlas,
+    pos = {x = 6, y = 3},
+    text = {
+        '{C:mult}+4{} Mult for each level of {C:attention}Full House{}',
+        '{C:inactive}(Currently {C:mult}+#4#{C:inactive} Mult){}'
+    },
+    inherit = {
+        '{C:mult}+4{} Mult for each level of {C:attention}Full House{}',
+        '{C:inactive}(Currently {C:mult}+#1#{C:inactive} Mult){}'
+    },
+    dynamic_vars = function(card, e) return {4 * BM.full_house_level()} end,
+    effect = '+4 Mult for each level of Full House',
+})
+
+BM.register_digimon({
+    slug = 'coredramon',
+    name = 'Coredramon',
+    stage = 'Champion',
+    attribute = 'Vaccine',
+    evolves_to = 'Wingdramon',
+    atlas = atlas,
+    pos = {x = 7, y = 3},
+    blueprint_compat = false,
+    text = {
+        'First hand each round that contains a {C:attention}Full House{}',
+        'upgrades the level of {C:attention}Full House{}'
+    },
+    inherit = {
+        'First hand each round that contains a {C:attention}Full House{}',
+        'upgrades the level of {C:attention}Full House{}'
+    },
+    effect = 'First hand each round that contains a Full House upgrades the level of Full House',
+})
+
+BM.register_digimon({
+    slug = 'examon',
+    name = 'Examon',
+    stage = 'Mega',
+    attribute = 'Data',
+    evolves_to = '-',
+    atlas = atlas,
+    pos = {x = 8, y = 3},
+    extra = {
+        xmult_per_level = 0.25,
+    },
+    text = {
+        '{X:mult,C:white}X#4#{} Mult for each level of {C:attention}Full House{}',
+        'Doubled if played hand contains a {C:attention}Full House{}',
+        '{C:inactive}(Currently {X:mult,C:white}X#5#{C:inactive} Mult, {X:mult,C:white}X#6#{C:inactive} with Full House){}'
+    },
+    dynamic_vars = function(card, e)
+        return {e.xmult_per_level or 0.25, BM.examon_xmult(e), BM.examon_xmult(e, true), 2 * (e.xmult_per_level or 0.25)}
+    end,
+    effect = 'X0.25 Mult for each level of Full House, doubled if played hand contains a Full House',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            '{X:mult,C:white}X#7#{} Mult for each level of {C:attention}Full House{}',
+            'Given {C:attention}twice{} if played hand contains a {C:attention}Full House{}',
+            '{C:inactive}(Currently {X:mult,C:white}X#6#{C:inactive} Mult){}'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 9, y = 19 } },
+})
+BM.royal_knights.examon = true
 -- #endregion

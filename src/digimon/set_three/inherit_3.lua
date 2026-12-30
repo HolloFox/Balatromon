@@ -204,3 +204,23 @@ H.diaboromon = {
     }
 }
 --#endregion
+
+--#region Lucemon line
+H.lucemon = {
+    calculate = function(card, context)
+        if G.GAME.current_round.hands_played == 0 then return BM.lucky_first_card(context) end
+    end
+}
+H.lucemon_chaos_mode = {calculate = EH.lucemon_chaos_mode}
+--#endregion
+
+--#region Examon line
+H.dracomon = {
+    calculate = EH.dracomon,
+    loc_vars = function(card, s) return {4 * BM.full_house_level()} end,
+    preview_text = {'{C:mult}+4{} Mult for each level of {C:attention}Full House{}'}
+}
+H.coredramon = {
+    calculate = function(card, context, s) return EH.coredramon(card, context, s) end
+}
+--#endregion

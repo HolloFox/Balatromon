@@ -250,7 +250,7 @@ end
 local function mastemon(card, context, x)
 
     local mult = function (value)
-        return value + 0.3
+        return value + 0.1
     end
     if x then
         mult = function (value)
@@ -287,11 +287,11 @@ H.mastemon = function(card, context) return mastemon(card, context, false) end
 
 -- Glass and Steel are interchangeable: each also counts as the other, through Steamodded's quantum
 -- enhancements. Steamodded does the scoring, so played Steel gives X2 and can break like Glass.
--- Wraps calculate because BM.run_effect ignores check_enhancement. Called once Mastemon is registered
-local linked_enhancements = {m_glass = 'm_steel', m_steel = 'm_glass'}
-
-function BM.link_mastemon_enhancements()
-    local center = SMODS.Centers[BM.center_key('mastemon')]
+-- Wraps calculate because BM.run_effect ignores check_enhancement. Called once the Digimon is registered.
+-- Lucemon Larva does the same with Lucky and Steel
+function BM.link_enhancements(slug, first, second)
+    local linked_enhancements = {[first] = second, [second] = first}
+    local center = SMODS.Centers[BM.center_key(slug)]
     local calculate_ref = center.calculate
     center.calculate = function(self, card, context)
         if context.check_enhancement then
@@ -574,6 +574,16 @@ H.beelzemon = function(card, context)
     end
 end
 
+-- Also counts the cards held in hand
+X.beelzemon = function(card, context, base)
+    if context.individual and context.cardarea == G.hand
+    and not context.end_of_round and not context.playing_card_end_of_round
+    and context.other_card and not context.other_card.debuff then
+        return {xmult = 1 + (card.ability.extra.card_xmult_per_hand or 0.1) * BM.would_be_hands()}
+    end
+    return base()
+end
+
 H.beelzemon_blast_mode = function(card, context)
     if context.individual and context.cardarea == G.hand
     and not context.end_of_round and not context.playing_card_end_of_round
@@ -829,6 +839,15 @@ H.diaboromon = function(card, context)
     end
 end
 
+-- Temporary Jokers still do nothing themselves, the Mult comes from the X form
+X.diaboromon = function(card, context, base)
+    if BM.is_temporary(card) then return end
+    if context.other_joker and BM.is_temporary(context.other_joker) and not context.other_joker.bm_leaving then
+        return {xmult = card.ability.extra.x_clone_xmult or 1.25}
+    end
+    return base()
+end
+
 -- The clones it absorbs come from Diaboromon's inherited effect
 H.armageddemon = function(card, context)
     local e = card.ability.extra
@@ -875,5 +894,380 @@ H.venusmon = function(card, context)
         local xmult = BM.venusmon_xmult(card.ability.extra)
         if xmult > 1 then return {xmult = xmult} end
     end
+end
+--#endregion
+
+--#region Lucemon line
+-- Lucky from Angemon's side, Steel from Devimon's
+local function lucky_triggered(context)
+    return context.pseudorandom_result and context.result and not context.blueprint
+        and context.trigger_obj and SMODS.is_playing_card(context.trigger_obj)
+        and BM.has_enhancement(context.trigger_obj, 'm_lucky')
+end
+
+function BM.lucky_first_card(context, amount)
+    if not (context.before and context.main_eval) or context.blueprint or context.retrigger_joker then return end
+    amount = amount or 1
+    local changed = 0
+    for _, played in ipairs(context.scoring_hand or {}) do
+        if changed < amount and not played.debuff and BM.is_unenhanced(played) then
+            BM.set_enhancement(played, 'm_lucky')
+            changed = changed + 1
+        end
+    end
+    if changed > 0 then return {message = 'Lucky!', colour = G.C.GREEN} end
+end
+
+function BM.lucky_makes_steel(context)
+    if not lucky_triggered(context) then return end
+    local plain = {}
+    for _, held in ipairs(G.hand and G.hand.cards or {}) do
+        if not held.debuff and BM.is_unenhanced(held) then plain[#plain + 1] = held end
+    end
+    if #plain == 0 then return end
+    BM.set_enhancement(BM.random_element(plain, 'lucemon_steel'), 'm_steel')
+    return {message = 'Steel!'}
+end
+
+H.lucemon = function(card, context) return BM.lucky_first_card(context) end
+
+-- Two cards instead of one, and scored Lucky Cards give XMult
+X.lucemon = function(card, context)
+    if context.individual and context.cardarea == G.play
+    and context.other_card and not context.other_card.debuff
+    and BM.has_enhancement(context.other_card, 'm_lucky') then
+        return {xmult = card.ability.extra.x_lucky_xmult or 1.1}
+    end
+    return BM.lucky_first_card(context, 2)
+end
+
+-- Only the Mult roll is certain, fixed after every other change to the odds. The money keeps its own odds
+H.lucemon_chaos_mode = function(card, context)
+    if context.fix_probability then
+        if context.identifier ~= 'lucky_mult' then return end
+        return {numerator = context.denominator, denominator = context.denominator}
+    end
+    return BM.lucky_makes_steel(context)
+end
+
+local LORD, LARVA = 'lucemon_shadowlord_mode', 'lucemon_larva'
+
+local function owned(slug)
+    local found = {}
+    for _, joker in ipairs(G.jokers and G.jokers.cards or {}) do
+        if BM.get_card_slug(joker) == slug and not joker.REMOVED and not joker.bm_leaving then found[#found + 1] = joker end
+    end
+    return found
+end
+
+function BM.has_room_for_larva()
+    return G.jokers ~= nil and #G.jokers.cards + (G.GAME.joker_buffer or 0) < G.jokers.config.card_limit
+end
+
+local function add_larva(lord)
+    local larva = SMODS.add_card {
+        set = 'Joker',
+        area = G.jokers,
+        key = BM.center_key(LARVA),
+        no_edition = true,
+        key_append = 'bm_larva'
+    }
+    if not larva then return end
+    larva.ability.eternal = true
+    table.remove(G.jokers.cards, BM.joker_index(larva))
+    table.insert(G.jokers.cards, BM.joker_index(lord) + 1, larva)
+end
+
+-- One Larva for every Shadowlord Mode: also covers copies of either card
+local function sync_larva()
+    G.E_MANAGER:add_event(Event({
+        func = function()
+            if not G.jokers then return true end
+            local lords, larvae = owned(LORD), owned(LARVA)
+            for i = #larvae + 1, #lords do add_larva(lords[i]) end
+            for i = #lords + 1, #larvae do
+                larvae[i].bm_leaving = true
+                larvae[i]:start_dissolve()
+            end
+            return true
+        end
+    }))
+end
+
+for _, slug in ipairs({LORD, LARVA}) do
+    BM.on_add_handler[slug] = sync_larva
+    BM.on_remove_handler[slug] = sync_larva
+end
+
+-- Larva can't be sold or digivolve, so it never gets hungry. Only being tired still wears off
+local care_tick_ref = BM.care_tick
+function BM.care_tick(card, context)
+    if BM.get_card_slug(card) == LARVA then return BM.tick_tired(card, context) end
+    return care_tick_ref(card, context)
+end
+
+-- Only comes from Shadowlord Mode, never from a random pool
+local is_extinct_ref = BM.is_extinct
+function BM.is_extinct(key, ...)
+    return key == BM.center_key(LARVA) or is_extinct_ref(key, ...)
+end
+
+local function held_steel(context)
+    return context.individual and context.cardarea == G.hand
+        and not context.end_of_round and not context.playing_card_end_of_round and not context.blueprint
+        and context.other_card and not context.other_card.debuff
+        and BM.has_enhancement(context.other_card, 'm_steel')
+end
+
+-- Lucky counts when its chance hits, Steel when it is held in hand. Larva makes each count as the other
+H.lucemon_larva = function(card, context)
+    if context.mod_probability and context.identifier == 'lucky_money' then
+        return {numerator = context.numerator * 2}
+    end
+end
+
+H.lucemon_shadowlord_mode = function(card, context)
+    local e = card.ability.extra
+    if lucky_triggered(context) or held_steel(context) then
+        e.xmult = (e.xmult or 1) + (e.xmult_gain or 0.2)
+        return {message = 'XMult Up!', colour = G.C.MULT}
+    end
+    if context.joker_main and (e.xmult or 1) > 1 then return {xmult = e.xmult} end
+end
+--#endregion
+
+--#region Seven Great Demon Lords
+H.barbamon = function(card, context)
+    local e = card.ability.extra
+    if context.reroll_shop and not context.blueprint and not context.retrigger_joker then
+        e.xmult = (e.xmult or 1) + (e.xmult_gain or 0.25)
+        return {message = localize('k_upgrade_ex'), colour = G.C.MULT}
+    end
+    if context.joker_main and (e.xmult or 1) > 1 then return {xmult = e.xmult} end
+end
+
+-- Also gains from buying cards in the shop. Both forms share extra.xmult
+X.barbamon = function(card, context, base)
+    if context.buying_card and context.card ~= card and not context.blueprint and not context.retrigger_joker then
+        local e = card.ability.extra
+        e.xmult = (e.xmult or 1) + (e.x_xmult_per_buy or 0.1)
+        return {message = localize('k_upgrade_ex'), colour = G.C.MULT}
+    end
+    return base()
+end
+
+-- Playing cards in the full deck, Jokers and consumables with any edition.
+-- The X form also counts enhanced playing cards, so a card with both counts twice
+function BM.envied_cards(enhancements)
+    local amount = 0
+    for _, cards in ipairs({
+        G.playing_cards or {},
+        G.jokers and G.jokers.cards or {},
+        G.consumeables and G.consumeables.cards or {}
+    }) do
+        for _, owned_card in ipairs(cards) do
+            if owned_card.edition and owned_card.edition.type then amount = amount + 1 end
+        end
+    end
+    if enhancements then
+        for _, playing_card in ipairs(G.playing_cards or {}) do
+            if not BM.is_unenhanced(playing_card) then amount = amount + 1 end
+        end
+    end
+    return amount
+end
+
+function BM.leviamon_xmult(e, enhancements)
+    return 1 + (e and e.xmult_per_edition or 0.5) * BM.envied_cards(enhancements)
+end
+
+local function leviamon(card, context, x)
+    if context.joker_main then
+        local xmult = BM.leviamon_xmult(card.ability.extra, x)
+        if xmult > 1 then return {xmult = xmult} end
+    end
+end
+
+H.leviamon = function(card, context) return leviamon(card, context, false) end
+X.leviamon = function(card, context) return leviamon(card, context, true) end
+
+-- BM.unused_hands() can't be used here: the Blind is already over when the end of round effects run
+local function hands_slept()
+    local round = G.GAME.current_round
+    local locked = round.bm_single_hand
+    if locked and locked.base then return math.max(0, locked.base + locked.gained - 1) end
+    return math.max(0, round.hands_left or 0)
+end
+
+-- One Digimon with two modes: Rage during a Blind, Rest the remaining time
+function BM.is_belphemon_raging(card)
+    return card.area ~= nil and card.area == G.jokers
+        and G.GAME.blind ~= nil and G.GAME.blind.in_blind == true
+end
+
+-- Rage gives the Mult, Rest stores it. The Blind is over once the end of round effects run, so he is resting by then
+local function belphemon(card, context, x)
+    local e = card.ability.extra
+    if context.joker_main then
+        if (e.xmult or 1) <= 1 then return end
+        if x and G.GAME.current_round.hands_played == 0 then
+            return {xmult = e.xmult, extra = {xmult = e.xmult}}
+        end
+        return {xmult = e.xmult}
+    end
+    if context.end_of_round and context.main_eval and not context.blueprint and not context.retrigger_joker then
+        local stored = (e.xmult_per_unused or 0.2) * hands_slept()
+        if x then
+            stored = stored + (e.x_xmult_per_discard or 0.1) * math.max(0, G.GAME.current_round.discards_left or 0)
+        end
+        if stored > 0 then
+            e.xmult = (e.xmult or 1) + stored
+            return {message = 'Zzz...', colour = G.C.MULT}
+        end
+    end
+end
+
+H.belphemon = function(card, context) return belphemon(card, context, false) end
+-- Also stores unused discards, and gives the stored Mult twice on the first hand. Both forms share extra.xmult
+X.belphemon = function(card, context) return belphemon(card, context, true) end
+
+-- Daemon debuffs one suit during every Blind. Vaccine cards are left alone, as resisting would cost them their Attribute
+H.daemon = function(card, context)
+    local e = card.ability.extra
+
+    if context.debuff_card then
+        local target = context.debuff_card
+        if target.playing_card and G.GAME.blind and G.GAME.blind.in_blind
+        and BM.get_playing_attribute(target) ~= 'Vaccine'
+        and e.target_suit and target:is_suit(e.target_suit, true) then
+            return {debuff = true}
+        end
+        return
+    end
+
+    BM.ensure_target(card, 'target_suit', BM.SUITS, 'daemon_suit')
+    if context.end_of_round and context.main_eval and not context.blueprint and not context.retrigger_joker then
+        BM.reroll_target(card, 'target_suit', BM.SUITS, 'daemon_suit')
+        return BM.target_change_return(card, 'Suit changed!', G.C.ATTENTION)
+    end
+
+    if context.individual and context.cardarea == G.play
+    and context.other_card and context.other_card.bm_daemon_lifted then
+        return {xmult = e.debuff_xmult or 1.5}
+    end
+end
+
+-- Debuffed cards held in hand give the XMult too
+X.daemon = function(card, context, base)
+    if context.individual and context.cardarea == G.hand
+    and not context.end_of_round and not context.playing_card_end_of_round
+    and context.other_card and context.other_card.bm_daemon_lifted then
+        return {xmult = card.ability.extra.debuff_xmult or 1.5}
+    end
+    return base()
+end
+
+local function daemon_active()
+    for _, joker in ipairs(G.jokers and G.jokers.cards or {}) do
+        if BM.is_active_digimon(joker, 'daemon') and not BM.is_tired(joker) then return true end
+    end
+    return false
+end
+
+-- The debuff is lifted while the hand is calculated and put back right after, so the cards still look debuffed
+local evaluate_play_ref = G.FUNCS.evaluate_play
+function G.FUNCS.evaluate_play(...)
+    local lifted = {}
+    if daemon_active() then
+        for _, area in ipairs({G.play, G.hand}) do
+            for _, playing_card in ipairs(area.cards) do
+                if playing_card.debuff then
+                    playing_card.debuff = false
+                    playing_card.bm_daemon_lifted = true
+                    lifted[#lifted + 1] = playing_card
+                end
+            end
+        end
+    end
+
+    local result = evaluate_play_ref(...)
+
+    for _, playing_card in ipairs(lifted) do
+        playing_card.debuff = true
+        playing_card.bm_daemon_lifted = nil
+    end
+    return result
+end
+
+-- Applies or lifts his suit when he comes, leaves or gets debuffed in the middle of a Blind
+local function refresh_debuffs()
+    G.E_MANAGER:add_event(Event({
+        func = function()
+            if G.GAME.blind and G.GAME.blind.in_blind then
+                for _, playing_card in ipairs(G.playing_cards or {}) do SMODS.recalc_debuff(playing_card) end
+            end
+            return true
+        end
+    }))
+end
+
+BM.on_add_handler.daemon = function(card)
+    BM.ensure_target(card, 'target_suit', BM.SUITS, 'daemon_suit')
+    refresh_debuffs()
+end
+BM.on_remove_handler.daemon = refresh_debuffs
+
+local set_debuff_ref = Card.set_debuff
+function Card:set_debuff(...)
+    local before = self.debuff
+    local result = set_debuff_ref(self, ...)
+    if (not before) ~= (not self.debuff) and self.area and self.area == G.jokers
+    and BM.get_card_slug(self) == 'daemon' then
+        refresh_debuffs()
+    end
+    return result
+end
+--#endregion
+
+--#region Examon line
+-- Built around the level of Full House. Wingdramon levels it too, when one is the first discard of the round
+function BM.full_house_level()
+    local hand = G.GAME and G.GAME.hands and G.GAME.hands['Full House']
+    return hand and to_num(hand.level) or 1
+end
+
+local function has_full_house(context)
+    return context.poker_hands and context.poker_hands['Full House'] and next(context.poker_hands['Full House']) ~= nil
+end
+
+H.dracomon = function(card, context)
+    if context.joker_main then return {mult = 4 * BM.full_house_level()} end
+end
+
+-- state is the inherited state when called from inherit_3.lua
+H.coredramon = function(card, context, state)
+    state = state or card.ability.extra
+    if context.before and context.main_eval and not context.blueprint and not context.retrigger_joker
+    and has_full_house(context) and state.full_house_round ~= G.GAME.round then
+        state.full_house_round = G.GAME.round
+        SMODS.upgrade_poker_hands({hands = 'Full House', level_up = 1, from = card})
+        return {message = localize('k_level_up_ex')}
+    end
+end
+
+function BM.examon_xmult(e, doubled)
+    return 1 + (e and e.xmult_per_level or 0.25) * (doubled and 2 or 1) * BM.full_house_level()
+end
+
+H.examon = function(card, context)
+    if context.joker_main then return {xmult = BM.examon_xmult(card.ability.extra, has_full_house(context))} end
+end
+
+-- Always doubled, and given twice with a Full House
+X.examon = function(card, context)
+    if not context.joker_main then return end
+    local xmult = BM.examon_xmult(card.ability.extra, true)
+    if has_full_house(context) then return {xmult = xmult, extra = {xmult = xmult}} end
+    return {xmult = xmult}
 end
 --#endregion
