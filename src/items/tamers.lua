@@ -748,7 +748,8 @@ local function kari_effect(
     end
 end
 
-local function story_effect(card, context)
+-- Selling a Digimon creates Negative copies of an item, more for later stages
+local function sold_digimon_effect(context, item, message)
     -- When Digimon is sold, check the Stage
     if context.selling_card and context.card and context.card.config.center and context.card.config.center.balatromon_stage then
         local sold_joker = context.card
@@ -770,7 +771,7 @@ local function story_effect(card, context)
             local made=0
             for _=1,amount do 
                 local consumable = SMODS.create_card({
-                    key = 'c_DigiMeel_playball',
+                    key = 'c_' .. BM.PREFIX .. '_' .. item,
                     area = G.consumeables,
                     edition = 'e_negative'
                 })
@@ -781,25 +782,80 @@ local function story_effect(card, context)
                 end
                 made=made+1
             end
-            if made>0 then return {message='Load Enhancement!'} end
+            if made>0 then return {message=message} end
         end
     end
 end
 
+local function story_effect(card, context)
+    return sold_digimon_effect(context, 'playball', 'Load Enhancement!')
+end
+
+local function world_effect(card, context)
+    return sold_digimon_effect(context, 'food', 'Food!')
+end
+
 local function yuki_effect(card, context)
-    story_effect(card,context)
+    return story_effect(card, context)
+end
+
+-- One more trigger for the card being scored, or held in hand if it does something there
+local function retrigger_card(context)
+    local effects = context.card_effects
+    local held = context.cardarea == G.hand and effects and (next(effects[1] or {}) or #effects > 1)
+    if context.cardarea == G.play or held then
+        return {repetitions = 1, message = localize('k_again_ex')}
+    end
+end
+
+local function is_card_repetition(context)
+    return context.repetition and not context.retrigger_joker and context.other_card
 end
 
 local function aiba_effect(card, context)
-    story_effect(card,context)
+    if is_card_repetition(context) and context.other_card.seal == BM.PREFIX .. '_glitch' then
+        return retrigger_card(context)
+    end
+    return story_effect(card, context)
 end
 
 local function keisuku_effect(card, context)
-    story_effect(card,context)
+    if is_card_repetition(context) and BM.has_enhancement(context.other_card, 'm_' .. BM.PREFIX .. '_signal') then
+        return retrigger_card(context)
+    end
+    return story_effect(card, context)
 end
 
 local function kyoko_effect(card, context)
-    story_effect(card,context)
+    -- hook: discards forced by The Hook don't count
+    if context.pre_discard and context.main_eval and not context.hook and not context.retrigger_joker
+    and (G.GAME.current_round.discards_used or 0) == 0
+    and context.full_hand and #context.full_hand == 1 then
+        if BM.add_consumable('Tarot', nil, 'e_negative') then return {message = 'Case Solved!'} end
+        return
+    end
+    return story_effect(card, context)
+end
+
+-- Runs after the Digimon's own end of round care, so this comes on top of the normal Bond
+local function takuto_effect(card, context)
+    if context.end_of_round and context.main_eval and not context.retrigger_joker then
+        local found = 0
+        for _, joker in ipairs(G.jokers and G.jokers.cards or {}) do
+            if BM.is_digimon(joker) and not joker.ability.extra.permanently_disabled then
+                found = found + 1
+                local e, max_bond = joker.ability.extra, BM.get_bond_max(joker)
+                if (e.bond or 0) < max_bond then
+                    e.bond = (e.bond or 0) + 1
+                    BM.care_animation(joker, '+1 Bond', G.C.GREEN)
+                    if BM.should_bond_shake(joker) then BM.start_bond_shake(joker) end
+                end
+                if found == 2 then break end
+            end
+        end
+        return
+    end
+    return world_effect(card, context)
 end
 
 local function nokia_effect(card, context)
@@ -811,8 +867,42 @@ local function mirei_effect(card, context)
 end
 
 
+-- Decode: during the first hand of the round, unenhanced scoring cards also count as the first scoring
+-- card's enhancement, through Steamodded's quantum enhancements. Nothing on the cards is changed
+local decoded_key
+local decoded_cards = setmetatable({}, {__mode = 'k'})
+
+local function clear_decode()
+    decoded_key = nil
+    decoded_cards = setmetatable({}, {__mode = 'k'})
+    SMODS.enh_cache:clear() -- answers saved earlier in this frame are now wrong
+end
+
 local function rina_effect(card, context)
-    -- TBD
+    if context.check_enhancement then
+        if decoded_key and decoded_cards[context.other_card] and BM.is_unenhanced(context.other_card) then
+            return {[decoded_key] = true}
+        end
+        return
+    end
+    if context.retrigger_joker then return end
+
+    if context.before and context.main_eval then
+        clear_decode()
+        local first = context.scoring_hand and context.scoring_hand[1]
+        if (G.GAME.current_round.hands_played or 0) > 0
+        or not first or first.debuff or BM.is_unenhanced(first) then return end
+
+        for _, scored in ipairs(context.scoring_hand) do
+            if BM.is_unenhanced(scored) then decoded_cards[scored] = true end
+        end
+        if not next(decoded_cards) then return end
+        decoded_key = first.config.center.key
+        return {message = 'Decoded!'}
+    end
+
+    -- Runs after broken cards are destroyed, so decoded Glass can break
+    if context.after and decoded_key then clear_decode() end
 end
 
 local TAMERS = {
@@ -1069,7 +1159,9 @@ local TAMERS = {
 
         text = {
             {
-                '?',
+                'If the {C:attention}first discard{} of the round is',
+                'exactly {C:attention}1{} card, create a',
+                '{C:dark_edition}Negative{} {C:tarot}Tarot{} card'
             },
             {
                 '{C:inactive}Passive:(Applies Digimon Story Effect){}',
@@ -1112,7 +1204,9 @@ local TAMERS = {
 
         text = {
             {
-                'Decode: '
+                '{C:attention}Decode:{} On the {C:attention}first hand{} of the round,',
+                'unenhanced scoring cards also count as',
+                "the {C:attention}first scoring card's{} enhancement"
             },
             {
                 '{C:inactive}Passive:{} Retrigger all Digimon',
@@ -1172,15 +1266,16 @@ local TAMERS = {
             y = 0
         },
         root = '-',
-        effect = yuki_effect,
+        effect = takuto_effect,
 
         text = {
             {
-                'End of round, First 2 digimon on the left gain an additional bond',
+                'At end of round, the {C:attention}2{} leftmost',
+                'Digimon gain {C:green}1{} additional Bond'
             },
             {
                 '{C:inactive}Passive:(Applies Digimon World Effect){}',
-                'TBD'
+                'Sold Digimon Jokers give negative food scaling with stage'
             }
         }
     },

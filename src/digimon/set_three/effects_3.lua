@@ -95,9 +95,8 @@ H.argomon_in_training = function(card, context)
     card.ability.extra.argomon_count = card.ability.extra.argomon_count or 1
     if context.joker_main then 
         increment_argomon(card.ability.extra.argomon_count)
-        card.ability.extra.chips = card.ability.extra.chips or 2
         return {
-            chips = card.ability.extra.argomon_count * card.ability.extra.chips * BM.infected_tally()
+            chips = card.ability.extra.argomon_count * 5 * BM.infected_tally()
         }
     end
 end
@@ -136,7 +135,7 @@ end
 
 H.argomon_mega = function(card, context)
     card.ability.extra.argomon_count = card.ability.extra.argomon_count or 1
-    if context.end_of_round and context.main_eval then
+    if context.end_of_round and context.main_eval and not context.blueprint then
         increment_argomon(1)
         card.ability.extra.argomon_count = card.ability.extra.argomon_count + 1
     end

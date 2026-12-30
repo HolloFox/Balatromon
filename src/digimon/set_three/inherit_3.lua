@@ -5,13 +5,18 @@ local EH = BM.effect_handlers
 
 --#region Argomon Line, 
 --straight up inherit_handlers and define dynamic_vars/loc_vars
+-- Argomon Mega raises this, which strengthens the effects it inherited
+local function argomon_count(card)
+    return card and card.ability and card.ability.extra and card.ability.extra.argomon_count or 1
+end
+
 H.argomon_fresh = { 
     calculate = function(card, context) return EH.argomon_fresh(card, context) end,
-    preview_text = {'End of Boss Blind creat 2 Negative Empress with Virus Attribute'},
+    preview_text = {'End of Boss Blind create 2 Negative Empress with Virus Attribute'},
 }
 H.argomon_in_training = { 
     calculate = function(card, context) return EH.argomon_in_training(card, context) end,
-    loc_vars = function(card, s) return {5 * BM.infected_tally()} end,
+    loc_vars = function(card, s) return {argomon_count(card) * 5 * BM.infected_tally()} end,
     preview_text = {'{C:chips}+5{} chips per infected card in your full deck',}
 }
 H.argomon_rookie = { 
@@ -30,7 +35,7 @@ H.argomon_rookie = {
 H.argomon_champion = { 
     calculate = function(card, context) return EH.argomon_champion(card, context) end,
     loc_vars = function(card, e)
-        local mult = math.max(1,BM.infected_tally() + BM.argomon_tally())
+        local mult = math.max(1, argomon_count(card) * (BM.infected_tally() + BM.argomon_tally()))
         return {
             mult or 0
         }
@@ -42,21 +47,21 @@ H.argomon_champion = {
 H.argomon_ultimate = {
     calculate = function(card, context) return EH.argomon_ultimate(card, context) end,
     loc_vars = function(card, e)
-        local argomon_triggers = 1 + 0.1 * (G.GAME and G.GAME.argomon_triggers or 0)
+        local argomon_triggers = (1 + 0.1 * (G.GAME and G.GAME.argomon_triggers or 0)) ^ argomon_count(card)
         return {
             argomon_triggers or 1
         }
     end,
     preview_text = {
         '{X:mult,C:white}X0.1{} Mult for every {C:attention}Argomon Trigger{}',
-        'that has occured this run'
+        'that has occurred this run'
     }
 }
 H.argomon_mega = { 
     calculate = function(card, context) return EH.argomon_mega(card, context) end,
     loc_vars = function(card, e)
         return {
-            card.ability.extra.argomon_count
+            argomon_count(card)
         }
     end
 }

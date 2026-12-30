@@ -16,10 +16,10 @@ BM.register_digimon({
         argomon_count = 1,
     }, 
     text = {
-        'End of Boss Blind creat 2 Negative Empress with Virus Attribute'
+        'End of Boss Blind create 2 Negative Empress with Virus Attribute'
     },
-    inherit = {'End of Boss Blind creat 2 Negative Empress with Virus Attribute'},
-    effect = 'End of Boss Blind creat 2 Negative Empress with Virus Attribute',
+    inherit = {'End of Boss Blind create 2 Negative Empress with Virus Attribute'},
+    effect = 'End of Boss Blind create 2 Negative Empress with Virus Attribute',
 })
 
 BM.register_digimon({
@@ -31,7 +31,6 @@ BM.register_digimon({
     atlas = atlas,
     pos = {x = 1, y = 0},
     extra = {
-        chips = 5,
         argomon_count = 1,
     }, 
     text = {
@@ -104,12 +103,12 @@ BM.register_digimon({
     }, 
     text = {
         '{X:mult,C:white}X0.1{} Mult for every {C:attention}Argomon Trigger{}',
-        'that has occured this run',
+        'that has occurred this run',
         '{C:inactive}(Currently {X:mult,C:white}x#4#{} {C:inactive}Mult){}'
     },
     inherit = {
         '{X:mult,C:white}X0.1{} Mult for every {C:attention}Argomon Trigger{}',
-        'that has occured this run',
+        'that has occurred this run',
         '{C:inactive}(Currently {X:mult,C:white}x#1#{} {C:inactive}Mult){}'
     },
     dynamic_vars = H.argomon_ultimate.loc_vars,
@@ -169,7 +168,8 @@ BM.register_digimon({
             '{C:inactive}(Currently {X:mult,C:white}^#5#{C:inactive} Mult){}'
         }
     },
-    x_antibody_form = { pos = { x = 7, y = 2 } },
+    -- Uses the normal art until there is an X form sprite
+    x_antibody_form = { atlas = atlas, pos = { x = 6, y = 0 } },
 })
 
 
@@ -217,7 +217,8 @@ BM.register_digimon({
             '{C:inactive}(Currently {X:mult,C:white}^#9#{C:inactive} Mult){}'
         }
     },
-    x_antibody_form = { pos = { x = 8, y = 2 } },
+    -- Uses the normal art until there is an X form sprite
+    x_antibody_form = { atlas = atlas, pos = { x = 7, y = 0 } },
 })
 
 BM.register_digimon({
