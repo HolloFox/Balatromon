@@ -3267,6 +3267,56 @@ function BM.stage_rarity(stage)
     return BM.stage_rarity_keys[stage] or 1
 end
 
+
+BM.on_add_handler = {}
+local AH = BM.on_add_handler
+
+-- BM functions are wrapped, not assigned: the files defining them load after core.lua
+
+AH.darkdramon = function(card) BM.darkdramon_consume(card) end
+AH.vorvomon = function(card) BM.vorvomon_suit(card, card.ability.extra) end
+AH.volcanicdramon = function(card) BM.ensure_target(card, 'target_suit', BM.SUITS, 'volcanicdramon_suit') end
+AH.digitamamon = function(card) card.ability.rental = true end
+AH.rapidmon_armor = function(card) BM.initialize_rapidmon_armor(card) end
+AH.polarbearmon = function (card)
+    G.E_MANAGER:add_event(Event({
+            trigger = 'after',
+            delay = 0,
+
+            func = function()
+                BM.refresh_planet_shop_costs()
+                return true
+            end
+        }))
+end
+AH.skadimon = AH.polarbearmon
+AH.redvegiemon = function(card)
+    G.E_MANAGER:add_event(Event({
+            trigger = 'after',
+            delay = 0,
+            func = function()
+                BM.refresh_redvegiemon_shop_costs()
+                return true
+            end
+        }))
+end
+AH.sunflowmon = function(card)
+    G.E_MANAGER:add_event(Event({
+            trigger = 'after',
+            delay = 0,
+            func = function()
+                BM.refresh_sunflowmon_shop_packs()
+                return true
+            end
+        }))
+end
+AH.imperialdramon_paladin_mode = function(card)
+    if not card.ability.extra._paladin_hand_size then
+        G.hand:change_size(3)
+        card.ability.extra._paladin_hand_size = true
+    end
+end
+
 function BM.on_add(card, slug)
     if card._bm_suppress_on_add then return end
 
@@ -3275,19 +3325,17 @@ function BM.on_add(card, slug)
     elseif card.ability.extra._bm_passive_slug then
         BM.remove_passive_deck_effect(card, slug)
     end
-
-    if slug == 'darkdramon' then BM.darkdramon_consume(card) end
-    if slug == 'vorvomon' then BM.vorvomon_suit(card, card.ability.extra) end
-    if slug == 'volcanicdramon' then BM.ensure_target(card, 'target_suit', BM.SUITS, 'volcanicdramon_suit') end
-
-    if slug == 'digitamamon' or slug == 'cookie' then
-        card.ability.rental = true
+    
+    if AH[slug] then
+        AH[slug](card)
     end
+end
 
-    if slug == 'rapidmon_armor' then BM.initialize_rapidmon_armor(card) end
+BM.on_remove_handler = {}
+local RH = BM.on_remove_handler
 
-    if slug == 'polarbearmon' or slug == 'skadimon' then
-        G.E_MANAGER:add_event(Event({
+RH.polarbearmon = function(card)
+    G.E_MANAGER:add_event(Event({
             trigger = 'after',
             delay = 0,
 
@@ -3296,9 +3344,10 @@ function BM.on_add(card, slug)
                 return true
             end
         }))
-    end
-    if slug == 'redvegiemon' then
-        G.E_MANAGER:add_event(Event({
+end
+RH.skadimon = RH.polarbearmon
+RH.redvegiemon = function (card)
+    G.E_MANAGER:add_event(Event({
             trigger = 'after',
             delay = 0,
             func = function()
@@ -3306,26 +3355,14 @@ function BM.on_add(card, slug)
                 return true
             end
         }))
-    end
-
-    if slug == 'sunflowmon' then
-        G.E_MANAGER:add_event(Event({
-            trigger = 'after',
-            delay = 0,
-            func = function()
-                BM.refresh_sunflowmon_shop_packs()
-                return true
-            end
-        }))
-    end
-
-    if slug == 'imperialdramon_paladin_mode' and not card.ability.extra._paladin_hand_size then
-        G.hand:change_size(3)
+end
+RH.imperialdramon_paladin_mode = function(card)
+    if card.ability.extra._paladin_hand_size then
+        G.hand:change_size(-3)
 
         card.ability.extra._paladin_hand_size =
-            true
+            nil
     end
-
 end
 
 function BM.on_remove(card, slug)
@@ -3333,36 +3370,9 @@ function BM.on_remove(card, slug)
         BM.remove_passive_deck_effect(card, slug)
     end
 
-    if slug == 'polarbearmon' or slug == 'skadimon' then
-        G.E_MANAGER:add_event(Event({
-            trigger = 'after',
-            delay = 0,
-
-            func = function()
-                BM.refresh_planet_shop_costs()
-                return true
-            end
-        }))
+    if RH[slug] then
+        RH[slug](card)
     end
-
-    if slug == 'redvegiemon' then
-        G.E_MANAGER:add_event(Event({
-            trigger = 'after',
-            delay = 0,
-            func = function()
-                BM.refresh_redvegiemon_shop_costs()
-                return true
-            end
-        }))
-    end
-
-    if slug == 'imperialdramon_paladin_mode' and card.ability.extra._paladin_hand_size then
-        G.hand:change_size(-3)
-
-        card.ability.extra._paladin_hand_size =
-            nil
-    end
-
 end
 
 function BM.can_sell(card, slug)
@@ -3419,7 +3429,7 @@ local function feed_button(node, card)
         cfg.button = 'balatromon_feed_cookie'
         cfg.ref_table = card
         node.nodes = {{n = G.UIT.T, config = {text = 'Feed', colour = G.C.UI.TEXT_LIGHT, scale = 0.45, shadow = true}}}
-        return true
+    return true
     end
     for _, child in ipairs(node.nodes or {}) do if feed_button(child, card) then return true end end
 end
@@ -3499,21 +3509,21 @@ function BM.calculate_evolution_tag(context)
 
     tag:yep('Calumon!', G.C.GREEN, function()
         for i = 1, 3 do
-            local card = SMODS.add_card {
-                set = 'Playing Card',
-                area = G.hand,
-                enhancement = enhancement,
-                key_append = 'balatromon_evolution_tag',
-            }
+        local card = SMODS.add_card {
+            set = 'Playing Card',
+            area = G.hand,
+            enhancement = enhancement,
+            key_append = 'balatromon_evolution_tag',
+        }
 
-            if card then
-                card:juice_up(0.8, 0.6)
-                card_eval_status_text(card, 'extra', nil, nil, nil, {
-                    message = 'Calumon!',
-                    colour = G.C.GREEN,
-                })
-            else
-                print('[Balatromon] Evolution Tag: failed to create Calumon playing card')
+        if card then
+            card:juice_up(0.8, 0.6)
+            card_eval_status_text(card, 'extra', nil, nil, nil, {
+                message = 'Calumon!',
+                colour = G.C.GREEN,
+            })
+        else
+            print('[Balatromon] Evolution Tag: failed to create Calumon playing card')
             end
         end
 

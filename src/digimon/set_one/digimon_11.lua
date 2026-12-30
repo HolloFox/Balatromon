@@ -106,7 +106,7 @@ do
         atlas = 'Joker', pos = {x = 1, y = 10},
         blueprint_compat = true, eternal_compat = true, perishable_compat = true,
         balatromon = true,
-        balatromon_stage = stage, balatromon_evolves_to = 'Kyubimon, ZubaEagermon, Gatomon',
+        balatromon_stage = stage, balatromon_evolves_to = 'Kyubimon, Youkomon, ZubaEagermon, Gatomon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
             local target_rank=card and BM.ensure_shared_target('renamon_family_rank',BM.RANKS,'renamon_rank') or e.target_rank or 14
@@ -125,7 +125,7 @@ elements = {BM.care_bars(e, stage)},BM.rank_name(target_rank)}}
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Renamon', stage = stage, evolves_to = 'Kyubimon, ZubaEagermon, Gatomon', effect = 'Earn $3 for each discarded [rank] {C:inactive}(rank changes at end of round){}'}
+    BM.joker_defs[slug] = {name = 'Renamon', stage = stage, evolves_to = 'Kyubimon, Youkomon, ZubaEagermon, Gatomon', effect = 'Earn $3 for each discarded [rank] {C:inactive}(rank changes at end of round){}'}
     BM.register_inherited(slug, {
         'Earn {C:money}$4{} for each discarded {C:attention}#1#{}',
         'on the first discard of each round',
@@ -276,7 +276,7 @@ do
 
         balatromon = true,
         balatromon_stage = stage,
-        balatromon_evolves_to = '-',
+        balatromon_evolves_to = 'Sakuyamon Maid Mode',
 
         loc_vars = function(self, info_queue, card)
             local e =
@@ -344,7 +344,7 @@ elements = {BM.care_bars(e, stage)},
     BM.joker_defs[slug] = {
         name = 'Sakuyamon',
         stage = stage,
-        evolves_to = '-',
+        evolves_to = 'Sakuyamon Maid Mode',
         effect = 'X1 Mult for every $10 owned'
     }
 

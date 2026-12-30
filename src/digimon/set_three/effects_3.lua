@@ -1,0 +1,683 @@
+local BM = Balatromon
+local H = BM.effect_handlers
+local X = BM.x_antibody_effects 
+
+local attributes = {'Data', 'Vaccine', 'Virus', 'Free'}
+local count_fields = {
+    Data = 'data_count',
+    Vaccine = 'vaccine_count',
+    Virus = 'virus_count',
+    Free = 'free_count'
+}
+
+--#region Argomon Line
+local function times_argomon_triggered()
+    return G.GAME and G.GAME.argomon_triggers or 0
+end
+
+local function increment_argomon(amount)
+    G.GAME.argomon_triggers = times_argomon_triggered() + (amount or 1)
+end
+
+BM.infected_tally = function()
+    local infected_tally = 0
+    
+    if not G or not G.playing_cards then
+        return infected_tally
+    end
+
+    for _, playing_card in ipairs(G.playing_cards) do
+        if BM.get_playing_attribute(playing_card) == 'Virus' then
+            infected_tally = infected_tally + 1
+        end
+    end
+    return infected_tally
+end
+
+BM.argomon_tally = function()
+    if not G then
+        return 0
+    end
+    local cards = {}
+
+    local keys = {
+        "j_DigiMeel_argomon_fresh",
+        "j_DigiMeel_argomon_in_training",
+        "j_DigiMeel_argomon_rookie",
+        "j_DigiMeel_argomon_champion",
+        "j_DigiMeel_argomon_ultimate",
+        "j_DigiMeel_argomon_mega"
+    }
+
+    local count = 0
+    for _, key in ipairs(keys) do
+        for _, card in ipairs(SMODS.find_card(key, true)) do
+            table.insert(cards, card)
+        end
+    end
+
+    -- Iterate over all matching cards
+    for _, card in ipairs(cards) do
+        if card.ability.extra and card.ability.extra.argomon_count then
+            count = count + card.ability.extra.argomon_count
+        end
+    end
+
+    return count
+end
+
+H.argomon_fresh = function(card, context)
+    card.ability.extra.argomon_count = card.ability.extra.argomon_count or 1
+
+    if context.end_of_round and context.main_eval and BM.is_boss() and not context.blueprint then
+        local made=0
+        for _=1,2*card.ability.extra.argomon_count do 
+            local card = SMODS.add_card {
+                set = 'Tarot',
+                key = 'c_empress',
+                edition = 'e_negative',
+                area = G.consumeables
+            }
+
+            if card then
+                BM.set_attributed_consumable(card, 'Virus') 
+                made=made+1
+            end
+        end
+        if made>0 then 
+            increment_argomon(card.ability.extra.argomon_count)
+            return {message='Created!'} 
+        end
+    end
+end
+
+H.argomon_in_training = function(card, context)
+    card.ability.extra.argomon_count = card.ability.extra.argomon_count or 1
+    if context.joker_main then 
+        increment_argomon(card.ability.extra.argomon_count)
+        card.ability.extra.chips = card.ability.extra.chips or 2
+        return {
+            chips = card.ability.extra.argomon_count * card.ability.extra.chips * BM.infected_tally()
+        }
+    end
+end
+
+H.argomon_rookie = function(card, context)
+    card.ability.extra.argomon_count = card.ability.extra.argomon_count or 1
+    if context.individual and context.cardarea==G.play and not context.other_card.debuff and not context.blueprint then
+        if BM.get_playing_attribute(context.other_card) == 'Virus' and SMODS.pseudorandom_probability(card,'argomon_feed',1,4) then
+            BM.feed(card, BM.inherit_food(card, 1))
+            increment_argomon(card.ability.extra.argomon_count)
+            return { message='Nom!' }
+        end
+    end
+end
+
+H.argomon_champion = function(card, context)
+    card.ability.extra.argomon_count = card.ability.extra.argomon_count or 1
+    if context.joker_main then 
+        increment_argomon(card.ability.extra.argomon_count)
+        card.ability.extra.mult = card.ability.extra.mult or 1
+        return {
+            mult = math.max(1,card.ability.extra.argomon_count * card.ability.extra.mult * (BM.infected_tally() + BM.argomon_tally()))
+        }
+    end
+end
+
+H.argomon_ultimate = function(card, context)
+    card.ability.extra.argomon_count = card.ability.extra.argomon_count or 1
+    if context.joker_main then 
+        increment_argomon(card.ability.extra.argomon_count)
+        return {
+            xmult = (1 + 0.1 * (G.GAME.argomon_triggers or 0)) ^ card.ability.extra.argomon_count
+        }
+    end
+end
+
+H.argomon_mega = function(card, context)
+    card.ability.extra.argomon_count = card.ability.extra.argomon_count or 1
+    if context.end_of_round and context.main_eval then
+        increment_argomon(1)
+        card.ability.extra.argomon_count = card.ability.extra.argomon_count + 1
+    end
+end
+--#endregion
+
+--#region Angels
+H.ophanimon = function(card, context)
+    local inherited = H.angewomon(card, context)
+    if context.hand_drawn and not context.blueprint then 
+        for _,c in ipairs(context.hand_drawn or {}) do 
+            if BM.has_enhancement(c,'m_glass') and not (c.seal == 'Red') then 
+                c:set_seal('Red', false, false)
+            end 
+        end; 
+    end
+    return inherited
+end
+
+-- Ophanimon line: both forms share one growth value, stored as XMult.
+-- The X forms use a tenth of it as ^Mult, so X0.69 is the same growth as ^0.069
+function BM.xmult_to_emult(xmult)
+    return 1 + ((xmult or 1) - 1) / 10
+end
+
+X.ophanimon = function(card, context, base)
+    local e = card.ability.extra
+
+    if context.hand_drawn and not context.blueprint then
+        for _,c in ipairs(context.hand_drawn or {}) do
+            if not (c.seal == 'Red') then
+            c:set_seal('Red', false, false)
+            end
+        end
+    end
+
+    if context.joker_main then return BM.emult(card, BM.xmult_to_emult(e.xmult)) end
+    return H.angewomon(card, context)
+end
+
+local function red_seal_drawn(context, glass_only)
+    if not context.hand_drawn or context.blueprint then return end
+    for _, c in ipairs(context.hand_drawn) do
+        if c.seal ~= 'Red' and (not glass_only or BM.has_enhancement(c, 'm_glass')) then
+            c:set_seal('Red', false, false)
+        end
+    end
+end
+
+local function glass_scored(context)
+    return context.individual and context.cardarea == G.play and not context.blueprint
+        and context.other_card and not context.other_card.debuff
+        and BM.has_enhancement(context.other_card, 'm_glass')
+end
+
+-- Uses its own falldown_xmult: the inherited Angewomon effect already grows and applies extra.xmult
+H.ophanimon_falldown_mode = function(card, context)
+    local e = card.ability.extra
+    e.falldown_xmult = e.falldown_xmult or 1
+    e.falldown_gain = e.falldown_gain or 0.1
+
+    red_seal_drawn(context, true)
+
+    if glass_scored(context) then
+        e.falldown_xmult = e.falldown_xmult + e.falldown_gain
+        return {message = 'XMult Up!', colour = G.C.MULT}
+    end
+
+    if context.remove_playing_cards and not context.blueprint then
+        local broken = 0
+        for _, c in ipairs(context.removed or {}) do
+            if BM.has_enhancement(c, 'm_glass') then broken = broken + 1 end
+        end
+        if broken > 0 then
+            e.falldown_gain = e.falldown_gain + (e.falldown_gain_up or 0.02) * broken
+            return {message = 'Gain Up!', colour = G.C.MULT}
+        end
+    end
+
+    if context.joker_main and e.falldown_xmult > 1 then return {xmult = e.falldown_xmult} end
+end
+
+-- Everything the normal form does, plus growth from Glass Cards breaking
+X.ophanimon_falldown_mode = function(card, context, base)
+    local e = card.ability.extra
+    if context.joker_main then return BM.emult(card, BM.xmult_to_emult(e.falldown_xmult)) end
+
+    red_seal_drawn(context, false)
+    local result = H.ophanimon_falldown_mode(card, context)
+
+    if context.remove_playing_cards and not context.blueprint then
+        for _, c in ipairs(context.removed or {}) do
+            if BM.has_enhancement(c, 'm_glass') then e.falldown_xmult = e.falldown_xmult + 0.69 end
+        end
+    end
+    return result
+end
+
+
+-- Mastemon
+local function mastemon(card, context, x)
+
+    local mult = function (value)
+        return value + 0.3
+    end
+    if x then
+        mult = function (value)
+        return value * 1.1
+        end
+    end
+
+    local e=card.ability.extra; 
+    e.xmult=e.xmult or 1
+    
+    -- glass scoring in play
+    if context.individual and context.cardarea==G.play
+    and not context.other_card.debuff and not context.blueprint then
+        if BM.has_enhancement(context.other_card,'m_glass') then
+            e.xmult = mult(e.xmult)
+        end 
+    end
+
+    -- steel scoring in hand
+    if not context.end_of_round and context.individual and context.cardarea == G.hand
+    and not context.other_card.debuff and not context.blueprint  then
+        if BM.has_enhancement(context.other_card,'m_steel')  then
+            e.xmult = mult(e.xmult)
+        end
+    end
+
+    if context.joker_main then
+        return {xmult=e.xmult}
+    end 
+end
+
+X.mastemon = function (card, context) return mastemon(card, context, true) end
+H.mastemon = function(card, context) return mastemon(card, context, false) end
+
+-- Glass and Steel are interchangeable: each also counts as the other, through Steamodded's quantum
+-- enhancements. Steamodded does the scoring, so played Steel gives X2 and can break like Glass.
+-- Wraps calculate because BM.run_effect ignores check_enhancement. Called once Mastemon is registered
+local linked_enhancements = {m_glass = 'm_steel', m_steel = 'm_glass'}
+
+function BM.link_mastemon_enhancements()
+    local center = SMODS.Centers[BM.center_key('mastemon')]
+    local calculate_ref = center.calculate
+    center.calculate = function(self, card, context)
+        if context.check_enhancement then
+            if card.debuff or card.ability.extra.permanently_disabled or BM.is_tired(card) then return end
+            local linked = linked_enhancements[context.other_card.config.center.key]
+            return linked and {[linked] = true} or nil
+        end
+        return calculate_ref(self, card, context)
+    end
+end
+
+--#endregion
+
+--#region 1 hand per round archetype
+-- Shared effect: while any Digimon listed in single_hand_slugs is active, or one that
+-- inherited an effect marked single_hand in inherit_3.lua, every round is played with 1 hand. Hands that would have been available are tracked:
+--   BM.single_hand_total()  hands this round would have had, nil if the round isn't locked
+--   BM.would_be_hands()     same, but estimates the next round when not in a locked round
+local single_hand_slugs = {
+    beelstarmon = true,
+    lilithmon = true,
+    minervamon = true,
+    mervamon = true,
+    xrosupmervamon = true,
+}
+
+local function is_single_hand(card)
+    if single_hand_slugs[BM.get_card_slug(card)] then return true end
+    for _, slug in ipairs(BM.get_inherited(card)) do
+        if BM.inherited_defs[slug].single_hand then return true end
+    end
+    return false
+end
+
+local function single_hand_owned()
+    for _, joker in ipairs(G.jokers and G.jokers.cards or {}) do
+        if BM.is_active_digimon(joker) and is_single_hand(joker) then
+            return true
+        end
+    end
+    return false
+end
+
+-- Stored in current_round so it survives save and reload
+local function single_hand_state()
+    local round = G.GAME and G.GAME.current_round
+    if round and G.GAME.blind and G.GAME.blind.in_blind then
+        return round.bm_single_hand
+    end
+end
+
+BM.single_hand_total = function()
+    local state = single_hand_state()
+    return state and state.base and state.base + state.gained or nil
+end
+
+BM.would_be_hands = function()
+    local resets, bonus = G.GAME and G.GAME.round_resets, G.GAME and G.GAME.round_bonus
+    return BM.single_hand_total()
+        or math.max(1, (resets and resets.hands or 1) + (bonus and bonus.next_hands or 0))
+end
+
+-- Hands gained during a locked round are tracked instead of added
+local ease_hands_played_ref = ease_hands_played
+function ease_hands_played(mod, ...)
+    local state = single_hand_state()
+    if state and (mod or 0) > 0 then
+        state.gained = state.gained + mod
+        return
+    end
+    return ease_hands_played_ref(mod, ...)
+end
+
+local function lock_single_hand()
+    local round = G.GAME.current_round
+    local state = round.bm_single_hand
+    if not state then return end
+
+    -- The Blind may have debuffed every Digimon causing the lock: give back what was held
+    if not single_hand_owned() then
+        round.bm_single_hand = nil
+        if state.gained > 0 then ease_hands_played_ref(state.gained) end
+        return
+    end
+
+    state.base = round.hands_left
+    if state.base > 1 then ease_hands_played_ref(1 - state.base, true) end
+end
+
+local new_round_ref = new_round
+function new_round(...)
+    G.GAME.current_round.bm_single_hand = single_hand_owned() and {gained = 0} or nil
+    local result = new_round_ref(...)
+
+    if G.GAME.current_round.bm_single_hand then
+        -- Nested so it runs after the events queued by the Blind and by setting_blind
+        -- (e.g. The Needle, Burglar)
+        G.E_MANAGER:add_event(Event({
+            func = function()
+                G.E_MANAGER:add_event(Event({
+                    func = function()
+                        lock_single_hand()
+                        return true
+                    end
+                }))
+                return true
+            end
+        }))
+    end
+    return result
+end
+
+H.beelstarmon = function(card, context)
+    if not context.repetition or context.end_of_round then return end
+    if context.cardarea ~= G.play and context.cardarea ~= G.hand then return end
+
+    local hands = BM.single_hand_total()
+    if hands then
+        return {repetitions = (card.ability.extra.retriggers_per_hand or 1) * hands}
+    end
+end
+
+H.lilithmon = function(card, context)
+    if context.joker_main then
+        local xmult = (card.ability.extra.xmult_per_hand or 1) * (BM.single_hand_total() or 0)
+        if xmult > 1 then return {xmult = xmult} end
+    end
+end
+
+-- Minervamon line: growth per card, 0.01 for each hand the round would have had
+function BM.draw_discard_rate()
+    return 0.01 * BM.would_be_hands()
+end
+
+-- state[field] gains that for every card drawn during a Blind or discarded
+local function draw_discard_growth(state, field, context, colour, rate)
+    if context.blueprint or context.retrigger_joker then return end
+
+    local moved = 0
+    if context.hand_drawn and context.main_eval then
+        moved = #context.hand_drawn -- one context for the whole draw
+    elseif context.discard and context.other_card then
+        moved = 1 -- one context per discarded card
+    end
+
+    if moved > 0 then
+        state[field] = (state[field] or 1) + (rate or BM.draw_discard_rate()) * moved
+        return {message = localize('k_upgrade_ex'), colour = colour}
+    end
+end
+
+-- state is the inherited state when called from inherit_3.lua, otherwise the Digimon's own
+H.minervamon = function(card, context, state)
+    state = state or card.ability.extra
+    if context.joker_main then return {xchips = state.xchips or 1} end
+    return draw_discard_growth(state, 'xchips', context, G.C.CHIPS)
+end
+
+-- Shares xchips with the normal form, so growth is kept when gaining or losing the X-Antibody
+X.minervamon = function(card, context)
+    if context.joker_main then return BM.echips(card, card.ability.extra.xchips or 1) end
+    return H.minervamon(card, context)
+end
+
+H.mervamon = function(card, context, state)
+    state = state or card.ability.extra
+    if context.joker_main then return {xmult = state.xmult or 1} end
+    return draw_discard_growth(state, 'xmult', context, G.C.MULT)
+end
+
+function BM.xros_rate()
+    return 0.002 * BM.would_be_hands()
+end
+
+H.xrosupmervamon = function(card, context)
+    local e = card.ability.extra
+    if context.joker_main then return BM.emult(card, e.xros_emult or 1) end
+    if context.individual and context.cardarea == G.play and not context.blueprint and not context.retrigger_joker
+    and context.other_card and not context.other_card.debuff then
+        e.xros_emult = (e.xros_emult or 1) + BM.xros_rate()
+        return {message = localize('k_upgrade_ex'), colour = G.C.MULT}
+    end
+    return draw_discard_growth(e, 'xros_emult', context, G.C.MULT, BM.xros_rate())
+end
+
+-- The Golden Digivice only looks for Mega Digimon and Rapidmon. These Beyonds can use it too,
+-- the leftmost eligible Digimon still goes first
+local lateral_beyond = {mervamon = true, beelzemon_blast_mode = true}
+
+local function lateral_target()
+    for _, joker in ipairs(G.jokers and G.jokers.cards or {}) do
+        if BM.is_digimon(joker) then
+            local slug = BM.get_card_slug(joker)
+            local lateral = lateral_beyond[slug]
+            if (lateral or slug == 'rapidmon' or joker.config.center.balatromon_stage == 'Mega')
+            and BM.can_digivolve_with(joker, 'golden_digivice') then
+                return lateral and joker or nil
+            end
+        end
+    end
+end
+
+local golden_digivice = SMODS.Centers and SMODS.Centers['c_' .. BM.PREFIX .. '_golden_digivice']
+if golden_digivice then
+    local can_use_ref, use_ref = golden_digivice.can_use, golden_digivice.use
+    golden_digivice.can_use = function(self, card)
+        return lateral_target() ~= nil or can_use_ref(self, card)
+    end
+    golden_digivice.use = function(self, card, area, copier)
+        local target = lateral_target()
+        if target then return BM.begin_evolution_sequence({target}, 'golden_digivice') end
+        return use_ref(self, card, area, copier)
+    end
+end
+
+-- Carries growth through evolution, on top of what progress.lua tracks.
+-- capture: field read from a Digimon, restore: field written on the Digimon it becomes
+local growth_fields = {
+    ophanimon = {capture = 'xmult', kind = 'xmult'},
+    ophanimon_falldown_mode = {capture = 'falldown_xmult', restore = 'falldown_xmult', kind = 'xmult'},
+}
+
+local capture_progress_ref = BM.capture_digimon_progress
+function BM.capture_digimon_progress(card, slug)
+    local bank = capture_progress_ref(card, slug)
+    local growth = growth_fields[slug]
+    if growth then
+        bank[growth.kind] = {kind = growth.kind, gain = math.max(0, (card.ability.extra[growth.capture] or 1) - 1)}
+    end
+    return bank
+end
+
+local restore_progress_ref = BM.restore_digimon_progress
+function BM.restore_digimon_progress(card, slug, bank, has_x)
+    restore_progress_ref(card, slug, bank, has_x)
+    local growth = growth_fields[slug]
+    if growth and growth.restore and bank[growth.kind] then
+        card.ability.extra[growth.restore] = 1 + bank[growth.kind].gain
+    end
+end
+
+-- Normal retriggers, and every scored trigger of a played card gives XMult
+X.beelstarmon = function(card, context, base)
+    if context.individual and context.cardarea == G.play
+    and context.other_card and not context.other_card.debuff then
+        return {xmult = card.ability.extra.x_card_xmult or 1.1}
+    end
+    return base()
+end
+
+-- Exponential Mult in place of the normal XMult
+X.lilithmon = function(card, context, base)
+    if context.joker_main then
+        local hands = BM.single_hand_total()
+        if hands then
+            BM.emult(card, 1 + (card.ability.extra.x_emult_per_hand or 0.15) * hands)
+        end
+        return
+    end
+    return base()
+end
+--#endregion
+
+--#region Beelzemon line
+-- Counts the hands you would have had (tracked above), but doesn't set the 1 hand rule
+-- Hands still available. In a locked round, the hands the 1 hand rule took away
+function BM.unused_hands()
+    local total = BM.single_hand_total()
+    if total then return math.max(0, total - 1) end
+    local round = G.GAME and G.GAME.current_round
+    return math.max(0, round and round.hands_left or 0)
+end
+
+-- Inherited at full strength, where the card has no value of its own and the default applies
+H.astamon = function(card, context)
+    if context.joker_main then
+        local xmult = 1 + (card.ability.extra.xmult_per_unused or 0.5) * BM.unused_hands()
+        if xmult > 1 then return {xmult = xmult} end
+    end
+end
+
+H.beelzemon = function(card, context)
+    if context.individual and context.cardarea == G.play
+    and context.other_card and not context.other_card.debuff then
+        return {xmult = 1 + (card.ability.extra.card_xmult_per_hand or 0.1) * BM.would_be_hands()}
+    end
+end
+
+H.beelzemon_blast_mode = function(card, context)
+    if context.individual and context.cardarea == G.hand
+    and not context.end_of_round and not context.playing_card_end_of_round
+    and context.other_card and not context.other_card.debuff then
+        return {xmult = 1 + (card.ability.extra.held_xmult_per_hand or 0.2) * BM.would_be_hands()}
+    end
+end
+--#endregion
+
+--#region Dark Renamon line
+-- Money spent or lost this Ante, from any source. Kept with the Ante it belongs to, so a new Ante starts at 0
+local function to_num(n)
+    return type(n) == 'table' and to_number and to_number(n) or tonumber(n) or 0
+end
+
+local function current_ante()
+    return G.GAME.round_resets and G.GAME.round_resets.ante
+end
+
+function BM.money_spent()
+    local spent = G.GAME and G.GAME.bm_money_spent
+    return spent and spent.ante == current_ante() and spent.amount or 0
+end
+
+function BM.spent_mult(step)
+    return math.max(1, math.floor(BM.money_spent() / step))
+end
+
+local ease_dollars_ref = ease_dollars
+function ease_dollars(mod, ...)
+    local amount = to_num(mod)
+    if amount < 0 then
+        G.GAME.bm_money_spent = {ante = current_ante(), amount = BM.money_spent() - amount}
+    end
+    return ease_dollars_ref(mod, ...)
+end
+
+-- Money is only deducted once the event queue runs, so what is already promised is kept in
+-- dollar_buffer. Stops several effects from paying with the same money
+local function available_money()
+    return math.max(0, to_num(G.GAME.dollars) + to_num(G.GAME.dollar_buffer))
+end
+
+function BM.reserve_money(amount)
+    if amount <= 0 or available_money() < amount then return false end
+    G.GAME.dollar_buffer = to_num(G.GAME.dollar_buffer) - amount
+    G.E_MANAGER:add_event(Event({
+        func = function()
+            G.GAME.dollar_buffer = 0
+            return true
+        end
+    }))
+    return true
+end
+
+-- state is the inherited state when called from inherit_3.lua, which keeps the toll it had
+H.youkomon = function(card, context, state)
+    local inherited = state ~= nil
+    state = state or card.ability.extra
+    state.toll, state.mult = state.toll or 5, state.mult or 0
+
+    if context.joker_main then
+        if state.mult > 0 then return {mult = state.mult} end
+        return
+    end
+    if context.blueprint then return end
+
+    if context.blind_defeated and BM.is_boss() and not inherited then
+        state.toll = state.toll + 1
+        return {message = 'Toll Up!', colour = G.C.RED}
+    end
+
+    if context.end_of_round and context.main_eval then
+        local taken = math.min(state.toll, math.floor(available_money()))
+        if BM.reserve_money(taken) then
+            state.mult = state.mult + 2 * taken
+            return {dollars = -taken, message = 'Mult Up!', colour = G.C.MULT}
+        end
+    end
+end
+
+H.doumon = function(card, context)
+    if context.joker_main then return {xmult = BM.spent_mult(15)} end
+end
+
+H.kuzuhamon = function(card, context)
+    if context.joker_main then return {xmult = BM.spent_mult(10)} end
+end
+
+-- Maid Modes: permanent growth for each $1, earned (direction 1) or spent and lost (direction -1)
+local function money_growth(direction)
+    return function(card, context)
+        local e = card.ability.extra
+        e.xmult = e.xmult or 1
+        if context.joker_main then
+            if e.xmult > 1 then return {xmult = e.xmult} end
+            return
+        end
+        if context.money_altered and not context.blueprint and not context.retrigger_joker then
+            local amount = to_num(context.amount) * direction
+            if amount > 0 then
+                e.xmult = e.xmult + (e.xmult_per_dollar or 0.02) * amount
+                return {message = localize('k_upgrade_ex'), colour = G.C.MULT}
+            end
+        end
+    end
+end
+
+H.sakuyamon_maid_mode = money_growth(1)
+H.kuzuhamon_maid_mode = money_growth(-1)
+--#endregion

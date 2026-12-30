@@ -1,0 +1,171 @@
+local BM = Balatromon
+local H = BM.inherit_handlers
+local EH = BM.effect_handlers
+
+
+--#region Argomon Line, 
+--straight up inherit_handlers and define dynamic_vars/loc_vars
+H.argomon_fresh = { 
+    calculate = function(card, context) return EH.argomon_fresh(card, context) end,
+    preview_text = {'End of Boss Blind creat 2 Negative Empress with Virus Attribute'},
+}
+H.argomon_in_training = { 
+    calculate = function(card, context) return EH.argomon_in_training(card, context) end,
+    loc_vars = function(card, s) return {5 * BM.infected_tally()} end,
+    preview_text = {'{C:chips}+5{} chips per infected card in your full deck',}
+}
+H.argomon_rookie = { 
+    calculate = function(card, context) return EH.argomon_rookie(card, context) end,
+    loc_vars = function(card, e)
+        local numerator, denominator = SMODS.get_probability_vars(card,1,4,'argomon_feed')
+        return {
+            numerator or 1,
+            denominator or 4
+        }
+    end,
+    preview_text = {
+        'Scoring Infected cards has a {C:green}chance{} to reduce Hunger'
+    },
+}
+H.argomon_champion = { 
+    calculate = function(card, context) return EH.argomon_champion(card, context) end,
+    loc_vars = function(card, e)
+        local mult = math.max(1,BM.infected_tally() + BM.argomon_tally())
+        return {
+            mult or 0
+        }
+    end,
+    preview_text = {
+        '{C:mult}+1{} mult for each argomon and Infected card owned'
+    }
+}
+H.argomon_ultimate = {
+    calculate = function(card, context) return EH.argomon_ultimate(card, context) end,
+    loc_vars = function(card, e)
+        local argomon_triggers = 1 + 0.1 * (G.GAME and G.GAME.argomon_triggers or 0)
+        return {
+            argomon_triggers or 1
+        }
+    end,
+    preview_text = {
+        '{X:mult,C:white}X0.1{} Mult for every {C:attention}Argomon Trigger{}',
+        'that has occured this run'
+    }
+}
+H.argomon_mega = { 
+    calculate = function(card, context) return EH.argomon_mega(card, context) end,
+    loc_vars = function(card, e)
+        return {
+            card.ability.extra.argomon_count
+        }
+    end
+}
+--#endregion
+
+--#region 1 hand per round archetype
+-- single_hand keeps the 1 hand rule on the Digimon that inherits the effect (see effects_3.lua).
+-- The inherited effect is the same effect: it takes over the growth and keeps growing.
+H.minervamon = {
+    single_hand = true,
+    on_evolve = function(card, s, old) s.xchips = old.xchips or 1 end,
+    on_return = function(card, s) card.ability.extra.xchips = s.xchips or 1 end,
+    calculate = function(card, context, s) return EH.minervamon(card, context, s) end,
+    loc_vars = function(card, e) return {e.xchips or 1, BM.draw_discard_rate()} end,
+    preview_text = {
+        'Play only {C:blue}1{} hand each round',
+        'Gain {X:chips,C:white}X0.01{} Chips per hand you would have had,',
+        'for every card {C:attention}drawn{} or {C:attention}discarded{}'
+    }
+}
+H.mervamon = {
+    single_hand = true,
+    on_evolve = function(card, s, old) s.xmult = old.xmult or 1 end,
+    on_return = function(card, s) card.ability.extra.xmult = s.xmult or 1 end,
+    calculate = function(card, context, s) return EH.mervamon(card, context, s) end,
+    loc_vars = function(card, e) return {e.xmult or 1, BM.draw_discard_rate()} end,
+    preview_text = {
+        'Play only {C:blue}1{} hand each round',
+        'Gain {X:mult,C:white}X0.01{} Mult per hand you would have had,',
+        'for every card {C:attention}drawn{} or {C:attention}discarded{}'
+    }
+}
+--#endregion
+
+--#region Beelzemon line
+H.astamon = {
+    calculate = EH.astamon,
+    loc_vars = function(card, s) return {1 + 0.5 * BM.unused_hands()} end,
+    preview_text = {
+        '{X:mult,C:white}X0.5{} Mult for each unused {C:blue}hand{}',
+        '{C:inactive}(Includes hands you would have had){}'
+    }
+}
+H.beelzemon = {
+    calculate = EH.beelzemon,
+    loc_vars = function(card, s) return {1 + 0.1 * BM.would_be_hands()} end,
+    preview_text = {
+        'Scored cards give {X:mult,C:white}X0.1{} Mult for each',
+        'hand you would have had this round'
+    }
+}
+H.beelzemon_blast_mode = {
+    calculate = EH.beelzemon_blast_mode,
+    loc_vars = function(card, s) return {1 + 0.2 * BM.would_be_hands()} end,
+    preview_text = {
+        'Cards held in hand give {X:mult,C:white}X0.2{} Mult for each',
+        'hand you would have had this round'
+    }
+}
+--#endregion
+
+--#region Dark Renamon line
+H.youkomon = {
+    on_evolve = function(card, s, old) s.toll, s.mult = old.toll or 5, old.mult or 0 end,
+    on_return = function(card, s)
+        card.ability.extra.toll, card.ability.extra.mult = s.toll or 5, s.mult or 0
+    end,
+    calculate = function(card, context, s) return EH.youkomon(card, context, s) end,
+    loc_vars = function(card, e) return {e.toll or 5, e.mult or 0} end,
+    preview_text = {
+        "Keep Youkomon's Mult and final toll",
+        'Gain {C:mult}+2{} Mult for each {C:money}$1{} lost to it'
+    }
+}
+-- Taomon's inherit flipped: pay when the rank scores instead of earning when it is discarded
+H.doumon = {
+    on_evolve = function(card, s, old)
+        local inherited = (s.granted and old or card.ability.extra).bm_inherited_state or {}
+        local ranks = BM.deck_ranks()
+        s.rank = s.rank or inherited.renamon and inherited.renamon.rank
+            or BM.random_element(#ranks > 0 and ranks or BM.RANKS, 'inherit_doumon')
+        if not s.granted then BM.thrash(card, 'renamon') end
+    end,
+    calculate = function(card, context, s)
+        if context.individual and context.cardarea == G.play
+        and s.rank and context.other_card and not context.other_card.debuff
+        and BM.card_has_rank(context.other_card, s.rank) and BM.reserve_money(2) then
+            return {dollars = -2, xmult = 1.5}
+        end
+    end,
+    loc_vars = function(card, s) return {BM.rank_name(s.rank)} end,
+    preview_text = {
+        'Thrash Renamon inherited effect',
+        'Scored {C:attention}[rank]s{} cost {C:money}$2{} and give {X:mult,C:white}X1.5{} Mult',
+        '{C:inactive}(No effect if you cannot pay){}'
+    }
+}
+H.kuzuhamon = {
+    calculate = function(card, context)
+        if context.joker_main then return {xmult = BM.spent_mult(20)} end
+    end,
+    loc_vars = function(card, s) return {BM.spent_mult(20)} end,
+    preview_text = {'{X:mult,C:white}X1{} Mult for every {C:money}$20{} spent or lost this Ante'}
+}
+H.sakuyamon = {
+    calculate = function(card, context)
+        if context.joker_main then return {xmult = BM.cash_mult(20)} end
+    end,
+    loc_vars = function(card, s) return {BM.cash_mult(20)} end,
+    preview_text = {'{X:mult,C:white}X1{} Mult for every {C:money}$20{} owned'}
+}
+--#endregion

@@ -903,3 +903,110 @@ if end_round and not BM._crest_deck_ante7_boss_tag_wrapped then
         return old_end_round(...)
     end
 end
+
+SMODS.Back {
+    key = 'unity',
+
+    atlas = 'Deck',
+    pos = {
+        x = 6,
+        y = 0
+    },
+
+    unlocked = false,
+    discovered = true,
+
+    config = {
+        balatromon_ante_8_boss =
+            'data_breach'
+    },
+
+    loc_txt = {
+        name = 'Unity Deck',
+
+        text = {
+            'Start with {C:attention}Nokia{}, {C:attention}Koromon{} and {C:attention}Tsunomon{}',
+            'Face {C:attention}Data Breach{} on {C:attention}Ante 8{}'
+        },
+
+        unlock = {
+            'Discover {C:attention}50%{} of the',
+            '{C:attention}Botamon and Punimon Line{}',
+            '{C:inactive}Botamon: (#1#/#2# discovered){}',
+            '{C:inactive}Punimon: (#3#/#4# discovered){}'
+        }
+    },
+
+    locked_loc_vars = function(self,info_queue,card)
+        local bota = line_locked_loc_vars(
+            'botamon'
+        )(self,info_queue,card)
+        local puni = line_locked_loc_vars(
+            'punimon'
+        )(self,info_queue,card)
+        return {
+            vars = {
+                bd = bota.vars.discovered,
+                bt = bota.vars.total,
+                pd = puni.vars.discovered,
+                pt = puni.vars.total,
+            }
+        }
+    end,
+
+    check_for_unlock = function(self,args)
+        return half_line_discovered('Botamon') and half_line_discovered('Punimon')
+    end,
+
+    apply =
+    function(self, back)
+        queue_starting_loadout({
+            {
+                set = 'Tamer',
+
+                key =
+                    'c_'
+                    .. BM.PREFIX
+                    .. '_nokia_shiramine',
+
+                force_stickers  = {'eternal'},
+
+                key_append =
+                    'balatromon_unity_nokia_shiramine',
+
+                target_area =
+                    'consumeables'
+            },
+
+            {
+                set = 'Joker',
+
+                key =
+                    BM.center_key(
+                        'koromon'
+                    ),
+
+                key_append =
+                    'balatromon_unity_koromon',
+
+                target_area =
+                    'jokers'
+            },
+
+            {
+                set = 'Joker',
+
+                key =
+                    BM.center_key(
+                        'tsunomon'
+                    ),
+
+                key_append =
+                    'balatromon_unity_tsunomon',
+
+                target_area =
+                    'jokers'
+            }
+        })
+    end
+}

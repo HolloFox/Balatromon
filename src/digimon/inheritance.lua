@@ -333,7 +333,7 @@ function BM.install_inherited_effects()
                 return true
             end
         }))
-        return on_remove(card, slug)
+        if on_remove then return on_remove(card, slug) end
     end
 
     BM.install_inherited_suits()

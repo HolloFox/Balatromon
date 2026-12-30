@@ -1209,7 +1209,7 @@ do
         balatromon = true,
         balatromon_self_feed = true,
         balatromon_stage = stage,
-        balatromon_evolves_to = 'Rosemon',
+        balatromon_evolves_to = 'Rosemon, Minervamon',
 
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
@@ -1261,7 +1261,7 @@ elements = {BM.care_bars(e, stage)}
     BM.joker_defs[slug] = {
         name = 'Lilamon',
         stage = stage,
-        evolves_to = 'Rosemon',
+        evolves_to = 'Rosemon, Minervamon',
         effect = 'Applies Farm Seal to a random drawn card'
     }
 

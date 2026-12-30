@@ -47,7 +47,8 @@ function BM.can_x_evolve_to(slug)
         or (BM.joker_defs and BM.joker_defs[slug] and BM.joker_defs[slug].natural_x == true)
 end
 
-BM.x_antibody_viable = {
+-- modified to allow for early joins from jokers.lua
+local viable_pending = {
     agumon = true,
     greymon = true,
     metalgreymon = true,
@@ -99,8 +100,13 @@ BM.x_antibody_viable = {
     cherubimon_good = true,
     cherubimon_evil = true,
 }
+BM.x_antibody_viable = BM.x_antibody_viable or {}
 
-BM.x_antibody_extra_evolutions = {
+for digimon, viable in pairs(viable_pending) do
+    BM.x_antibody_viable[digimon] = viable
+end
+
+local extra_evolutions = {
     gomamon = { 'seadramon' },
     tokomon = { 'salamon', 'renamon', 'terriermon', 'lopmon' },
     angewomon = { 'sakuyamon' },
@@ -114,6 +120,10 @@ BM.x_antibody_extra_evolutions = {
     metalgreymon = { 'magnamon' },
     wargrowlmon = { 'magnamon' }
 }
+
+for digimon, path in pairs(extra_evolutions) do
+    BM.x_antibody_extra_evolutions[digimon] = path
+end
 
 BM.evolution_rules.salamon.pegasusmon = { device = 'd3', note = 'D-3 Armor route' }
 
@@ -1388,7 +1398,7 @@ BM.run_effect = function(slug, card, context)
     return old_run_effect(slug, card, context)
 end
 
-BM.x_antibody_tooltips = {
+local pending_tooltips = {
     agumon = { name = 'Agumon X', stage = 'Rookie', text = { '{X:mult,C:white}X2{} Mult' } },
     greymon = {
         name = 'Greymon X',
@@ -1810,6 +1820,13 @@ BM.x_antibody_tooltips = {
     },
 }
 
+for digimon, tooltip in pairs(pending_tooltips) do
+    BM.x_antibody_tooltips[digimon] = tooltip
+end
+
+
+
+
 function BM.install_x_antibody_localization()
     G.localization.descriptions.Joker = G.localization.descriptions.Joker or {}
 
@@ -1960,7 +1977,7 @@ if G.localization and G.localization.descriptions and G.localization.description
     end
 end
 
-BM.x_antibody_forms = {
+local antibody_forms = {
     agumon = { pos = { x = 0, y = 0 } },
     greymon = { pos = { x = 1, y = 0 } },
     metalgreymon = { pos = { x = 2, y = 0 } },
@@ -2012,6 +2029,11 @@ BM.x_antibody_forms = {
     cherubimon_good = { pos = { x = 3, y = 5 } },
     cherubimon_evil = { pos = { x = 4, y = 5 } },
 }
+
+for digimon, form in pairs(antibody_forms) do
+    BM.x_antibody_forms[digimon] = form
+end
+
 
 function BM.get_x_evolution_targets(slug)
     local out = {}
