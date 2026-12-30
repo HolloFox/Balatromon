@@ -6,6 +6,10 @@ local standard_route = {note = 'Standard route'}
 local golden_d_ark_rule = {device = 'golden_d_ark', note = 'D Ark route'}
 local beyond_route = {device = 'golden_digivice', note = 'Beyond route'}
 local lateral_beyond_route = {device = 'golden_digivice', note = 'Lateral Beyond route'}
+local hungry_route = {min_hunger = 2, note = 'Hungry route'}
+local high_hunger_route = {min_hunger = 3, note = 'High-Hunger route'}
+local rough_care_route = {min_care = 1, note = 'Rough-care route'}
+local crisis_route = {bad_path = true, note = 'Care Crisis route'}
 
 BM.evolution_rules.ophanimon = {
     ophanimon_falldown_mode = beyond_route
@@ -19,11 +23,8 @@ BM.evolution_rules.angewomon = {
 BM.evolution_rules.ladydevimon = {
     mastemon = golden_d_ark_rule,
     beelstarmon = standard_route,
-    lilithmon = standard_route,
-    minervamon = standard_route,
     kuzuhamon = standard_route,
 }
-BM.evolution_rules.lilamon.minervamon = standard_route
 BM.evolution_rules.devimon.astamon = standard_route
 BM.evolution_rules.keramon.chrysalimon = standard_route
 BM.evolution_rules.renamon.youkomon = standard_route
@@ -56,19 +57,6 @@ BM.evolution_rules.lucemon_chaos_mode = {
     }
 }
 
--- Seven Great Demon Lords
-BM.evolution_rules.phantomon.barbamon = standard_route
-BM.evolution_rules.megaseadramon = {
-    leviamon = standard_route
-}
-BM.evolution_rules.myotismon = {
-    daemon = standard_route
-}
-BM.evolution_rules.astamon = {
-    belphemon = standard_route,
-    plutomon = standard_route
-}
-
 BM.evolution_rules.kyokyomon.dracomon = standard_route
 BM.evolution_rules.wingdramon.examon = standard_route
 
@@ -89,12 +77,55 @@ add_routes('koromon', {'agumon_black', 'snowagumon'}, standard_route)
 add_routes('pagumon', {'gabumon_black', 'psychemon'}, standard_route)
 add_routes('yuramon', {'budmon'}, standard_route)
 add_routes('gummymon', {'terriermon_assistant'}, standard_route)
-add_routes('guilmon', {'blackgrowlmon'}, standard_route)
 add_routes('bukamon', {'betamon', 'modokibetamon', 'syakomon'}, standard_route)
 add_routes('kekkomon', {'otamamon', 'otamamon_red'}, standard_route)
 add_routes('kabuterimon', {'megakabuterimon_blue'}, standard_route)
-add_routes('seadramon', {'waruseadramon'}, standard_route)
-add_routes('devimon', {'skullsatamon'}, standard_route)
 add_routes('dracomon', {'coredramon_green'}, standard_route)
+add_routes('dracomon', {'growlmon'}, {note = 'X-Antibody route'})
 add_routes('blackwargreymon', {'omegamon_zwart'}, beyond_route)
 add_routes('blackmetalgarurumon', {'omegamon_zwart'}, beyond_route)
+
+-- Hungry routes
+add_routes('agumon_black', {'darktyrannomon'}, hungry_route)
+add_routes('gazimon', {'darktyrannomon'}, hungry_route)
+add_routes('snowagumon', {'mojyamon'}, hungry_route)
+add_routes('toyagumon', {'guardromon_gold'}, hungry_route)
+add_routes('gotsumon', {'monochromon'}, hungry_route)
+add_routes('floramon', {'junglemojyamon'}, hungry_route)
+add_routes('alraumon', {'redvegiemon'}, hungry_route)
+add_routes('impmon', {'devimon'}, hungry_route)
+
+-- High-Hunger routes
+add_routes('frigimon', {'mammothmon'}, high_hunger_route)
+add_routes('golemon', {'triceramon'}, high_hunger_route)
+add_routes('syakomon', {'shellmon'}, high_hunger_route)
+add_routes('hyogamon', {'digitamamon'}, high_hunger_route)
+add_routes('ogremon', {'digitamamon'}, high_hunger_route)
+add_routes('sangloupmon', {'myotismon'}, high_hunger_route)
+add_routes('phantomon', {'barbamon'}, high_hunger_route)
+add_routes('astamon', {'plutomon'}, high_hunger_route)
+add_routes('ladydevimon', {'minervamon'}, high_hunger_route)
+add_routes('lilamon', {'minervamon'}, high_hunger_route)
+
+-- Rough-care routes
+add_routes('golemon', {'knightmon'}, rough_care_route)
+add_routes('astamon', {'belphemon'}, rough_care_route)
+add_routes('meteormon', {'belphemon'}, rough_care_route)
+add_routes('myotismon', {'daemon'}, rough_care_route)
+add_routes('megaseadramon', {'leviamon'}, rough_care_route)
+add_routes('ladydevimon', {'lilithmon'}, rough_care_route)
+add_routes('impmon', {'blackgatomon'}, rough_care_route)
+add_routes('tsukaimon', {'blackgatomon'}, rough_care_route)
+add_routes('sangloupmon', {'cerberusmon'}, rough_care_route)
+add_routes('devimon', {'skullsatamon'}, rough_care_route)
+add_routes('guilmon', {'blackgrowlmon'}, rough_care_route)
+add_routes('terriermon_assistant', {'blackgargomon'}, rough_care_route)
+add_routes('seadramon', {'waruseadramon'}, rough_care_route)
+add_routes('otamamon_red', {'platinumsukamon'}, rough_care_route)
+
+-- Care Crisis routes
+add_routes('modokibetamon', {'sukamon'}, crisis_route)
+add_routes('fugamon', {'skullgreymon'}, crisis_route)
+add_routes('ogremon', {'skullgreymon'}, crisis_route)
+add_routes('youkomon', {'ladydevimon'}, crisis_route)
+add_routes('weedmon', {'garbagemon'}, crisis_route)

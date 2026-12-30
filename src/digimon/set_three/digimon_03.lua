@@ -197,6 +197,7 @@ BM.register_digimon({
         }
     },
     x_antibody_form = { atlas = atlas, pos = { x = 5, y = 19 } },
+    x_evolutions = {'growlmon'},
 })
 
 BM.register_digimon({
