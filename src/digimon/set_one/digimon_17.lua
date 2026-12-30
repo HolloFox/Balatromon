@@ -43,7 +43,7 @@ BM.register_digimon({
     slug = 'motimon',
     name = 'Motimon',
     stage = 'In-Training',
-    evolves_to = 'Tentomon',
+    evolves_to = 'Tentomon, Gotsumon',
     pos = {x = 6, y = 15},
     seal_tooltips = {
         'Blue'

@@ -1244,6 +1244,17 @@ H.dracomon = function(card, context)
     if context.joker_main then return {mult = 4 * BM.full_house_level()} end
 end
 
+-- Adds a smaller version of Examon's XMult
+function BM.dracomon_x_xmult(e)
+    return 1 + (e and e.x_xmult_per_level or 0.1) * BM.full_house_level()
+end
+
+X.dracomon = function(card, context)
+    if context.joker_main then
+        return {mult = 4 * BM.full_house_level(), xmult = BM.dracomon_x_xmult(card.ability.extra)}
+    end
+end
+
 -- state is the inherited state when called from inherit_3.lua
 H.coredramon = function(card, context, state)
     state = state or card.ability.extra
@@ -1269,5 +1280,151 @@ X.examon = function(card, context)
     local xmult = BM.examon_xmult(card.ability.extra, true)
     if has_full_house(context) then return {xmult = xmult, extra = {xmult = xmult}} end
     return {xmult = xmult}
+end
+--#endregion
+
+--#region Titans
+-- Built around Stone Cards: Titamon wants a deck full of them, Plutomon wants them destroyed
+local function scored_stone(context)
+    return context.individual and context.cardarea == G.play
+        and context.other_card and not context.other_card.debuff
+        and BM.has_enhancement(context.other_card, 'm_stone')
+end
+
+local function held_stone(context)
+    return context.individual and context.cardarea == G.hand
+        and not context.end_of_round and not context.playing_card_end_of_round
+        and context.other_card and not context.other_card.debuff
+        and BM.has_enhancement(context.other_card, 'm_stone')
+end
+
+H.goblimon = function(card, context)
+    if scored_stone(context) then return {mult = 8} end
+end
+
+H.snowgoblimon = function(card, context)
+    if held_stone(context) then return {chips = 30} end
+end
+
+H.shamanmon = function(card, context)
+    if scored_stone(context) and not context.blueprint and BM.has_room(G.consumeables)
+    and SMODS.pseudorandom_probability(card, 'shamanmon_tarot', 1, 4)
+    and BM.add_consumable('Tarot', nil, nil, card) then
+        return {message = localize('k_plus_tarot'), colour = G.C.PURPLE}
+    end
+end
+
+H.fugamon = function(card, context)
+    if scored_stone(context) then return {xmult = 1.2} end
+end
+
+H.hyogamon = function(card, context)
+    if held_stone(context) then return {xmult = 1.2} end
+end
+
+-- Frozen before the hand is scored, so it already counts as a held Stone Card
+H.frigimon = function(card, context)
+    if not (context.before and context.main_eval) or context.blueprint or context.retrigger_joker
+    or G.GAME.current_round.hands_played ~= 0 then return end
+    local plain = {}
+    for _, held in ipairs(G.hand and G.hand.cards or {}) do
+        if not held.debuff and BM.is_unenhanced(held) then plain[#plain + 1] = held end
+    end
+    if #plain == 0 then return end
+    BM.set_enhancement(BM.random_element(plain, 'frigimon_stone'), 'm_stone')
+    return {message = 'Frozen!', colour = G.C.CHIPS}
+end
+
+H.ogremon = function(card, context)
+    if not (context.before and context.main_eval) or context.blueprint or context.retrigger_joker then return end
+    local scoring = {}
+    for _, played in ipairs(context.scoring_hand or {}) do scoring[played] = true end
+    for _, played in ipairs(context.full_hand or {}) do
+        if not scoring[played] and not played.debuff and BM.is_unenhanced(played) then
+            BM.set_enhancement(played, 'm_stone')
+            return {message = 'Stone!'}
+        end
+    end
+end
+
+H.gotsumon = function(card, context)
+    if context.discard and not context.blueprint and not context.retrigger_joker
+    and G.GAME.current_round.discards_used <= 0 and #context.full_hand == 1
+    and not context.other_card.debuff and not BM.has_enhancement(context.other_card, 'm_stone') then
+        BM.set_enhancement(context.other_card, 'm_stone')
+        return {message = 'Stone!'}
+    end
+end
+
+H.golemon = function(card, context)
+    if context.joker_main then
+        local mult = 3 * BM.count_deck_enhancement('m_stone')
+        if mult > 0 then return {mult = mult} end
+    end
+end
+
+H.icemon = function(card, context)
+    if held_stone(context) then return {mult = 8} end
+end
+
+H.meteormon = function(card, context)
+    if scored_stone(context) then
+        local ability = context.other_card.ability
+        ability.perma_bonus = (ability.perma_bonus or 0) + 20
+        return {message = localize('k_upgrade_ex'), colour = G.C.CHIPS}
+    end
+end
+
+H.iceleomon = function(card, context)
+    if context.repetition and context.cardarea == G.hand
+    and not context.end_of_round and not context.playing_card_end_of_round
+    and context.other_card and not context.other_card.debuff
+    and BM.has_enhancement(context.other_card, 'm_stone') then
+        return {repetitions = 1}
+    end
+end
+
+H.pandamon = function(card, context)
+    if context.end_of_round and context.individual and context.cardarea == G.hand
+    and context.other_card and not context.other_card.debuff
+    and BM.has_enhancement(context.other_card, 'm_stone') then
+        return {dollars = 2}
+    end
+end
+
+H.cerberusmon = function(card, context)
+    if context.destroying_card and context.cardarea == G.play
+    and not context.blueprint and not context.retrigger_joker
+    and G.GAME.current_round.hands_played == 0
+    and not context.destroying_card.debuff and not context.destroying_card.getting_sliced
+    and BM.has_enhancement(context.destroying_card, 'm_stone') then
+        return {remove = true, dollars = 3}
+    end
+end
+
+function BM.titamon_xmult(e)
+    return 1 + (e and e.xmult_per_stone or 0.2) * BM.count_deck_enhancement('m_stone')
+end
+
+H.titamon = function(card, context)
+    if context.joker_main then
+        local xmult = BM.titamon_xmult(card.ability.extra)
+        if xmult > 1 then return {xmult = xmult} end
+    end
+end
+
+H.plutomon = function(card, context)
+    local e = card.ability.extra
+    if context.remove_playing_cards and not context.blueprint and not context.retrigger_joker then
+        local destroyed = 0
+        for _, removed in ipairs(context.removed or {}) do
+            if BM.has_enhancement(removed, 'm_stone') then destroyed = destroyed + 1 end
+        end
+        if destroyed > 0 then
+            e.xmult = (e.xmult or 1) + destroyed * (e.xmult_per_destroyed or 0.4)
+            return {message = localize('k_upgrade_ex'), colour = G.C.MULT}
+        end
+    end
+    if context.joker_main and (e.xmult or 1) > 1 then return {xmult = e.xmult} end
 end
 --#endregion

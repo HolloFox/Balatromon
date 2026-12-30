@@ -247,7 +247,7 @@ do
         atlas = 'Joker', pos = {x = 5, y = 0},
         blueprint_compat = true, eternal_compat = true, perishable_compat = true,
         balatromon = true,
-        balatromon_stage = stage, balatromon_evolves_to = 'BlackWarGreymon',
+        balatromon_stage = stage, balatromon_evolves_to = 'BlackWarGreymon, Titamon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0,
@@ -265,7 +265,7 @@ elements = {BM.care_bars(e, stage)},e.xmult or 1}}
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'SkullGreymon', stage = stage, evolves_to = 'BlackWarGreymon', effect = 'Gain X0.25 Mult every time a card is destroyed'}
+    BM.joker_defs[slug] = {name = 'SkullGreymon', stage = stage, evolves_to = 'BlackWarGreymon, Titamon', effect = 'Gain X0.25 Mult every time a card is destroyed'}
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end

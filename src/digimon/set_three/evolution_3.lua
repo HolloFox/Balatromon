@@ -65,8 +65,16 @@ BM.evolution_rules.myotismon = {
     daemon = standard_route
 }
 BM.evolution_rules.astamon = {
-    belphemon = standard_route
+    belphemon = standard_route,
+    plutomon = standard_route
 }
 
 BM.evolution_rules.kyokyomon.dracomon = standard_route
 BM.evolution_rules.wingdramon.examon = standard_route
+
+-- Titans
+BM.evolution_rules.tsunomon.shamanmon = standard_route
+BM.evolution_rules.tsunomon.goblimon = standard_route
+BM.evolution_rules.tsunomon.snowgoblimon = standard_route
+BM.evolution_rules.motimon = BM.evolution_rules.motimon or {}
+BM.evolution_rules.motimon.gotsumon = standard_route

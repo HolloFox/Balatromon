@@ -62,7 +62,7 @@ do
         atlas = 'Joker', pos = {x = 1, y = 3},
         blueprint_compat = true, eternal_compat = true, perishable_compat = true,
         balatromon = true,
-        balatromon_stage = stage, balatromon_evolves_to = 'Gabumon, Elecmon',
+        balatromon_stage = stage, balatromon_evolves_to = 'Gabumon, Elecmon, Goblimon, SnowGoblimon, Shamanmon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
             local current = 90 - 5 * (e.discards or 0)
@@ -81,7 +81,7 @@ elements = {BM.care_bars(e, stage)},current}}
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Tsunomon', stage = stage, evolves_to = 'Gabumon, Elecmon', effect = '+90 Chips (-5 Chips per discard used)'}
+    BM.joker_defs[slug] = {name = 'Tsunomon', stage = stage, evolves_to = 'Gabumon, Elecmon, Goblimon, SnowGoblimon, Shamanmon', effect = '+90 Chips (-5 Chips per discard used)'}
     BM.register_inherited(slug, {'{C:chips}+30{} Chips for each remaining discard'})
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end

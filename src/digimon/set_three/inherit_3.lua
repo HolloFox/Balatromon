@@ -224,3 +224,34 @@ H.coredramon = {
     calculate = function(card, context, s) return EH.coredramon(card, context, s) end
 }
 --#endregion
+
+--#region Titans
+H.goblimon = {calculate = EH.goblimon}
+H.snowgoblimon = {calculate = EH.snowgoblimon}
+H.shamanmon = {
+    calculate = EH.shamanmon,
+    loc_vars = function(card, s)
+        local numerator, denominator = SMODS.get_probability_vars(card, 1, 4, 'shamanmon_tarot')
+        return {numerator or 1, denominator or 4}
+    end,
+    preview_text = {
+        'Scored {C:attention}Stone Cards{} have a {C:green}chance{} to',
+        'create a {C:tarot}Tarot{} card {C:inactive}(Must have room){}'
+    }
+}
+H.fugamon = {calculate = EH.fugamon}
+H.hyogamon = {calculate = EH.hyogamon}
+H.frigimon = {calculate = EH.frigimon}
+H.ogremon = {calculate = EH.ogremon}
+H.gotsumon = {calculate = EH.gotsumon}
+H.golemon = {
+    calculate = EH.golemon,
+    loc_vars = function(card, s) return {3 * BM.count_deck_enhancement('m_stone')} end,
+    preview_text = {'{C:mult}+3{} Mult for each {C:attention}Stone Card{}', 'in your full deck'}
+}
+H.icemon = {calculate = EH.icemon}
+H.meteormon = {calculate = EH.meteormon}
+H.iceleomon = {calculate = EH.iceleomon}
+H.pandamon = {calculate = EH.pandamon}
+H.cerberusmon = {calculate = EH.cerberusmon}
+--#endregion
