@@ -58,7 +58,7 @@ do
         atlas = 'Joker', pos = {x = 7, y = 11},
         blueprint_compat = true, eternal_compat = true, perishable_compat = true,
         balatromon = true,
-        balatromon_stage = stage, balatromon_evolves_to = 'Hawkmon, Biyomon',
+        balatromon_stage = stage, balatromon_evolves_to = 'Hawkmon, Biyomon, Falcomon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
@@ -75,7 +75,7 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Poromon', stage = stage, evolves_to = 'Hawkmon, Biyomon', effect = '+1 discard selection limit'}
+    BM.joker_defs[slug] = {name = 'Poromon', stage = stage, evolves_to = 'Hawkmon, Biyomon, Falcomon', effect = '+1 discard selection limit'}
     BM.register_inherited(slug, {
         '{C:attention}+1{} discard selection limit',
     })

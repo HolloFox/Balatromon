@@ -397,3 +397,16 @@ H.etemon = {
 H.mamemon = {calculate = EH.mamemon}
 H.metalmamemon = {calculate = EH.metalmamemon}
 --#endregion
+
+--#region Falcomon line
+H.falcomon = {calculate = EH.falcomon}
+H.peckmon = {calculate = EH.peckmon}
+H.crowmon = {
+    calculate = EH.crowmon,
+    loc_vars = function(card, s) return {card and card.ability and card.ability.extra and card.ability.extra.crowmon_xmult or 1} end,
+    preview_text = {
+        'Gains {X:mult,C:white}X0.4{} Mult if {C:attention}3{} or more',
+        '{C:attention}Gold Cards{} are held in hand at end of round'
+    }
+}
+--#endregion

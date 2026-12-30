@@ -1876,3 +1876,58 @@ H.princemamemon = function(card, context)
 end
 
 --#endregion
+
+--#region Falcomon line
+H.falcomon = function(card, context)
+    if not (context.end_of_round and context.main_eval and changes(context)) then return end
+    local targets = {}
+    for _, card_held in ipairs(G.hand and G.hand.cards or {}) do
+        if BM.is_unenhanced(card_held) then targets[#targets + 1] = card_held end
+    end
+    if #targets == 0 then return end
+    BM.set_enhancement(BM.random_element(targets, 'falcomon'), 'm_gold')
+    return {message = 'Gold!', colour = G.C.MONEY}
+end
+
+local function held_gold(context)
+    return held(context) and BM.has_enhancement(context.other_card, 'm_gold')
+end
+
+H.peckmon = function(card, context)
+    if held_gold(context) then return {mult = 8} end
+end
+
+-- Has its own crowmon_xmult, which Ravemon keeps growing through the inherited effect
+H.crowmon = function(card, context)
+    local e = card.ability.extra
+    if context.end_of_round and context.main_eval and changes(context) then
+        local gold = 0
+        for _, card_held in ipairs(G.hand and G.hand.cards or {}) do
+            if not card_held.debuff and BM.has_enhancement(card_held, 'm_gold') then gold = gold + 1 end
+        end
+        if gold < 3 then return end
+        e.crowmon_xmult = (e.crowmon_xmult or 1) + 0.4
+        return {message = localize('k_upgrade_ex'), colour = G.C.MULT}
+    end
+    if context.joker_main and (e.crowmon_xmult or 1) > 1 then return {xmult = e.crowmon_xmult} end
+end
+
+-- Digivolving resets the values, so Crowmon's XMult is saved with the other progress
+local capture_crowmon_ref = BM.capture_digimon_progress
+function BM.capture_digimon_progress(card, slug)
+    local bank = capture_crowmon_ref(card, slug)
+    local xmult = card.ability.extra.crowmon_xmult
+    if xmult then bank.crowmon_xmult = {kind = 'xmult', gain = math.max(0, xmult - 1)} end
+    return bank
+end
+
+local restore_crowmon_ref = BM.restore_digimon_progress
+function BM.restore_digimon_progress(card, slug, bank, has_x)
+    restore_crowmon_ref(card, slug, bank, has_x)
+    if bank.crowmon_xmult then card.ability.extra.crowmon_xmult = 1 + bank.crowmon_xmult.gain end
+end
+
+H.ravemon = function(card, context)
+    if held_gold(context) then return {xmult = 1.3} end
+end
+--#endregion
