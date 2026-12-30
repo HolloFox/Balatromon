@@ -155,8 +155,8 @@ function BM.register_digimon(def)
         -- add artist bade for x form
     end
 
-    -- register evolution rules
-    BM.evolution_rules[slug] = def.evolution_rules
+    -- register evolution rules, keeping the ones from the evolution files if the Digimon has none of its own
+    if def.evolution_rules then BM.evolution_rules[slug] = def.evolution_rules end
 
     local center_key = 'j_' .. SMODS.current_mod.prefix .. '_' .. slug
     BM.joker_defs[slug] = {

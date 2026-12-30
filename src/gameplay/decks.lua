@@ -946,10 +946,10 @@ SMODS.Back {
         )(self,info_queue,card)
         return {
             vars = {
-                bd = bota.vars.discovered,
-                bt = bota.vars.total,
-                pd = puni.vars.discovered,
-                pt = puni.vars.total,
+                bota.vars[1],
+                bota.vars[2],
+                puni.vars[1],
+                puni.vars[2],
             }
         }
     end,

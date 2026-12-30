@@ -383,10 +383,6 @@ local function tamer_calculate(
         and BM.is_digimon(
             context.other_card
         )
-        and BM.tamer_card_in_lineage(
-            context.other_card,
-            root
-        )
         and retriggerable_digimon_context(
             context.other_context
         ) then

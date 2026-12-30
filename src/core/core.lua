@@ -3277,6 +3277,7 @@ AH.darkdramon = function(card) BM.darkdramon_consume(card) end
 AH.vorvomon = function(card) BM.vorvomon_suit(card, card.ability.extra) end
 AH.volcanicdramon = function(card) BM.ensure_target(card, 'target_suit', BM.SUITS, 'volcanicdramon_suit') end
 AH.digitamamon = function(card) card.ability.rental = true end
+AH.cookie = AH.digitamamon
 AH.rapidmon_armor = function(card) BM.initialize_rapidmon_armor(card) end
 AH.polarbearmon = function (card)
     G.E_MANAGER:add_event(Event({
