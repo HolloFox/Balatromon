@@ -384,7 +384,7 @@ BM.register_digimon({
     name = 'Cerberusmon',
     stage = 'Ultimate',
     attribute = 'Vaccine',
-    evolves_to = 'Plutomon',
+    evolves_to = 'Plutomon, Anubismon',
     atlas = atlas,
     pos = {x = 6, y = 4},
     blueprint_compat = false,
@@ -410,17 +410,17 @@ BM.register_digimon({
     atlas = atlas,
     pos = {x = 7, y = 4},
     extra = {
-        xmult_per_stone = 0.2,
+        xchips_per_stone = 0.2,
     },
     text = {
-        '{X:mult,C:white}X#4#{} Mult for each {C:attention}Stone Card{}',
+        '{X:chips,C:white}X#4#{} Chips for each {C:attention}Stone Card{}',
         'in your full deck',
-        '{C:inactive}(Currently {X:mult,C:white}X#5#{C:inactive} Mult){}'
+        '{C:inactive}(Currently {X:chips,C:white}X#5#{C:inactive} Chips){}'
     },
     dynamic_vars = function(card, e)
-        return {e.xmult_per_stone or 0.2, string.format('%.1f', BM.titamon_xmult(e))}
+        return {e.xchips_per_stone or 0.2, string.format('%.1f', BM.titamon_xchips(e))}
     end,
-    effect = 'X0.2 Mult for each Stone Card in your full deck',
+    effect = 'X0.2 Chips for each Stone Card in your full deck',
 })
 
 BM.register_digimon({

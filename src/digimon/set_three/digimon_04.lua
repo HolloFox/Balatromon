@@ -238,7 +238,7 @@ BM.register_digimon({
     name = 'Caprimon',
     stage = 'In-Training',
     attribute = 'None',
-    evolves_to = 'ToyAgumon, ClearAgumon, Hagurumon',
+    evolves_to = 'ToyAgumon, ClearAgumon, Hagurumon, PawnChessmon (Black)',
     atlas = atlas,
     pos = {x = 2, y = 7},
     blueprint_compat = false,

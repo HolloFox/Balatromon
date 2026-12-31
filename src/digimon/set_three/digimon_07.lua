@@ -76,10 +76,10 @@ BM.register_digimon({
     atlas = atlas,
     pos = {x = 2, y = 12},
     text = {
-        'Each {C:attention}Gold Card{} held in hand',
-        'gives {X:mult,C:white}X1.3{} Mult'
+        'Retrigger {C:attention}Gold Cards{}',
+        'held in hand {C:attention}2{} times'
     },
-    effect = 'Each Gold Card held in hand gives X1.3 Mult',
+    effect = 'Retrigger Gold Cards held in hand 2 times',
 })
 
 -- #endregion

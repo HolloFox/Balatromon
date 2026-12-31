@@ -394,14 +394,14 @@ BM.register_digimon({
     },
     text = {
         'Play only {C:blue}1{} hand each round',
-        'Gain {X:mult,C:white}^0.002{} Mult per hand you would have had,',
+        'Gain {X:mult,C:white}^0.005{} Mult per hand you would have had,',
         'for every card {C:attention}drawn{}, {C:attention}discarded{} or {C:attention}scored{}',
         '{C:inactive}(Currently {X:mult,C:white}^#4#{C:inactive} Mult, {X:mult,C:white}^#5#{C:inactive} per card){}'
     },
     dynamic_vars = function(card, e)
         return {string.format('%.3f', e.xros_emult or 1), string.format('%.3f', BM.xros_rate())}
     end,
-    effect = 'Play only 1 hand each round. Gain ^0.002 Mult per hand you would have had, for every card drawn, discarded or scored',
+    effect = 'Play only 1 hand each round. Gain ^0.005 Mult per hand you would have had, for every card drawn, discarded or scored',
 })
 
 BM.register_digimon({

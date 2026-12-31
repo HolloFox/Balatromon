@@ -102,7 +102,7 @@ BM.register_digimon({
     name = 'Budmon',
     stage = 'In-Training',
     attribute = 'None',
-    evolves_to = 'Floramon, Alraumon',
+    evolves_to = 'Floramon, Alraumon, PawnChessmon (White)',
     atlas = atlas,
     pos = {x = 1, y = 10},
     blueprint_compat = false,
@@ -122,7 +122,7 @@ BM.register_digimon({
     name = 'Floramon',
     stage = 'Rookie',
     attribute = 'Data',
-    evolves_to = 'Weedmon, JungleMojyamon',
+    evolves_to = 'Weedmon, JungleMojyamon, Vegiemon',
     atlas = atlas,
     pos = {x = 2, y = 10},
     text = {
@@ -141,7 +141,7 @@ BM.register_digimon({
     name = 'Alraumon',
     stage = 'Rookie',
     attribute = 'Data',
-    evolves_to = 'Weedmon, RedVegiemon',
+    evolves_to = 'Weedmon, RedVegiemon, Vegiemon',
     atlas = atlas,
     pos = {x = 3, y = 10},
     text = {
@@ -160,7 +160,7 @@ BM.register_digimon({
     name = 'Weedmon',
     stage = 'Champion',
     attribute = 'Virus',
-    evolves_to = 'Garbagemon, Cherrymon',
+    evolves_to = 'Garbagemon, Cherrymon, Blossomon',
     atlas = atlas,
     pos = {x = 4, y = 10},
     blueprint_compat = false,
@@ -339,10 +339,10 @@ BM.register_digimon({
     pos = {x = 3, y = 11},
     text = {
         'Scored cards have a',
-        '{C:green}#4# in #5#{} chance to give {X:mult,C:white}X1.75{} Mult'
+        '{C:green}#4# in #5#{} chance to earn {C:money}$2{}'
     },
     dynamic_vars = function(card, e) local n, d = SMODS.get_probability_vars(card, 1, 2, 'metaletemon') return {n or 1, d or 2} end,
-    effect = 'Scored cards have a 1 in 2 chance to give X1.75 Mult',
+    effect = 'Scored cards have a 1 in 2 chance to earn $2',
 })
 
 BM.register_digimon({
@@ -392,10 +392,10 @@ BM.register_digimon({
     atlas = atlas,
     pos = {x = 6, y = 11},
     text = {
-        '{X:mult,C:white}X1{} Mult, and {X:mult,C:white}X1{} Mult more for each',
+        'Retrigger all played cards once for each',
         'card fewer than {C:attention}5{} in played hand'
     },
-    effect = 'X1 Mult, and X1 Mult more for each card fewer than 5 in played hand',
+    effect = 'Retrigger all played cards once for each card fewer than 5 in played hand',
 })
 
 -- #endregion

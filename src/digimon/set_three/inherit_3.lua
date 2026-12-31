@@ -410,3 +410,98 @@ H.crowmon = {
     }
 }
 --#endregion
+
+--#region Labramon line
+H.paomon = {calculate = EH.paomon}
+H.xiaomon = {calculate = EH.xiaomon}
+H.labramon = {calculate = EH.labramon}
+H.seasarmon = {
+    calculate = EH.seasarmon,
+    loc_vars = function(card, s) return {card and card.ability and card.ability.extra and card.ability.extra.seasarmon_mult or 0} end,
+    preview_text = {
+        'Gains {C:mult}+4{} Mult whenever a card',
+        'uses up its {C:attention}Protected{}'
+    }
+}
+H.caturamon = {calculate = EH.caturamon}
+--#endregion
+
+--#region Gaomon line
+H.gaomon = {calculate = EH.gaomon}
+H.gaogamon = {calculate = EH.gaogamon}
+H.machgaogamon = {calculate = EH.machgaogamon}
+--#endregion
+
+--#region Shoemon line
+H.shoemon = {calculate = EH.shoemon}
+H.shoeshoemon = {calculate = EH.shoeshoemon}
+H.chaperomon = {calculate = EH.chaperomon}
+--#endregion
+
+--#region Starmon line
+H.chibickmon = {calculate = EH.chibickmon}
+H.pickmon = {
+    calculate = EH.pickmon,
+    loc_vars = function(card, s) local n, d = SMODS.get_probability_vars(card, 1, 4, 'pickmon') return {n or 1, d or 4} end,
+    preview_text = {
+        'Scored {C:diamonds}Diamond{} cards have a',
+        '{C:green}chance{} to earn {C:money}$1{}'
+    }
+}
+H.zenimon = {
+    calculate = EH.zenimon,
+    loc_vars = function(card, s) local n, d = SMODS.get_probability_vars(card, 1, 4, 'zenimon') return {n or 1, d or 4} end,
+    preview_text = {
+        'If the played hand scores {C:attention}3{} or more',
+        '{C:diamonds}Diamond{} cards, {C:green}chance{}',
+        'to create a random {C:attention}Tag{}'
+    }
+}
+H.starmon = {
+    calculate = EH.starmon,
+    loc_vars = function(card, s) local n, d = SMODS.get_probability_vars(card, 1, 4, 'starmon') return {n or 1, d or 4} end,
+    preview_text = {
+        'Scoring {C:diamonds}Diamond{} cards have a {C:green}chance{}',
+        'to create and use a random {C:planet}Planet{} card',
+        'before the hand is scored'
+    }
+}
+H.superstarmon = {calculate = EH.superstarmon}
+--#endregion
+
+--#region Burgamon line
+H.burgamon = {
+    calculate = EH.burgamon,
+    loc_vars = function(card, s) local n, d = SMODS.get_probability_vars(card, 1, 4, 'burgamon') return {n or 1, d or 4} end,
+    preview_text = {
+        'If the played hand scores a {C:hearts}Heart{} and',
+        'a {C:spades}Spade{}, {C:green}chance{} to reduce the',
+        '{C:attention}Hunger{} of a random hungry Digimon by {C:attention}1{}'
+    }
+}
+H.burgermon = {calculate = EH.burgermon}
+H.cho_hakkaimon = {
+    calculate = EH.cho_hakkaimon,
+    loc_vars = function(card, s) return BM.hunger_counts() end,
+    preview_text = {
+        'Scored {C:spades}Spades{} give {C:mult}+4{} Mult for each {C:attention}hungry{} Digimon',
+        'Scored {C:hearts}Hearts{} give {C:chips}+20{} Chips for each {C:attention}full{} Digimon'
+    }
+}
+--#endregion
+
+--#region Chessmon lines
+H.pawnchessmon_white = {calculate = EH.pawnchessmon_white}
+H.knightchessmon_white = {calculate = EH.knightchessmon_white}
+H.bishopchessmon = {calculate = EH.bishopchessmon}
+H.pawnchessmon_black = {calculate = EH.pawnchessmon_black}
+H.knightchessmon_black = {calculate = EH.knightchessmon_black}
+H.rookchessmon = {calculate = EH.rookchessmon}
+--#endregion
+
+--#region Pomumon line
+H.pomumon = {calculate = EH.pomumon}
+H.vegiemon = {calculate = EH.vegiemon}
+H.blossomon = {calculate = EH.blossomon}
+H.ceresmon = {calculate = EH.ceresmon}
+--#endregion

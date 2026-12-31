@@ -163,7 +163,7 @@ do
         balatromon = true,
         balatromon_self_feed = true,
         balatromon_stage = stage,
-        balatromon_evolves_to = 'Palmon, Lalamon, Mushroomon',
+        balatromon_evolves_to = 'Palmon, Lalamon, Mushroomon, Pomumon',
 
         loc_vars = function(self, info_queue, card)
             local e = card
@@ -223,7 +223,7 @@ elements = {BM.care_bars(e, stage)}
     BM.joker_defs[slug] = {
         name = 'Tanemon',
         stage = stage,
-        evolves_to = 'Palmon, Lalamon, Mushroomon',
+        evolves_to = 'Palmon, Lalamon, Mushroomon, Pomumon',
         effect = 'Feeds itself and creates Food or Hefty Food at the end of a Boss Blind'
     }
 
@@ -289,7 +289,7 @@ do
         balatromon = true,
         balatromon_self_feed = true,
         balatromon_stage = stage,
-        balatromon_evolves_to = 'Togemon, Numemon',
+        balatromon_evolves_to = 'Togemon, Numemon, Vegiemon',
 
         loc_vars = function(self, info_queue, card)
             local e = card
@@ -350,7 +350,7 @@ elements = {BM.care_bars(e, stage)},
     BM.joker_defs[slug] = {
         name = 'Palmon',
         stage = stage,
-        evolves_to = 'Togemon, Numemon',
+        evolves_to = 'Togemon, Numemon, Vegiemon',
         effect = '+6 Mult for each Food Item'
     }
 
@@ -416,7 +416,7 @@ do
         balatromon = true,
         balatromon_self_feed = true,
         balatromon_stage = stage,
-        balatromon_evolves_to = 'Sunflowmon',
+        balatromon_evolves_to = 'Sunflowmon, Vegiemon',
 
         loc_vars = function(self, info_queue, card)
             local e = card
@@ -477,7 +477,7 @@ elements = {BM.care_bars(e, stage)},
     BM.joker_defs[slug] = {
         name = 'Lalamon',
         stage = stage,
-        evolves_to = 'Sunflowmon',
+        evolves_to = 'Sunflowmon, Vegiemon',
         effect = '+60 Chips for each Food Item'
     }
 
@@ -543,7 +543,7 @@ do
         balatromon = true,
         balatromon_self_feed = true,
         balatromon_stage = stage,
-        balatromon_evolves_to = 'RedVegiemon, Woodmon',
+        balatromon_evolves_to = 'RedVegiemon, Woodmon, Vegiemon',
 
         loc_vars = function(self, info_queue, card)
             local e = card
@@ -607,7 +607,7 @@ elements = {BM.care_bars(e, stage)},
     BM.joker_defs[slug] = {
         name = 'Mushroomon',
         stage = stage,
-        evolves_to = 'RedVegiemon, Woodmon',
+        evolves_to = 'RedVegiemon, Woodmon, Vegiemon',
         effect = '$2 at end of round for each Food Item'
     }
 
@@ -665,7 +665,7 @@ do
         balatromon = true,
         balatromon_self_feed = true,
         balatromon_stage = stage,
-        balatromon_evolves_to = 'Lillymon',
+        balatromon_evolves_to = 'Lillymon, Blossomon',
 
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
@@ -719,7 +719,7 @@ elements = {BM.care_bars(e, stage)},
     BM.joker_defs[slug] = {
         name = 'Togemon',
         stage = stage,
-        evolves_to = 'Lillymon',
+        evolves_to = 'Lillymon, Blossomon',
         effect = 'Each Food Item gives X0.75 Mult'
     }
 
@@ -776,7 +776,7 @@ do
         balatromon = true,
         balatromon_self_feed = true,
         balatromon_stage = stage,
-        balatromon_evolves_to = 'Lilamon, Pumpkinmon',
+        balatromon_evolves_to = 'Lilamon, Pumpkinmon, Blossomon',
 
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
@@ -828,7 +828,7 @@ elements = {BM.care_bars(e, stage)}
     BM.joker_defs[slug] = {
         name = 'Sunflowmon',
         stage = stage,
-        evolves_to = 'Lilamon, Pumpkinmon',
+        evolves_to = 'Lilamon, Pumpkinmon, Blossomon',
         effect = 'All Digital Packs in the shop become Mega Digital Packs'
     }
 
@@ -885,7 +885,7 @@ do
         balatromon = true,
         balatromon_self_feed = true,
         balatromon_stage = stage,
-        balatromon_evolves_to = 'Jagamon, Pumpkinmon',
+        balatromon_evolves_to = 'Jagamon, Pumpkinmon, Blossomon',
 
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
@@ -938,7 +938,7 @@ elements = {BM.care_bars(e, stage)}
     BM.joker_defs[slug] = {
         name = 'RedVegiemon',
         stage = stage,
-        evolves_to = 'Jagamon, Pumpkinmon',
+        evolves_to = 'Jagamon, Pumpkinmon, Blossomon',
         effect = 'Food Item in the shop are free'
     }
 
@@ -994,7 +994,7 @@ do
 
         balatromon = true,
         balatromon_stage = stage,
-        balatromon_evolves_to = 'Cherrymon',
+        balatromon_evolves_to = 'Cherrymon, Blossomon',
 
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
@@ -1047,7 +1047,7 @@ elements = {BM.care_bars(e, stage)}
     BM.joker_defs[slug] = {
         name = 'Woodmon',
         stage = stage,
-        evolves_to = 'Cherrymon',
+        evolves_to = 'Cherrymon, Blossomon',
         effect = 'Only the Joker to its left and Woodmon can Digivolve; creates a Farm Seal card each round'
     }
 
@@ -1105,7 +1105,7 @@ do
         balatromon = true,
         balatromon_self_feed = true,
         balatromon_stage = stage,
-        balatromon_evolves_to = 'Rosemon',
+        balatromon_evolves_to = 'Rosemon, Ceresmon',
 
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
@@ -1158,7 +1158,7 @@ elements = {BM.care_bars(e, stage)}
     BM.joker_defs[slug] = {
         name = 'Lillymon',
         stage = stage,
-        evolves_to = 'Rosemon',
+        evolves_to = 'Rosemon, Ceresmon',
         effect = 'Applies Bloom to a random drawn card'
     }
 
@@ -1420,7 +1420,7 @@ do
 
         balatromon = true,
         balatromon_stage = stage,
-        balatromon_evolves_to = 'Rosemon',
+        balatromon_evolves_to = 'Rosemon, Ceresmon',
 
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
@@ -1473,7 +1473,7 @@ elements = {BM.care_bars(e, stage)}
     BM.joker_defs[slug] = {
         name = 'Cherrymon',
         stage = stage,
-        evolves_to = 'Rosemon',
+        evolves_to = 'Rosemon, Ceresmon',
         effect = 'Creates a Bloom Farm Seal card each round'
     }
 

@@ -38,6 +38,9 @@ BM.evolution_rules.minervamon = {
 BM.evolution_rules.mervamon = {
     xrosupmervamon = lateral_beyond_route
 }
+BM.evolution_rules.ceresmon = {
+    ceresmon_medium = beyond_route
+}
 BM.evolution_rules.beelzemon = {
     beelzemon_blast_mode = beyond_route
 }
@@ -76,10 +79,27 @@ end
 add_routes('koromon', {'agumon_black', 'snowagumon'}, standard_route)
 add_routes('pagumon', {'gabumon_black', 'psychemon'}, standard_route)
 add_routes('yuramon', {'budmon'}, standard_route)
+add_routes('tanemon', {'pomumon'}, standard_route)
+add_routes('weedmon', {'blossomon'}, standard_route)
+add_routes('palmon', {'vegiemon'}, standard_route)
+add_routes('lalamon', {'vegiemon'}, standard_route)
+add_routes('mushroomon', {'vegiemon'}, standard_route)
+add_routes('floramon', {'vegiemon'}, standard_route)
+add_routes('alraumon', {'vegiemon'}, standard_route)
+add_routes('vegiemon', {'blossomon', 'lillymon', 'lilamon', 'cherrymon'}, standard_route)
+add_routes('togemon', {'blossomon'}, standard_route)
+add_routes('sunflowmon', {'blossomon'}, standard_route)
+add_routes('redvegiemon', {'blossomon'}, standard_route)
+add_routes('woodmon', {'blossomon'}, standard_route)
+add_routes('blossomon', {'ceresmon', 'rosemon', 'hydramon'}, standard_route)
+add_routes('lillymon', {'ceresmon'}, standard_route)
+add_routes('cherrymon', {'ceresmon'}, standard_route)
 add_routes('gummymon', {'terriermon_assistant'}, standard_route)
 add_routes('bukamon', {'betamon', 'modokibetamon', 'syakomon'}, standard_route)
 add_routes('kekkomon', {'otamamon', 'otamamon_red'}, standard_route)
 add_routes('poromon', {'falcomon'}, standard_route)
+add_routes('wanyamon', {'gaomon'}, standard_route)
+add_routes('cerberusmon', {'plutomon', 'anubismon'}, standard_route)
 add_routes('kabuterimon', {'megakabuterimon_blue'}, standard_route)
 add_routes('dracomon', {'coredramon_green'}, standard_route)
 add_routes('dracomon', {'growlmon'}, {note = 'X-Antibody route'})
@@ -130,3 +150,4 @@ add_routes('fugamon', {'skullgreymon'}, crisis_route)
 add_routes('ogremon', {'skullgreymon'}, crisis_route)
 add_routes('youkomon', {'ladydevimon'}, crisis_route)
 add_routes('weedmon', {'garbagemon'}, crisis_route)
+add_routes('vegiemon', {'garbagemon'}, crisis_route)

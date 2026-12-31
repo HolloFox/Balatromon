@@ -191,12 +191,12 @@ BM.register_digimon({
     atlas = atlas,
     pos = {x = 8, y = 8},
     text = {
-        '{X:mult,C:white}X1{} Mult for each {C:attention}consumable{}',
-        'you have, and {X:mult,C:white}X1{} Mult more',
-        '{C:inactive}(Currently {X:mult,C:white}X#4#{C:inactive} Mult){}'
+        '{X:chips,C:white}X1{} Chips, and {X:chips,C:white}X0.5{} Chips more',
+        'for each {C:attention}consumable{} you have',
+        '{C:inactive}(Currently {X:chips,C:white}X#4#{C:inactive} Chips){}'
     },
-    dynamic_vars = function(card, e) return {1 + BM.consumables_owned()} end,
-    effect = 'X1 Mult for each consumable you have, and X1 Mult more',
+    dynamic_vars = function(card, e) return {1 + 0.5 * BM.consumables_owned()} end,
+    effect = 'X1 Chips, and X0.5 Chips more for each consumable you have',
 })
 
 BM.register_digimon({
@@ -248,11 +248,10 @@ BM.register_digimon({
     atlas = atlas,
     pos = {x = 1, y = 9},
     text = {
-        '{X:mult,C:white}X0.2{} Mult for each time the played',
-        '{C:attention}poker hand{} has been',
-        'played this run'
+        'Retrigger all played cards if the played',
+        '{C:attention}poker hand{} was already played this round'
     },
-    effect = 'X0.2 Mult for each time the played poker hand has been played this run',
+    effect = 'Retrigger all played cards if the played poker hand was already played this round',
 })
 
 BM.register_digimon({

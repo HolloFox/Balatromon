@@ -17,7 +17,7 @@ BM.register_digimon({
     slug = 'wanyamon',
     name = 'Wanyamon',
     stage = 'In-Training',
-    evolves_to = 'Bearmon',
+    evolves_to = 'Bearmon, Gaomon',
     pos = {x = 3, y = 17},
     text = {
         'Gives {C:mult}+2{} Mult for each distinct',

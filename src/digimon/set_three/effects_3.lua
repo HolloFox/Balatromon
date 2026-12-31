@@ -317,6 +317,7 @@ local single_hand_slugs = {
     mervamon = true,
     xrosupmervamon = true,
     venusmon = true,
+    ceresmon_medium = true,
 }
 
 local function is_single_hand(card)
@@ -464,7 +465,7 @@ H.mervamon = function(card, context, state)
 end
 
 function BM.xros_rate()
-    return 0.002 * BM.would_be_hands()
+    return 0.005 * BM.would_be_hands()
 end
 
 H.xrosupmervamon = function(card, context)
@@ -1417,14 +1418,14 @@ H.cerberusmon = function(card, context)
     end
 end
 
-function BM.titamon_xmult(e)
-    return 1 + (e and e.xmult_per_stone or 0.2) * BM.count_deck_enhancement('m_stone')
+function BM.titamon_xchips(e)
+    return 1 + (e and e.xchips_per_stone or 0.2) * BM.count_deck_enhancement('m_stone')
 end
 
 H.titamon = function(card, context)
     if context.joker_main then
-        local xmult = BM.titamon_xmult(card.ability.extra)
-        if xmult > 1 then return {xmult = xmult} end
+        local xchips = BM.titamon_xchips(card.ability.extra)
+        if xchips > 1 then return {xchips = xchips} end
     end
 end
 
@@ -1726,7 +1727,7 @@ end
 H.blackmegagargomon = function(card, context)
     if context.joker_main then
         local owned = BM.consumables_owned()
-        if owned > 0 then return {xmult = 1 + owned} end
+        if owned > 0 then return {xchips = 1 + 0.5 * owned} end
     end
 end
 
@@ -1745,9 +1746,9 @@ H.blackwargrowlmon = function(card, context)
 end
 
 H.chaosgallantmon = function(card, context)
-    if context.joker_main then
+    if context.repetition and context.cardarea == G.play and context.other_card and not context.other_card.debuff then
         local hand = G.GAME.hands[context.scoring_name]
-        if hand and (hand.played or 0) > 0 then return {xmult = 1 + 0.2 * hand.played} end
+        if hand and (hand.played_this_round or 0) > 1 then return {repetitions = 1} end
     end
 end
 
@@ -1854,7 +1855,7 @@ H.etemon = function(card, context)
 end
 
 H.metaletemon = function(card, context)
-    if scored(context) and SMODS.pseudorandom_probability(card, 'metaletemon', 1, 2) then return {xmult = 1.75} end
+    if scored(context) and SMODS.pseudorandom_probability(card, 'metaletemon', 1, 2) then return {dollars = 2} end
 end
 
 H.mamemon = function(card, context)
@@ -1869,9 +1870,9 @@ H.metalmamemon = function(card, context)
 end
 
 H.princemamemon = function(card, context)
-    if context.joker_main then
+    if context.repetition and context.cardarea == G.play and context.other_card and not context.other_card.debuff then
         local missing = 5 - #(context.full_hand or {})
-        if missing > 0 then return {xmult = 1 + missing} end
+        if missing > 0 then return {repetitions = missing} end
     end
 end
 
@@ -1927,7 +1928,641 @@ function BM.restore_digimon_progress(card, slug, bank, has_x)
     if bank.crowmon_xmult then card.ability.extra.crowmon_xmult = 1 + bank.crowmon_xmult.gain end
 end
 
+-- Also retriggers at end of round, when Gold Cards pay out
 H.ravemon = function(card, context)
-    if held_gold(context) then return {xmult = 1.3} end
+    if context.repetition and context.cardarea == G.hand
+    and context.other_card and not context.other_card.debuff and BM.has_enhancement(context.other_card, 'm_gold') then
+        return {repetitions = 2}
+    end
+end
+--#endregion
+
+--#region Playing card Attribute events
+-- Each Attribute wears off in its own way. These tell the Digimon when it happens, so
+-- inherited effects and copies work the same as with any other context:
+--   bm_protected_used = card     Protected was used up
+--   bm_exposed_hit = card        an Exposed card triggered. hit is 1 to 6, scoring is false at end of round
+--   bm_liberated_spent = card    Liberated ran out. bm_hand is the played poker hand
+local function tell_digimon(event)
+    if G.STAGE == G.STAGES.RUN and G.jokers then SMODS.calculate_context(event) end
+end
+
+-- playing_attributes.lua loads after this file, so its functions are wrapped once everything is in
+local install_inherited_ref = BM.install_inherited_effects
+function BM.install_inherited_effects(...)
+    if not BM._attribute_events_installed then
+        BM._attribute_events_installed = true
+        local current
+
+        local clear_ref = BM.clear_playing_attribute
+        function BM.clear_playing_attribute(card, ...)
+            local attribute = BM.get_playing_attribute(card)
+            local plays = attribute and card.ability.balatromon_liberated_plays or 0
+            local result = clear_ref(card, ...)
+            -- The Attribute Network voucher can keep it
+            if not attribute or not card.playing_card or BM.get_playing_attribute(card) then return result end
+            if attribute == 'Vaccine' then
+                tell_digimon({bm_protected_used = card})
+            elseif attribute == 'Free' and plays >= 5 then
+                tell_digimon({bm_liberated_spent = card, bm_hand = current and current.scoring_name})
+            end
+            return result
+        end
+
+        local calculate_ref = BM.calculate_playing_attribute_context
+        function BM.calculate_playing_attribute_context(context, ...)
+            local card = context.individual and context.other_card
+            local exposed = card and BM.get_playing_attribute(card) == 'Data'
+            local hits = exposed and card.ability.balatromon_exposed_triggers or 0
+            local previous = current
+            current = context
+            local result = calculate_ref(context, ...)
+            current = previous
+            -- The count goes back to 0 on the 6th
+            if exposed and (card.ability.balatromon_exposed_triggers or 0) ~= hits then
+                tell_digimon({bm_exposed_hit = card, hit = hits + 1, scoring = not context.end_of_round})
+            end
+            return result
+        end
+    end
+    return install_inherited_ref(...)
+end
+
+local function has_playing_attribute(playing_card, attribute)
+    return playing_card and not playing_card.debuff and BM.get_playing_attribute(playing_card) == attribute
+end
+
+-- Gives an Attribute to random cards that don't have one yet
+local function spread_attribute(cards, attribute, amount, seed, filter)
+    local targets, made = {}, 0
+    for _, playing_card in ipairs(cards or {}) do
+        if not playing_card.debuff and not BM.get_playing_attribute(playing_card) and (not filter or filter(playing_card)) then
+            targets[#targets + 1] = playing_card
+        end
+    end
+    for _ = 1, math.min(amount, #targets) do
+        local target = BM.random_element(targets, seed)
+        for i, playing_card in ipairs(targets) do
+            if playing_card == target then table.remove(targets, i) break end
+        end
+        BM.set_playing_attribute(target, attribute)
+        if target.area == G.hand and target.juice_up then target:juice_up(0.3, 0.3) end
+        made = made + 1
+    end
+    return made > 0
+end
+--#endregion
+
+--#region Labramon line
+H.paomon = function(card, context)
+    if context.end_of_round and context.main_eval and BM.is_boss() and changes(context)
+    and spread_attribute(G.playing_cards, 'Vaccine', 3, 'paomon') then
+        return {message = 'Protected!', colour = G.C.GREEN}
+    end
+end
+
+H.xiaomon = function(card, context)
+    if held(context) and has_playing_attribute(context.other_card, 'Vaccine') then return {chips = 10} end
+end
+
+H.labramon = function(card, context)
+    if before(context) and first_hand() and #(context.full_hand or {}) == 1 then
+        local target = context.full_hand[1]
+        if BM.get_playing_attribute(target) == 'Vaccine' then return end
+        BM.set_playing_attribute(target, 'Vaccine')
+        if BM.get_playing_attribute(target) == 'Vaccine' then return {message = 'Protected!', colour = G.C.GREEN} end
+    end
+end
+
+-- Has its own seasarmon_mult, which later stages keep growing through the inherited effect
+H.seasarmon = function(card, context)
+    local e = card.ability.extra
+    if context.bm_protected_used and changes(context) then
+        e.seasarmon_mult = (e.seasarmon_mult or 0) + 4
+        return {message = localize('k_upgrade_ex'), colour = G.C.MULT}
+    end
+    if context.joker_main and (e.seasarmon_mult or 0) > 0 then return {mult = e.seasarmon_mult} end
+end
+
+local capture_seasarmon_ref = BM.capture_digimon_progress
+function BM.capture_digimon_progress(card, slug)
+    local bank = capture_seasarmon_ref(card, slug)
+    local mult = card.ability.extra.seasarmon_mult
+    if mult then bank.seasarmon_mult = {kind = 'mult', gain = math.max(0, mult)} end
+    return bank
+end
+
+local restore_seasarmon_ref = BM.restore_digimon_progress
+function BM.restore_digimon_progress(card, slug, bank, has_x)
+    restore_seasarmon_ref(card, slug, bank, has_x)
+    if bank.seasarmon_mult then card.ability.extra.seasarmon_mult = bank.seasarmon_mult.gain end
+end
+
+H.caturamon = function(card, context)
+    local target = context.bm_protected_used
+    if not (target and changes(context)) then return end
+    local e = card.ability.extra
+    if e.caturamon_round ~= G.GAME.round then e.caturamon_round, e.caturamon_used = G.GAME.round, 0 end
+    -- Another Caturamon may have given it back already
+    if e.caturamon_used >= 2 or BM.get_playing_attribute(target) then return end
+    e.caturamon_used = e.caturamon_used + 1
+    BM.set_playing_attribute(target, 'Vaccine')
+    return {dollars = 3}
+end
+
+function BM.anubismon_xchips()
+    local count = 0
+    for _, playing_card in ipairs(G.playing_cards or {}) do
+        if BM.get_playing_attribute(playing_card) == 'Vaccine' then count = count + 1 end
+    end
+    return 1 + 0.1 * count
+end
+
+H.anubismon = function(card, context)
+    local e = card.ability.extra
+    if context.remove_playing_cards and changes(context) then
+        local target = context.removed and context.removed[1]
+        if not target or e.anubismon_round == G.GAME.round then return end
+        e.anubismon_round = G.GAME.round
+        G.playing_card = (G.playing_card or 0) + 1
+        local copy = SMODS.copy_card(target, {area = G.deck, playing_card = G.playing_card})
+        if not copy then return end
+        -- Starts fresh, without what was left of an old Attribute
+        copy.ability.balatromon_playing_attribute = nil
+        copy.ability.balatromon_exposed_triggers = nil
+        copy.ability.balatromon_liberated_plays = nil
+        copy.ability.balatromon_protected_blind = nil
+        if copy.debuff then copy:set_debuff(false) end
+        BM.set_playing_attribute(copy, 'Vaccine')
+        playing_card_joker_effects({copy})
+        return {message = 'Reborn!', colour = G.C.GREEN}
+    end
+    if context.joker_main then
+        local xchips = BM.anubismon_xchips()
+        if xchips > 1 then return {xchips = xchips} end
+    end
+end
+--#endregion
+
+--#region Gaomon line
+H.gaomon = function(card, context)
+    local e = card.ability.extra
+    if not before(context) or e.gaomon_round == G.GAME.round then return end
+    for _, scoring in ipairs(context.scoring_hand or {}) do
+        if not scoring.debuff and not BM.is_unenhanced(scoring) and BM.get_playing_attribute(scoring) ~= 'Data' then
+            BM.set_playing_attribute(scoring, 'Data')
+            if BM.get_playing_attribute(scoring) == 'Data' then
+                e.gaomon_round = G.GAME.round
+                return {message = 'Exposed!', colour = G.C.BLUE}
+            end
+        end
+    end
+end
+
+H.gaogamon = function(card, context)
+    if context.bm_exposed_hit and context.scoring then
+        return {mult = 3 * context.hit, message_card = context.bm_exposed_hit}
+    end
+end
+
+-- Wild is left out, since being Exposed adds nothing to it
+local exposed_enhancements = {'m_bonus', 'm_mult', 'm_glass', 'm_steel', 'm_stone', 'm_gold', 'm_lucky'}
+
+H.machgaogamon = function(card, context)
+    local target = context.bm_exposed_hit
+    if not (target and context.hit >= 6 and changes(context)) then return end
+    local options = {}
+    for _, key in ipairs(exposed_enhancements) do
+        if key ~= target.config.center.key then options[#options + 1] = key end
+    end
+    local key = BM.random_element(options, 'machgaogamon')
+    -- The old Enhancement is taken off in an event, so this has to wait its turn behind it
+    G.E_MANAGER:add_event(Event({trigger = 'after', func = function()
+        if not target.REMOVED and not target.getting_sliced and BM.is_unenhanced(target) then BM.set_enhancement(target, key) end
+        return true
+    end}))
+    return {dollars = 3}
+end
+
+H.miragegaogamon = function(card, context)
+    if context.repetition and (context.cardarea == G.play or context.cardarea == G.hand)
+    and not context.end_of_round and not context.playing_card_end_of_round
+    and has_playing_attribute(context.other_card, 'Data') then
+        return {repetitions = 1}
+    end
+    if context.bm_exposed_hit and context.scoring and context.hit >= 6 then
+        return {xchips = 2, message_card = context.bm_exposed_hit}
+    end
+end
+--#endregion
+
+--#region Shoemon line
+H.shoemon = function(card, context)
+    if context.end_of_round and context.main_eval and changes(context)
+    and spread_attribute(G.hand and G.hand.cards, 'Free', 1, 'shoemon', BM.is_unenhanced) then
+        return {message = 'Liberated!', colour = G.C.GREEN}
+    end
+end
+
+H.shoeshoemon = function(card, context)
+    if scored(context) and changes(context) and has_playing_attribute(context.other_card, 'Free') then
+        return permanent_chips(context.other_card, 10)
+    end
+end
+
+H.chaperomon = function(card, context)
+    if context.bm_liberated_spent and changes(context) then
+        local hand = context.bm_hand or G.GAME.last_hand_played
+        if not hand or not G.GAME.hands[hand] then return end
+        SMODS.upgrade_poker_hands({hands = hand, level_up = 1, from = card})
+        return {message = localize('k_level_up_ex')}
+    end
+end
+
+H.cendrillmon = function(card, context)
+    if scored(context) and has_playing_attribute(context.other_card, 'Free')
+    and (context.other_card.ability.balatromon_liberated_plays or 0) >= 4 then
+        return {xmult = 3}
+    end
+    local spent = context.bm_liberated_spent
+    if spent and changes(context)
+    and spread_attribute(G.playing_cards, 'Free', 1, 'cendrillmon', function(other) return other ~= spent end) then
+        return {message = 'Liberated!', colour = G.C.GREEN}
+    end
+end
+--#endregion
+
+--#region Starmon line
+local function is_diamond(playing_card)
+    return playing_card and not playing_card.debuff and BM.card_has_suit(playing_card, 'Diamonds')
+end
+
+local function diamonds_in(cards)
+    local count = 0
+    for _, playing_card in ipairs(cards or {}) do
+        if is_diamond(playing_card) then count = count + 1 end
+    end
+    return count
+end
+
+local function create_tag(key)
+    G.E_MANAGER:add_event(Event({func = function()
+        add_tag(Tag(key))
+        play_sound('generic1', 0.9 + math.random() * 0.1, 0.8)
+        play_sound('holo1', 1.2 + math.random() * 0.1, 0.4)
+        return true
+    end}))
+end
+
+H.chibickmon = function(card, context)
+    return boss_tarots(card, context, 'c_star')
+end
+
+H.pickmon = function(card, context)
+    if scored(context) and is_diamond(context.other_card) and SMODS.pseudorandom_probability(card, 'pickmon', 1, 4) then
+        return {dollars = 1}
+    end
+end
+
+H.zenimon = function(card, context)
+    if before(context) and diamonds_in(context.scoring_hand) >= 3 and SMODS.pseudorandom_probability(card, 'zenimon', 1, 4) then
+        create_tag(get_next_tag_key('zenimon'))
+        return {message = '+1 Tag', colour = G.C.MONEY}
+    end
+end
+
+-- The Planet can't go through the play area, since the scoring hand is in it
+local function use_random_planet()
+    local planet = SMODS.create_card({set = 'Planet', area = G.consumeables, key_append = 'starmon', soulable = false})
+    planet:hard_set_T(G.play.T.x + G.play.T.w / 2 - planet.T.w / 2, G.play.T.y - planet.T.h * 0.6, planet.T.w, planet.T.h)
+    planet.states.visible = false
+    G.E_MANAGER:add_event(Event({trigger = 'after', delay = 0.2, func = function()
+        planet.states.visible = true
+        planet:start_materialize()
+        discover_card(planet.config.center)
+        return true
+    end}))
+    planet:use_consumeable(G.consumeables)
+    SMODS.calculate_context({using_consumeable = true, consumeable = planet, area = G.consumeables})
+    G.E_MANAGER:add_event(Event({trigger = 'after', delay = 0.2, func = function()
+        planet:start_dissolve()
+        return true
+    end}))
+end
+
+-- Runs before scoring, so a Planet for the played hand already counts
+H.starmon = function(card, context)
+    if not before(context) then return end
+    local planets = 0
+    for _, scoring in ipairs(context.scoring_hand or {}) do
+        if is_diamond(scoring) and SMODS.pseudorandom_probability(card, 'starmon', 1, 4) then planets = planets + 1 end
+    end
+    if planets == 0 then return end
+    for _ = 1, planets do use_random_planet() end
+    return {message = '+' .. planets .. (planets == 1 and ' Planet' or ' Planets'), colour = G.C.SECONDARY_SET.Planet}
+end
+
+local function diamond_hand(context, name)
+    local hands = context.poker_hands and context.poker_hands[name]
+    return hands and hands[1] and diamonds_in(hands[1]) == #hands[1]
+end
+
+-- A Flush Five is a Flush too, but it only gives the Economy Tag, so it doesn't use up the Double Tag
+H.superstarmon = function(card, context)
+    if not before(context) then return end
+    local e = card.ability.extra
+    if next(context.poker_hands and context.poker_hands['Flush Five'] or {}) then
+        if e.superstarmon_five ~= G.GAME.round and diamond_hand(context, 'Flush Five') then
+            e.superstarmon_five = G.GAME.round
+            create_tag('tag_economy')
+            return {message = 'Economy!', colour = G.C.MONEY}
+        end
+    elseif e.superstarmon_flush ~= G.GAME.round and diamond_hand(context, 'Flush') then
+        e.superstarmon_flush = G.GAME.round
+        create_tag('tag_double')
+        return {message = 'Double!', colour = G.C.MONEY}
+    end
+end
+
+-- Interest is paid in whole steps of $5, so the raised cap is rounded down to one
+local function raised_interest_cap(raise)
+    return math.floor((G.GAME.interest_cap or 25) * (1 + (raise or 0) / 100) / 5 + 1e-6) * 5
+end
+
+function BM.max_interest(raise)
+    return (G.GAME.interest_amount or 1) * raised_interest_cap(raise or 50) / 5
+end
+
+H.platinumnumemon = function(card, context)
+    local e = card.ability.extra
+    if scored(context) and changes(context) and is_diamond(context.other_card)
+    and SMODS.pseudorandom_probability(card, 'platinumnumemon', 1, 4) then
+        e.interest_raise = (e.interest_raise or 50) + 5
+        return {message = localize('k_upgrade_ex'), colour = G.C.MONEY}
+    end
+end
+
+-- Only raised while the round is paid out, so Seed Money and Money Tree keep working as normal
+local evaluate_round_ref = G.FUNCS.evaluate_round
+G.FUNCS.evaluate_round = function(...)
+    local raise = 0
+    for _, joker in ipairs(G.jokers and G.jokers.cards or {}) do
+        if BM.is_active_digimon(joker, 'platinumnumemon') then raise = raise + (joker.ability.extra.interest_raise or 50) end
+    end
+    if raise == 0 then return evaluate_round_ref(...) end
+    local cap = G.GAME.interest_cap
+    G.GAME.interest_cap = raised_interest_cap(raise)
+    local result = evaluate_round_ref(...)
+    -- The payout text reads the cap from an event, so it is put back behind those
+    G.E_MANAGER:add_event(Event({trigger = 'immediate', func = function()
+        G.GAME.interest_cap = cap
+        return true
+    end}))
+    return result
+end
+--#endregion
+
+--#region Burgamon line
+-- A card with both suits, like a Wild Card, only fills one of the two places
+local function scores_suits(cards, hearts, spades)
+    local heart_cards, spade_cards, either = 0, 0, 0
+    for _, playing_card in ipairs(cards or {}) do
+        if not playing_card.debuff then
+            local heart, spade = BM.card_has_suit(playing_card, 'Hearts'), BM.card_has_suit(playing_card, 'Spades')
+            if heart then heart_cards = heart_cards + 1 end
+            if spade then spade_cards = spade_cards + 1 end
+            if heart or spade then either = either + 1 end
+        end
+    end
+    return heart_cards >= hearts and spade_cards >= spades and either >= hearts + spades
+end
+
+-- Hunger starts at 1, which is full. A starved Digimon only counts if feeding can still revive it
+local function hungry_digimon()
+    local hungry, full = {}, 0
+    for _, joker in ipairs(G.jokers and G.jokers.cards or {}) do
+        if BM.is_digimon(joker) then
+            local e = joker.ability.extra
+            if (e.hunger or 1) <= 1 then
+                full = full + 1
+            elseif not e.permanently_disabled or BM.can_revive_starved() then
+                hungry[#hungry + 1] = joker
+            end
+        end
+    end
+    return hungry, full
+end
+
+function BM.hunger_counts()
+    local hungry, full = hungry_digimon()
+    return {#hungry, full}
+end
+
+H.burgamon = function(card, context)
+    if not (before(context) and scores_suits(context.scoring_hand, 1, 1)) then return end
+    local hungry = hungry_digimon()
+    if #hungry == 0 or not SMODS.pseudorandom_probability(card, 'burgamon', 1, 4) then return end
+    local target = BM.random_element(hungry, 'burgamon_target')
+    BM.feed(target, BM.inherit_food(target, 1))
+    return {message = 'Order up!', colour = G.C.GREEN}
+end
+
+H.burgermon = function(card, context)
+    if before(context) and first_hand() and scores_suits(context.scoring_hand, 1, 1) and BM.add_food(1, card) > 0 then
+        return {message = 'Order up!', colour = G.C.GREEN}
+    end
+end
+
+H.cho_hakkaimon = function(card, context)
+    if not scored(context) then return end
+    local hungry, full = hungry_digimon()
+    local mult = BM.card_has_suit(context.other_card, 'Spades') and 4 * #hungry or 0
+    local chips = BM.card_has_suit(context.other_card, 'Hearts') and 20 * full or 0
+    if mult > 0 or chips > 0 then
+        return {mult = mult > 0 and mult or nil, chips = chips > 0 and chips or nil}
+    end
+end
+
+H.bacchusmon = function(card, context)
+    local e = card.ability.extra
+    if before(context) and e.feast_round ~= G.GAME.round and scores_suits(context.scoring_hand, 2, 2) then
+        local hungry = hungry_digimon()
+        -- Saved for a later hand if nobody needs it yet
+        if #hungry == 0 then return end
+        e.feast_round = G.GAME.round
+        for _, target in ipairs(hungry) do BM.feed(target, BM.inherit_food(target, 1)) end
+        return {message = 'Feast!', colour = G.C.GREEN}
+    end
+    if context.joker_main and (e.feast_xchips or 1) > 1 then return {xchips = e.feast_xchips} end
+end
+
+-- Counts feeding from anywhere, but only when it lowers Hunger
+local feed_ref = BM.feed
+function BM.feed(card, ...)
+    local extra = BM.is_digimon(card) and card.ability.extra
+    local old = extra and extra.hunger or 1
+    local result = feed_ref(card, ...)
+    if extra and (extra.hunger or 1) < old then
+        for _, joker in ipairs(BM.active_digimon('bacchusmon')) do
+            joker.ability.extra.feast_xchips = (joker.ability.extra.feast_xchips or 1) + 0.1
+            card_eval_status_text(joker, 'extra', nil, nil, nil, {message = localize('k_upgrade_ex'), colour = G.C.CHIPS})
+        end
+    end
+    return result
+end
+--#endregion
+
+--#region Chessmon lines
+local glitch_seal = BM.PREFIX .. '_glitch'
+
+-- One way only: a Glitch Seal counts as a Bonus and a Mult Card, those never count as Glitch or as each other
+local function counts_as(playing_card, enhancement)
+    return playing_card.seal == glitch_seal or BM.has_enhancement(playing_card, enhancement)
+end
+
+-- Queen makes it real: Steamodded also scores the Bonus and Mult Card on top of the card's own enhancement.
+-- Wraps calculate because BM.run_effect ignores check_enhancement. Called once the Digimon is registered
+function BM.glitch_counts_as(slug, enhancements)
+    local center = SMODS.Centers[BM.center_key(slug)]
+    local calculate_ref = center.calculate
+    center.calculate = function(self, card, context)
+        if context.check_enhancement then
+            if card.debuff or card.ability.extra.permanently_disabled or BM.is_tired(card) then return end
+            return context.other_card.seal == glitch_seal and copy_table(enhancements) or nil
+        end
+        return calculate_ref(self, card, context)
+    end
+end
+
+-- A Glitch card already counts as what it would become, so it is skipped
+local function pawn_promotion(card, context, enhancement, round_key)
+    local e = card.ability.extra
+    if not before(context) or e[round_key] == G.GAME.round then return end
+    for _, scoring in ipairs(context.scoring_hand or {}) do
+        if not scoring.debuff and BM.is_unenhanced(scoring) and scoring.seal ~= glitch_seal then
+            e[round_key] = G.GAME.round
+            BM.set_enhancement(scoring, enhancement)
+            return {message = 'Promoted!'}
+        end
+    end
+end
+
+H.pawnchessmon_white = function(card, context) return pawn_promotion(card, context, 'm_bonus', 'white_pawn_round') end
+H.pawnchessmon_black = function(card, context) return pawn_promotion(card, context, 'm_mult', 'black_pawn_round') end
+
+H.knightchessmon_white = function(card, context)
+    if scored(context) and counts_as(context.other_card, 'm_bonus') then return {chips = 20} end
+end
+
+H.knightchessmon_black = function(card, context)
+    if scored(context) and counts_as(context.other_card, 'm_mult') then return {mult = 6} end
+end
+
+H.bishopchessmon = function(card, context)
+    if scored(context) and changes(context) and counts_as(context.other_card, 'm_bonus') then
+        return permanent_chips(context.other_card, 15)
+    end
+end
+
+H.rookchessmon = function(card, context)
+    if context.repetition and context.cardarea == G.play
+    and context.other_card and not context.other_card.debuff and counts_as(context.other_card, 'm_mult') then
+        return {repetitions = 1}
+    end
+end
+
+H.queenchessmon = function(card, context)
+    local e = card.ability.extra
+    if before(context) and e.queen_round ~= G.GAME.round then
+        local bonus, mult, unsealed = false, false, {}
+        for _, scoring in ipairs(context.scoring_hand or {}) do
+            if not scoring.debuff then
+                bonus = bonus or counts_as(scoring, 'm_bonus')
+                mult = mult or counts_as(scoring, 'm_mult')
+                if not scoring.seal then unsealed[#unsealed + 1] = scoring end
+            end
+        end
+        -- Saved for a later hand if every scoring card already has a seal
+        if not (bonus and mult) or #unsealed == 0 then return end
+        e.queen_round = G.GAME.round
+        BM.random_element(unsealed, 'queenchessmon'):set_seal(glitch_seal, true, true)
+        -- So the new Glitch card counts in this hand already
+        if SMODS.enh_cache then SMODS.enh_cache:clear() end
+        return {message = 'Glitch!', colour = G.C.PURPLE}
+    end
+    if scored(context) then
+        local xchips = (counts_as(context.other_card, 'm_bonus') and 1.2 or 1)
+            * (counts_as(context.other_card, 'm_mult') and 1.2 or 1)
+        if xchips > 1 then return {xchips = xchips} end
+    end
+end
+
+H.kingchessmon = function(card, context)
+    if not held(context) then return end
+    local chips = counts_as(context.other_card, 'm_bonus') and 80 or nil
+    local mult = counts_as(context.other_card, 'm_mult') and 15 or nil
+    if chips or mult then return {chips = chips, mult = mult} end
+end
+--#endregion
+
+--#region Pomumon line
+-- Ace counts as 1. Returns nil for anything above a 6, and for cards without a rank
+local function low_rank(playing_card)
+    if BM.card_has_rank(playing_card, 14) then return 1 end
+    for rank = 2, 6 do
+        if BM.card_has_rank(playing_card, rank) then return rank end
+    end
+end
+
+local function low_club(playing_card)
+    return not playing_card.debuff and BM.card_has_suit(playing_card, 'Clubs') and low_rank(playing_card) or nil
+end
+
+H.pomumon = function(card, context)
+    if not (before(context) and first_hand()) then return end
+    local targets = {}
+    for _, scoring in ipairs(context.scoring_hand or {}) do
+        if not scoring.debuff and low_rank(scoring) and not BM.card_has_suit(scoring, 'Clubs') then
+            targets[#targets + 1] = scoring
+        end
+    end
+    if #targets == 0 then return end
+    local target = BM.random_element(targets, 'pomumon')
+    SMODS.change_base(target, 'Clubs')
+    target:juice_up(0.5, 0.4)
+    return {message = localize('Clubs', 'suits_plural'), colour = G.C.SUITS.Clubs}
+end
+
+H.vegiemon = function(card, context)
+    if scored(context) and low_club(context.other_card) then return {mult = 7} end
+end
+
+H.blossomon = function(card, context)
+    local e = card.ability.extra
+    if not before(context) or e.blossom_round == G.GAME.round then return end
+    local clubs = {}
+    for _, scoring in ipairs(context.scoring_hand or {}) do
+        if low_club(scoring) then clubs[#clubs + 1] = scoring end
+    end
+    if #clubs < 3 then return end
+    e.blossom_round = G.GAME.round
+    G.playing_card = (G.playing_card or 0) + 1
+    local copy = SMODS.copy_card(BM.random_element(clubs, 'blossomon'), {area = G.hand, playing_card = G.playing_card})
+    if not copy then return end
+    copy:start_materialize()
+    playing_card_joker_effects({copy})
+    return {message = localize('k_copied_ex'), colour = G.C.GREEN}
+end
+
+H.ceresmon = function(card, context)
+    local rank = scored(context) and low_club(context.other_card)
+    if rank then return {xchips = 1.1 + 0.05 * (6 - rank)} end
+end
+
+H.ceresmon_medium = function(card, context)
+    local rank = scored(context) and low_club(context.other_card)
+    if rank then
+        return {xchips = 1 + (card.ability.extra.club_xchips_per_hand or 0.05) * (7 - rank) * BM.would_be_hands()}
+    end
 end
 --#endregion
