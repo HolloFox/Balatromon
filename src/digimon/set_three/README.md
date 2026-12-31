@@ -1,6 +1,6 @@
 # Set 3 Digimon
 
-All 166 Digimon Jokers in Set 3 of Balatromon, in the order they appear in the collection.
+All 177 Digimon Jokers in Set 3 of Balatromon, in the order they appear in the collection.
 
 - **Cost** is the base price. Editions and discounts change what you pay in the shop.
 - **Stage** takes the place of rarity. Fresh to Champion Digimon can appear in the shop, and Ultimates join them with the Mega Digivolution Voucher. Mega and Beyond Digimon are reached mainly by digivolving.
@@ -9,28 +9,28 @@ All 166 Digimon Jokers in Set 3 of Balatromon, in the order they appear in the c
 
 | Type      | Meaning                                           | Count |
 | --------- | ------------------------------------------------- | :---: |
-| Chips     | Adds Chips, or permanently adds Chips to cards    |   22  |
-| Mult      | Adds Mult                                         |   32  |
-| XMult     | Multiplies Mult                                   |   37  |
-| XChips    | Multiplies Chips                                  |   16  |
+| Chips     | Adds Chips, or permanently adds Chips to cards    |   23  |
+| Mult      | Adds Mult                                         |   34  |
+| XMult     | Multiplies Mult                                   |   41  |
+| XChips    | Multiplies Chips                                  |   18  |
 | EMult     | Raises Mult to a power                            |   4   |
-| Retrigger | Triggers cards again                              |   10  |
+| Retrigger | Triggers cards again                              |   11  |
 | Economy   | Earns money                                       |   12  |
-| Effect    | Anything else, such as changing or creating cards |   53  |
+| Effect    | Anything else, such as changing or creating cards |   58  |
 
-20 Digimon have two types and are counted under both, so the counts add up to more than 166.
+24 Digimon have two types and are counted under both, so the counts add up to more than 177.
 
 | Works with          | From       | Count |
 | ------------------- | ---------- | :---: |
 | Bonus Card          | Balatro    |   5   |
 | Mult Card           | Balatro    |   5   |
-| Wild Card           | Balatro    |   5   |
+| Wild Card           | Balatro    |   8   |
 | Glass Card          | Balatro    |   4   |
 | Steel Card          | Balatro    |   9   |
 | Stone Card          | Balatro    |  16   |
 | Gold Card           | Balatro    |   5   |
 | Lucky Card          | Balatro    |   4   |
-| Signal Card         | Balatromon |   0   |
+| Signal Card         | Balatromon |   10  |
 | Jogress Card        | Balatromon |   0   |
 | Calumon Card        | Balatromon |   0   |
 | Evolution Card      | Balatromon |   0   |
@@ -46,14 +46,14 @@ All 166 Digimon Jokers in Set 3 of Balatromon, in the order they appear in the c
 | Exposed (Data)      | Balatromon |   4   |
 | Liberated (Free)    | Balatromon |   4   |
 
-- **Enhancements:** 47 Digimon work with a specific one. Mastemon, Lucemon Chaos Mode, Lucemon Shadowlord Mode, Lucemon Larva, QueenChessmon and KingChessmon each work with two and are counted under both. Digimon that only create Tarot cards, or that work with any enhancement, aren't counted.
+- **Enhancements:** 57 Digimon work with a specific one. Mastemon, Lucemon Chaos Mode, Lucemon Shadowlord Mode, Lucemon Larva, QueenChessmon, KingChessmon, Lotosmon, Rafflesimon and QueenBeemon each work with two and are counted under both. Digimon that only create Tarot cards, or that work with any enhancement, aren't counted.
 - **Suits:** DarkTyrannomon needs a hand without Hearts or Diamonds, so he is counted under Spades and Clubs. Any suit covers Daemon, whose suit changes each round, and Mojyamon and JungleMojyamon, who count different suits.
 - **Attributes:** These are the Attributes on playing cards, not the Digimon's own. Argomon Ultimate and Argomon Mega grow from Argomon Triggers instead, so they aren't counted under Infected.
 
 | Stage | Fresh | In-Training | Rookie | Champion | Ultimate | Mega | Beyond | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Cost | $2 | $3 | $4 | $6 | $8 | $15 | $18 | |
-| Digimon | 6 | 7 | 33 | 35 | 30 | 40 | 15 | 166 |
+| Digimon | 6 | 7 | 34 | 38 | 32 | 43 | 17 | 177 |
 
 Lucemon Larva is the one exception. It's a Beyond that costs $1, and Lucemon Shadowlord Mode summons it.
 
@@ -229,3 +229,14 @@ The Olympos XII, counted by Jupitermon and Jupitermon Wrath Mode, are Jupitermon
 | 164 | <img src="images/bacchusmon_crapulence_mode.png" width="71" alt="Bacchusmon Crapulence Mode"><br>**Bacchusmon Crapulence Mode** | The first hand each round to score a Heart and a Spade reduces the Hunger of all Digimon by 1. Gains X0.1 Chips whenever the Hunger of a Digimon is reduced. Each full Digimon gives X1.15 Chips | - | $18 | Beyond | XChips, Effect |
 | 165 | <img src="images/apollomon_darkness_mode.png" width="71" alt="Apollomon Darkness Mode"><br>**Apollomon Darkness Mode** | Gains ^0.01 Mult whenever a Booster Pack is skipped | - | $18 | Beyond | EMult |
 | 166 | <img src="images/jetmervamon.png" width="71" alt="JetMervamon"><br>**JetMervamon** | Play only 1 hand each round. Gain X0.02 Chips per hand you would have had, for every card drawn or discarded | - | $18 | Beyond | XChips |
+| 167 | <img src="images/funbeemon.png" width="71" alt="Funbeemon"><br>**Funbeemon** | On the first hand of each round, if 2 or more scoring cards share a rank, one of them becomes a Signal Card | Same | $4 | Rookie | Effect |
+| 168 | <img src="images/waspmon.png" width="71" alt="Waspmon"><br>**Waspmon** | Scored Signal Cards, and scored cards of the same rank, give +5 Mult | Same | $6 | Champion | Mult |
+| 169 | <img src="images/flymon.png" width="71" alt="Flymon"><br>**Flymon** | Signal Cards held in hand give +6 Mult | Same | $6 | Champion | Mult |
+| 170 | <img src="images/cannonbeemon.png" width="71" alt="CannonBeemon"><br>**CannonBeemon** | Retrigger scored Signal Cards, and scored cards of the same rank | Same | $8 | Ultimate | Retrigger |
+| 171 | <img src="images/forgebeemon.png" width="71" alt="ForgeBeemon"><br>**ForgeBeemon** | Scored Signal Cards, and scored cards of the same rank, permanently gain +8 Chips | Same | $6 | Champion | Chips |
+| 172 | <img src="images/vespamon.png" width="71" alt="Vespamon"><br>**Vespamon** | Scored Signal Cards, and scored cards of the same rank, give X1.15 Mult | Same | $8 | Ultimate | XMult |
+| 173 | <img src="images/tigervespamon.png" width="71" alt="TigerVespamon"><br>**TigerVespamon** | Gains X0.1 Mult for each card pulled by a Signal Card | - | $15 | Mega | XMult |
+| 174 | <img src="images/queenbeemon.png" width="71" alt="QueenBeemon"><br>**QueenBeemon** | Wild Cards and Signal Cards count as each other. Gains X0.05 Chips for each card pulled by a Signal Card | - | $15 | Mega | XChips, Effect |
+| 175 | <img src="images/lotosmon.png" width="71" alt="Lotosmon"><br>**Lotosmon** | Wild Cards and Signal Cards count as each other. Scored Wild Cards give X1.2 Chips | Scored Wild Cards give X1.2 Chips | $15 | Mega | XChips, Effect |
+| 176 | <img src="images/rafflesimon.png" width="71" alt="Rafflesimon"><br>**Rafflesimon** | Wild Cards and Signal Cards count as each other. Scored Wild Cards give X1.25 Mult. When a hand scores one, a random unenhanced card held in hand becomes a Wild or Signal Card | - | $18 | Beyond | XMult, Effect |
+| 177 | <img src="images/rosemon_burst_mode.png" width="71" alt="Rosemon Burst Mode"><br>**Rosemon Burst Mode** | If the first hand of the round has 2 or fewer cards, add a permanent copy of each to your hand with Bloom and a Farm Seal. Scored Bloom cards give X1.5 Mult | - | $18 | Beyond | XMult, Effect |

@@ -43,7 +43,7 @@ BM.register_digimon({
     slug = 'motimon',
     name = 'Motimon',
     stage = 'In-Training',
-    evolves_to = 'Tentomon, Gotsumon',
+    evolves_to = 'Tentomon, Gotsumon, Funbeemon',
     pos = {x = 6, y = 15},
     seal_tooltips = {
         'Blue'
@@ -88,7 +88,7 @@ BM.register_digimon({
     slug = 'tentomon',
     name = 'Tentomon',
     stage = 'Rookie',
-    evolves_to = 'Kabuterimon, Kuwagamon',
+    evolves_to = 'Kabuterimon, Kuwagamon, Waspmon',
     pos = {x = 8, y = 15},
     blueprint_compat = true,
     seal_tooltips = {
@@ -200,7 +200,7 @@ BM.register_digimon({
     slug = 'kabuterimon',
     name = 'Kabuterimon',
     stage = 'Champion',
-    evolves_to = 'MegaKabuterimon, MegaKabuterimon (Blue)',
+    evolves_to = 'MegaKabuterimon, MegaKabuterimon (Blue), CannonBeemon',
     pos = {x = 2, y = 16},
     blueprint_compat = false,
     text = {

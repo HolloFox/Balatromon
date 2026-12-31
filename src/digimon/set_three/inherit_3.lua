@@ -536,3 +536,13 @@ H.apollomon_whispered = {
     }
 }
 --#endregion
+
+--#region Bees and flowers
+H.funbeemon = {calculate = EH.funbeemon}
+H.waspmon = {calculate = EH.waspmon}
+H.flymon = {calculate = EH.flymon}
+H.forgebeemon = {calculate = EH.forgebeemon}
+H.vespamon = {calculate = EH.vespamon}
+H.cannonbeemon = {calculate = EH.cannonbeemon}
+H.lotosmon = {calculate = EH.lotosmon}
+--#endregion

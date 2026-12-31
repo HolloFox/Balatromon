@@ -2847,3 +2847,163 @@ H.jetmervamon = function(card, context)
     return draw_discard_growth(e, 'jet_xchips', context, G.C.CHIPS, BM.jet_rate())
 end
 --#endregion
+
+--#region Bees and flowers
+local signal_key = 'm_' .. BM.PREFIX .. '_signal'
+
+local function is_signal(playing_card)
+    return not playing_card.debuff and BM.has_enhancement(playing_card, signal_key)
+end
+
+-- True if the card is, or shares a rank with, a Signal Card in the scoring hand
+local function signalled(playing_card, context)
+    local rank = BM.get_rank(playing_card)
+    if not rank then return false end
+    for _, scoring in ipairs(context.scoring_hand or {}) do
+        if is_signal(scoring) and BM.card_has_rank(scoring, rank) then return true end
+    end
+    return false
+end
+
+H.funbeemon = function(card, context)
+    if not (before(context) and first_hand()) then return end
+    local targets = {}
+    for _, scoring in ipairs(context.scoring_hand or {}) do
+        local rank = not scoring.debuff and BM.is_unenhanced(scoring) and BM.get_rank(scoring)
+        if rank then
+            for _, other in ipairs(context.scoring_hand) do
+                if other ~= scoring and BM.card_has_rank(other, rank) then
+                    targets[#targets + 1] = scoring
+                    break
+                end
+            end
+        end
+    end
+    if #targets == 0 then return end
+    BM.set_enhancement(BM.random_element(targets, 'funbeemon'), signal_key)
+    return {message = 'Signal!', colour = G.C.BLUE}
+end
+
+H.waspmon = function(card, context)
+    if scored(context) and signalled(context.other_card, context) then return {mult = 5} end
+end
+
+H.forgebeemon = function(card, context)
+    if scored(context) and changes(context) and signalled(context.other_card, context) then
+        return permanent_chips(context.other_card, 8)
+    end
+end
+
+H.vespamon = function(card, context)
+    if scored(context) and signalled(context.other_card, context) then return {xmult = 1.15} end
+end
+
+H.flymon = function(card, context)
+    if held(context) and is_signal(context.other_card) then return {mult = 6} end
+end
+
+H.cannonbeemon = function(card, context)
+    if context.repetition and context.cardarea == G.play
+    and context.other_card and not context.other_card.debuff and signalled(context.other_card, context) then
+        return {repetitions = 1}
+    end
+end
+
+-- TigerVespamon and QueenBeemon grow in BM.signal_pulled below
+H.tigervespamon = function(card, context)
+    local xmult = card.ability.extra.swarm_xmult or 1
+    if context.joker_main and xmult > 1 then return {xmult = xmult} end
+end
+
+H.queenbeemon = function(card, context)
+    local xchips = card.ability.extra.hive_xchips or 1
+    if context.joker_main and xchips > 1 then return {xchips = xchips} end
+end
+
+function BM.signal_pulled(amount)
+    for _, joker in ipairs(G.jokers and G.jokers.cards or {}) do
+        local slug = BM.is_active_digimon(joker) and BM.get_card_slug(joker)
+        local e, colour = joker.ability.extra, nil
+        if slug == 'tigervespamon' then
+            e.swarm_xmult = (e.swarm_xmult or 1) + 0.1 * amount
+            colour = G.C.MULT
+        elseif slug == 'queenbeemon' then
+            e.hive_xchips = (e.hive_xchips or 1) + 0.05 * amount
+            colour = G.C.CHIPS
+        end
+        if colour then
+            card_eval_status_text(joker, 'extra', nil, nil, nil, {message = localize('k_upgrade_ex'), colour = colour})
+        end
+    end
+end
+
+-- Signal Cards are registered after this file, so they are wrapped when a run starts.
+-- The Signal Card adds the cards it pulls to _signal_pending_draws, the difference is what it pulled
+local signal_wrapped = false
+local start_run_ref = Game.start_run
+function Game:start_run(...)
+    local signal = G.P_CENTERS[signal_key]
+    if signal and signal.calculate and not signal_wrapped then
+        signal_wrapped = true
+        local calculate_ref = signal.calculate
+        signal.calculate = function(self, card, context)
+            local pending = BM._signal_pending_draws or 0
+            local result = calculate_ref(self, card, context)
+            local pulled = (BM._signal_pending_draws or 0) - pending
+            if pulled > 0 then BM.signal_pulled(pulled) end
+            return result
+        end
+    end
+    return start_run_ref(self, ...)
+end
+
+local function is_wild(playing_card)
+    return BM.has_enhancement(playing_card, 'm_wild')
+end
+
+-- While Wild and Signal Cards count as each other, is_wild finds both
+H.lotosmon = function(card, context)
+    if scored(context) and is_wild(context.other_card) then return {xchips = 1.2} end
+end
+
+H.rafflesimon = function(card, context)
+    if scored(context) and is_wild(context.other_card) then return {xmult = 1.25} end
+    if not before(context) then return end
+    local pollen = false
+    for _, scoring in ipairs(context.scoring_hand or {}) do
+        if not scoring.debuff and is_wild(scoring) then pollen = true end
+    end
+    if not pollen then return end
+    local targets = {}
+    for _, playing_card in ipairs(G.hand.cards) do
+        if not playing_card.debuff and BM.is_unenhanced(playing_card) then targets[#targets + 1] = playing_card end
+    end
+    if #targets == 0 then return end
+    BM.set_enhancement(BM.random_element(targets, 'rafflesimon'),
+        BM.random_element({'m_wild', signal_key}, 'rafflesimon_enhancement'))
+    return {message = 'Pollinated!', colour = G.C.GREEN}
+end
+
+local bloom_key = 'e_' .. BM.PREFIX .. '_bloom'
+
+H.rosemon_burst_mode = function(card, context)
+    if scored(context) and context.other_card.edition and context.other_card.edition.key == bloom_key then
+        return {xmult = 1.5}
+    end
+    if not (before(context) and first_hand()) or #context.full_hand > 2 then return end
+    local copies = {}
+    for _, played in ipairs(context.full_hand) do
+        G.playing_card = (G.playing_card or 0) + 1
+        local copy = SMODS.copy_card(played, {area = G.hand, playing_card = G.playing_card})
+        if copy then
+            copy:set_seal(BM.PREFIX .. '_farm', true, false)
+            copy:set_edition(bloom_key, true, true)
+            copy:start_materialize()
+            copies[#copies + 1] = copy
+        end
+    end
+    if #copies == 0 then return end
+    playing_card_joker_effects(copies)
+    return {message = 'Bloom Copy!', colour = G.C.GREEN}
+end
+--#endregion

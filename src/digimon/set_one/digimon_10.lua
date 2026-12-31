@@ -36,7 +36,7 @@ BM.register_digimon({
     slug = 'wormmon',
     name = 'Wormmon',
     stage = 'Rookie',
-    evolves_to = 'Stingmon',
+    evolves_to = 'Stingmon, Waspmon',
     pos = {x = 9, y = 16},
     text = {
         'Retrigger each played {C:attention}3{} or {C:attention}5{}',
@@ -52,7 +52,7 @@ BM.register_digimon({
     slug = 'stingmon',
     name = 'Stingmon',
     stage = 'Champion',
-    evolves_to = 'Dinobeemon',
+    evolves_to = 'Dinobeemon, CannonBeemon',
     pos = {x = 0, y = 17},
     text = {
         'Retrigger each played {C:attention}2{} or {C:attention}10{}',
@@ -69,7 +69,7 @@ BM.register_digimon({
     slug = 'dinobeemon',
     name = 'Dinobeemon',
     stage = 'Ultimate',
-    evolves_to = 'Imperialdramon Fighter Mode, Imperialdramon Dragon Mode, Callismon',
+    evolves_to = 'Imperialdramon Fighter Mode, Imperialdramon Dragon Mode, Callismon, TigerVespamon',
     pos = {x = 1, y = 17},
     text = {
         'Retrigger all played cards in the',

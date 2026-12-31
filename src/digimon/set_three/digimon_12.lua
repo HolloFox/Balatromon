@@ -47,7 +47,7 @@ BM.register_digimon({
     name = 'Blossomon',
     stage = 'Ultimate',
     attribute = 'Data',
-    evolves_to = 'Ceresmon, Rosemon, Hydramon',
+    evolves_to = 'Ceresmon, Rosemon, Hydramon, Lotosmon',
     atlas = atlas,
     pos = {x = 7, y = 5},
     blueprint_compat = false,
