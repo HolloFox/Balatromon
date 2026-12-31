@@ -104,4 +104,6 @@ Balatromon is an unofficial, fan-made mod created for non-commercial fan use.
 **Digimon** and all related characters, names, and properties belong to their respective rights holders.  
 **Balatro** was created by LocalThunk.
 
+The Set 3 Digimon Branch is predominantly based on the source material, and some of it is based on or inspired by others' fan art. If you have any questions or concerns, please contact **HolloFox** in our [Discord community](https://discord.gg/jCSX9QuAXv).
+
 Balatromon is not affiliated with or endorsed by the official rights holders of Digimon, LocalThunk, or the publishers of Balatro.
