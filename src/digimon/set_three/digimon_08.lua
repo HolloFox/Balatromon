@@ -10,7 +10,7 @@ BM.register_digimon({
     attribute = 'None',
     evolves_to = 'Xiaomon',
     atlas = atlas,
-    pos = {x = 3, y = 12},
+    pos = {x = 4, y = 12},
     blueprint_compat = false,
     text = {
         'At the end of a {C:attention}Boss Blind{}, {C:attention}3{} random cards',
@@ -32,7 +32,7 @@ BM.register_digimon({
     attribute = 'None',
     evolves_to = 'Labramon',
     atlas = atlas,
-    pos = {x = 4, y = 12},
+    pos = {x = 5, y = 12},
     text = {
         'Each {C:attention}Protected{} card held in hand',
         'gives {C:chips}+10{} Chips',
@@ -51,7 +51,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'Seasarmon',
     atlas = atlas,
-    pos = {x = 5, y = 12},
+    pos = {x = 6, y = 12},
     blueprint_compat = false,
     text = {
         'If the {C:attention}first hand{} of the round is a',
@@ -71,7 +71,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'Caturamon, Cerberusmon',
     atlas = atlas,
-    pos = {x = 6, y = 12},
+    pos = {x = 7, y = 12},
     extra = {
         seasarmon_mult = 0,
     },
@@ -96,7 +96,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = 'Anubismon',
     atlas = atlas,
-    pos = {x = 7, y = 12},
+    pos = {x = 8, y = 12},
     blueprint_compat = false,
     text = {
         'The first {C:attention}2{} cards each round to use up',
@@ -116,7 +116,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 8, y = 12},
+    pos = {x = 9, y = 12},
     text = {
         'The first playing card destroyed each round',
         'returns to your deck as a {C:attention}Protected{} copy',
@@ -138,7 +138,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = 'Gaogamon',
     atlas = atlas,
-    pos = {x = 9, y = 12},
+    pos = {x = 0, y = 13},
     blueprint_compat = false,
     text = {
         'The first {C:attention}Enhanced{} card scored',
@@ -158,7 +158,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = 'MachGaogamon',
     atlas = atlas,
-    pos = {x = 0, y = 13},
+    pos = {x = 1, y = 13},
     text = {
         'Each {C:attention}Exposed{} trigger gives {C:mult}+3{} Mult for',
         'every trigger that card has used',
@@ -179,7 +179,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = 'MirageGaogamon',
     atlas = atlas,
-    pos = {x = 1, y = 13},
+    pos = {x = 2, y = 13},
     blueprint_compat = false,
     text = {
         'When an {C:attention}Exposed{} card loses its Enhancement,',
@@ -201,7 +201,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 2, y = 13},
+    pos = {x = 3, y = 13},
     text = {
         'Retrigger {C:attention}Exposed{} cards, both',
         'played and held in hand',
@@ -221,7 +221,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'ShoeShoemon',
     atlas = atlas,
-    pos = {x = 3, y = 13},
+    pos = {x = 4, y = 13},
     blueprint_compat = false,
     text = {
         'At end of round, a random {C:attention}unenhanced{} card',
@@ -243,7 +243,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Chaperomon',
     atlas = atlas,
-    pos = {x = 4, y = 13},
+    pos = {x = 5, y = 13},
     blueprint_compat = false,
     text = {
         'Scored {C:attention}Liberated{} cards',
@@ -263,7 +263,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Cendrillmon',
     atlas = atlas,
-    pos = {x = 5, y = 13},
+    pos = {x = 6, y = 13},
     blueprint_compat = false,
     text = {
         'When a {C:attention}Liberated{} card runs out,',
@@ -283,7 +283,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 6, y = 13},
+    pos = {x = 7, y = 13},
     text = {
         'Scored {C:attention}Liberated{} cards give {X:mult,C:white}X3{} Mult on their {C:attention}5th{} play',
         'When one runs out, a random card without an',

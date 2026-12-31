@@ -10,7 +10,7 @@ BM.register_digimon({
     attribute = 'None',
     evolves_to = 'Pagumon',
     atlas = atlas,
-    pos = {x = 9, y = 7},
+    pos = {x = 0, y = 8},
     text = {
         '{C:mult}+3{} Mult if no {C:attention}discards{}',
         'were used this round'
@@ -29,7 +29,7 @@ BM.register_digimon({
     attribute = 'None',
     evolves_to = 'Impmon, Tsukaimon, Gazimon',
     atlas = atlas,
-    pos = {x = 0, y = 8},
+    pos = {x = 1, y = 8},
     blueprint_compat = false,
     text = {
         'Create {C:attention}2{} {C:dark_edition}Negative{} {C:tarot}Hanged Man{}',
@@ -49,7 +49,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Devimon, BlackGatomon',
     atlas = atlas,
-    pos = {x = 1, y = 8},
+    pos = {x = 2, y = 8},
     blueprint_compat = false,
     text = {
         'If the {C:attention}first discard{} of the round is',
@@ -69,7 +69,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'DarkTyrannomon, Devimon',
     atlas = atlas,
-    pos = {x = 2, y = 8},
+    pos = {x = 3, y = 8},
     text = {
         '{C:attention}Steel Cards{} held in',
         'hand give {C:mult}+6{} Mult'
@@ -96,7 +96,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'LadyDevimon',
     atlas = atlas,
-    pos = {x = 3, y = 8},
+    pos = {x = 4, y = 8},
     blueprint_compat = false,
     text = {
         'On the {C:attention}first hand{} of each round, a',
@@ -118,7 +118,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Plutomon',
     atlas = atlas,
-    pos = {x = 4, y = 8},
+    pos = {x = 5, y = 8},
     text = {
         'Retrigger {C:attention}Steel Cards{}',
         'held in hand'
@@ -137,7 +137,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'Gargomon, BlackGargomon',
     atlas = atlas,
-    pos = {x = 5, y = 8},
+    pos = {x = 6, y = 8},
     text = {
         '{C:mult}+8{} Mult for each',
         '{C:attention}consumable{} you have'
@@ -156,7 +156,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'BlackRapidmon',
     atlas = atlas,
-    pos = {x = 6, y = 8},
+    pos = {x = 7, y = 8},
     text = {
         'Scored {C:attention}7{}, {C:attention}8{}, {C:attention}9{} and {C:attention}10{}',
         'give {C:mult}+6{} Mult'
@@ -175,7 +175,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'BlackMegaGargomon',
     atlas = atlas,
-    pos = {x = 7, y = 8},
+    pos = {x = 8, y = 8},
     blueprint_compat = false,
     text = {
         'If the {C:attention}first discard{} of the round is',
@@ -197,7 +197,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 8, y = 8},
+    pos = {x = 9, y = 8},
     text = {
         '{X:chips,C:white}X1{} Chips, and {X:chips,C:white}X0.5{} Chips more',
         'for each {C:attention}consumable{} you have',
@@ -214,7 +214,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'BlackWarGrowlmon',
     atlas = atlas,
-    pos = {x = 9, y = 8},
+    pos = {x = 0, y = 9},
     text = {
         '{C:mult}+25{} Mult if the played {C:attention}poker hand{}',
         'was already played this round'
@@ -233,7 +233,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'ChaosGallantmon',
     atlas = atlas,
-    pos = {x = 0, y = 9},
+    pos = {x = 1, y = 9},
     text = {
         '{C:mult}+4{} Mult for each time the played',
         '{C:attention}poker hand{} has been',
@@ -254,7 +254,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 1, y = 9},
+    pos = {x = 2, y = 9},
     text = {
         'Retrigger all played cards if the played',
         '{C:attention}poker hand{} was already played this round'
@@ -269,7 +269,7 @@ BM.register_digimon({
     attribute = 'None',
     evolves_to = 'Babydmon',
     atlas = atlas,
-    pos = {x = 2, y = 9},
+    pos = {x = 3, y = 9},
     text = {
         '{C:chips}+25{} Chips if played hand',
         'contains a {C:attention}Pair{}'
@@ -288,7 +288,7 @@ BM.register_digimon({
     attribute = 'None',
     evolves_to = 'Dracomon',
     atlas = atlas,
-    pos = {x = 3, y = 9},
+    pos = {x = 4, y = 9},
     text = {
         '{C:mult}+8{} Mult if played hand contains',
         'a {C:attention}Three of a Kind{}'
@@ -307,7 +307,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Groundramon',
     atlas = atlas,
-    pos = {x = 4, y = 9},
+    pos = {x = 5, y = 9},
     text = {
         'If played hand contains a {C:attention}Full House{},',
         'scored cards give {C:mult}+5{} Mult'
@@ -326,7 +326,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Examon',
     atlas = atlas,
-    pos = {x = 5, y = 9},
+    pos = {x = 6, y = 9},
     text = {
         '{C:chips}+60{} Chips for each level',
         'of {C:attention}Full House{}',

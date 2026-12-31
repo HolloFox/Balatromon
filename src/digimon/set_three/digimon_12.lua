@@ -10,7 +10,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = 'Vegiemon',
     atlas = atlas,
-    pos = {x = 5, y = 5},
+    pos = {x = 6, y = 5},
     blueprint_compat = false,
     text = {
         'On the {C:attention}first hand{} of each round, a random',
@@ -30,7 +30,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Blossomon, Lillymon, Lilamon, Cherrymon, Garbagemon',
     atlas = atlas,
-    pos = {x = 6, y = 5},
+    pos = {x = 7, y = 5},
     text = {
         'Scored {C:attention}Ace{} to {C:attention}6{} of',
         '{C:clubs}Clubs{} give {C:mult}+7{} Mult',
@@ -49,7 +49,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = 'Ceresmon, Rosemon, Hydramon, Lotosmon',
     atlas = atlas,
-    pos = {x = 7, y = 5},
+    pos = {x = 8, y = 5},
     blueprint_compat = false,
     text = {
         'The first hand each round to score {C:attention}3{} or more',
@@ -71,7 +71,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = 'Ceresmon Medium',
     atlas = atlas,
-    pos = {x = 8, y = 5},
+    pos = {x = 9, y = 5},
     text = {
         'Scored {C:attention}Ace{} to {C:attention}6{} of {C:clubs}Clubs{} give Chips,',
         'from {X:chips,C:white}X1.1{} for a {C:attention}6{}, rising by {X:chips,C:white}X0.05{}',
@@ -92,7 +92,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 9, y = 5},
+    pos = {x = 0, y = 6},
     extra = {
         club_xchips_per_hand = 0.05,
     },

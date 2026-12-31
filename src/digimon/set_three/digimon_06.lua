@@ -10,7 +10,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Seadramon',
     atlas = atlas,
-    pos = {x = 6, y = 9},
+    pos = {x = 7, y = 9},
     text = {
         'Scored {C:clubs}Clubs{}',
         'give {C:chips}+20{} Chips'
@@ -37,7 +37,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = 'Seadramon, Sukamon',
     atlas = atlas,
-    pos = {x = 7, y = 9},
+    pos = {x = 8, y = 9},
     text = {
         '{C:clubs}Clubs{} held in',
         'hand give {C:chips}+20{} Chips'
@@ -56,7 +56,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Shellmon, Seadramon',
     atlas = atlas,
-    pos = {x = 8, y = 9},
+    pos = {x = 9, y = 9},
     blueprint_compat = false,
     text = {
         'The first scored card',
@@ -84,7 +84,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'GigaSeadramon, MetalSeadramon',
     atlas = atlas,
-    pos = {x = 9, y = 9},
+    pos = {x = 0, y = 10},
     blueprint_compat = false,
     text = {
         '{C:attention}Face cards{} held in hand',
@@ -104,7 +104,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 0, y = 10},
+    pos = {x = 1, y = 10},
     blueprint_compat = false,
     text = {
         'Cards held in hand',
@@ -120,7 +120,7 @@ BM.register_digimon({
     attribute = 'None',
     evolves_to = 'Floramon, Alraumon, PawnChessmon (White)',
     atlas = atlas,
-    pos = {x = 1, y = 10},
+    pos = {x = 2, y = 10},
     blueprint_compat = false,
     text = {
         'Create {C:attention}2{} {C:dark_edition}Negative{} {C:tarot}Lovers{}',
@@ -140,7 +140,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = 'Weedmon, JungleMojyamon, Vegiemon',
     atlas = atlas,
-    pos = {x = 2, y = 10},
+    pos = {x = 3, y = 10},
     text = {
         'Scored {C:attention}Wild Cards{}',
         'give {C:mult}+8{} Mult'
@@ -159,7 +159,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = 'Weedmon, RedVegiemon, Vegiemon',
     atlas = atlas,
-    pos = {x = 3, y = 10},
+    pos = {x = 4, y = 10},
     text = {
         '{C:attention}Wild Cards{} held in',
         'hand give {C:chips}+40{} Chips'
@@ -178,7 +178,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Garbagemon, Cherrymon, Blossomon',
     atlas = atlas,
-    pos = {x = 4, y = 10},
+    pos = {x = 5, y = 10},
     blueprint_compat = false,
     text = {
         'On the {C:attention}first hand{} of each round, the first',
@@ -200,7 +200,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = 'Etemon, Cherrymon',
     atlas = atlas,
-    pos = {x = 5, y = 10},
+    pos = {x = 6, y = 10},
     text = {
         '{C:mult}+8{} Mult for each different',
         'suit held in hand'
@@ -219,7 +219,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'HerculesKabuterimon',
     atlas = atlas,
-    pos = {x = 6, y = 10},
+    pos = {x = 7, y = 10},
     text = {
         'Scored {C:attention}8{}s',
         'give {X:mult,C:white}X1.8{} Mult'
@@ -238,7 +238,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Geremon, Seadramon',
     atlas = atlas,
-    pos = {x = 7, y = 10},
+    pos = {x = 8, y = 10},
     text = {
         '{C:green}#4# in #5#{} chance for {C:mult}+20{} Mult'
     },
@@ -264,7 +264,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = 'Geremon, PlatinumSukamon',
     atlas = atlas,
-    pos = {x = 8, y = 10},
+    pos = {x = 9, y = 10},
     text = {
         '{C:green}#4# in #5#{} chance for {C:chips}+100{} Chips'
     },
@@ -282,7 +282,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Etemon',
     atlas = atlas,
-    pos = {x = 9, y = 10},
+    pos = {x = 0, y = 11},
     text = {
         '{C:green}#4# in #5#{} chance for {X:mult,C:white}X4{} Mult'
     },
@@ -300,7 +300,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Etemon, Mamemon',
     atlas = atlas,
-    pos = {x = 0, y = 11},
+    pos = {x = 1, y = 11},
     text = {
         'Discarded cards have a',
         '{C:green}#4# in #5#{} chance to earn {C:money}$1{}'
@@ -320,7 +320,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'Mamemon, MetalMamemon',
     atlas = atlas,
-    pos = {x = 1, y = 11},
+    pos = {x = 2, y = 11},
     text = {
         'Scored cards have a',
         '{C:green}#4# in #5#{} chance to earn {C:money}$2{}'
@@ -340,7 +340,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'MetalEtemon',
     atlas = atlas,
-    pos = {x = 2, y = 11},
+    pos = {x = 3, y = 11},
     text = {
         'Scored cards have a',
         '{C:green}#4# in #5#{} chance to retrigger'
@@ -360,7 +360,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 3, y = 11},
+    pos = {x = 4, y = 11},
     text = {
         'Scored cards have a',
         '{C:green}#4# in #5#{} chance to earn {C:money}$2{}'
@@ -376,7 +376,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = 'PrinceMamemon',
     atlas = atlas,
-    pos = {x = 4, y = 11},
+    pos = {x = 5, y = 11},
     text = {
         '{X:mult,C:white}X4{} Mult if played hand',
         'is a {C:attention}single card{}'
@@ -403,7 +403,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = 'PrinceMamemon',
     atlas = atlas,
-    pos = {x = 5, y = 11},
+    pos = {x = 6, y = 11},
     text = {
         'If {C:attention}2{} or fewer cards are',
         'played, retrigger them {C:attention}2{} times'
@@ -430,7 +430,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 6, y = 11},
+    pos = {x = 7, y = 11},
     text = {
         'Retrigger all played cards once for each',
         'card fewer than {C:attention}5{} in played hand'

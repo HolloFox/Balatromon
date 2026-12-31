@@ -10,7 +10,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'Peckmon',
     atlas = atlas,
-    pos = {x = 9, y = 11},
+    pos = {x = 0, y = 12},
     blueprint_compat = false,
     text = {
         'At end of round, a random {C:attention}unenhanced{}',
@@ -30,7 +30,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'Crowmon',
     atlas = atlas,
-    pos = {x = 0, y = 12},
+    pos = {x = 1, y = 12},
     text = {
         'Each {C:attention}Gold Card{} held in hand',
         'gives {C:mult}+8{} Mult'
@@ -49,7 +49,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'Ravemon',
     atlas = atlas,
-    pos = {x = 1, y = 12},
+    pos = {x = 2, y = 12},
     extra = {
         crowmon_xmult = 1,
     },
@@ -74,7 +74,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 2, y = 12},
+    pos = {x = 3, y = 12},
     text = {
         'Retrigger {C:attention}Gold Cards{}',
         'held in hand {C:attention}2{} times'

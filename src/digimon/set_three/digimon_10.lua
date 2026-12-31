@@ -10,7 +10,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'Burgermon',
     atlas = atlas,
-    pos = {x = 3, y = 14},
+    pos = {x = 4, y = 14},
     blueprint_compat = false,
     text = {
         'If the played hand scores a {C:hearts}Heart{} and',
@@ -33,7 +33,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'Cho-Hakkaimon, Jagamon',
     atlas = atlas,
-    pos = {x = 4, y = 14},
+    pos = {x = 5, y = 14},
     blueprint_compat = false,
     text = {
         'If the {C:attention}first hand{} of the round scores',
@@ -55,7 +55,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = 'Bacchusmon',
     atlas = atlas,
-    pos = {x = 5, y = 14},
+    pos = {x = 6, y = 14},
     text = {
         'Scored {C:spades}Spades{} give {C:mult}+4{} Mult for each {C:attention}hungry{} Digimon',
         'Scored {C:hearts}Hearts{} give {C:chips}+20{} Chips for each {C:attention}full{} Digimon',
@@ -77,7 +77,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Bacchusmon Crapulence Mode',
     atlas = atlas,
-    pos = {x = 6, y = 14},
+    pos = {x = 7, y = 14},
     extra = {
         feast_xchips = 1,
     },

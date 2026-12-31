@@ -12,7 +12,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Sangloupmon, Devimon, BlackGatomon',
     atlas = atlas,
-    pos = {x = 7, y = 11},
+    pos = {x = 8, y = 11},
     text = {
         '{C:mult}+4{} Mult for each',
         'unused {C:blue}hand{}',
@@ -46,7 +46,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Astamon, Myotismon, Cerberusmon',
     atlas = atlas,
-    pos = {x = 8, y = 11},
+    pos = {x = 9, y = 11},
     text = {
         'Scored cards give {C:mult}+2{} Mult',
         'for each unused {C:blue}hand{}',
@@ -137,7 +137,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'XrosUpMervamon, JetMervamon',
     atlas = atlas,
-    pos = {x = 1, y = 2},
+    pos = {x = 2, y = 2},
     extra = {
         held_xmult_per_hand = 0.2,
     },
@@ -289,7 +289,7 @@ BM.register_digimon({
     attribute = 'Free',
     evolves_to = 'Infermon',
     atlas = atlas,
-    pos = {x = 2, y = 2},
+    pos = {x = 3, y = 2},
     text = {
         '{X:mult,C:white}X0.5{} Mult for every empty Joker slot',
         '{C:inactive}(Kuramon line ignored){}',
@@ -313,7 +313,7 @@ BM.register_digimon({
     attribute = 'Free',
     evolves_to = 'Diaboromon',
     atlas = atlas,
-    pos = {x = 3, y = 2},
+    pos = {x = 4, y = 2},
     blueprint_compat = false,
     digimon_tooltips = {'kuramon'},
     text = {
@@ -334,7 +334,7 @@ BM.register_digimon({
     attribute = 'Free',
     evolves_to = 'Armageddemon',
     atlas = atlas,
-    pos = {x = 4, y = 2},
+    pos = {x = 5, y = 2},
     extra = {
         xmult = 1,
         xmult_per_clone = 1,
@@ -376,7 +376,7 @@ BM.register_digimon({
     attribute = 'Free',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 5, y = 2},
+    pos = {x = 6, y = 2},
     extra = {
         xmult = 1,
         xmult_per_clone = 1,
@@ -414,7 +414,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'Lucemon Chaos Mode',
     atlas = atlas,
-    pos = {x = 7, y = 2},
+    pos = {x = 8, y = 2},
     blueprint_compat = false,
     text = {
         'Each hand, the first scoring card without',
@@ -443,7 +443,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Lucemon Shadowlord Mode',
     atlas = atlas,
-    pos = {x = 8, y = 2},
+    pos = {x = 9, y = 2},
     blueprint_compat = false,
     text = {
         '{C:attention}Lucky Cards{} always give their {C:mult}Mult{}',
@@ -465,7 +465,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 9, y = 2},
+    pos = {x = 0, y = 3},
     digimon_tooltips = {'lucemon_larva'},
     extra = {
         xmult = 1,
@@ -491,7 +491,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 0, y = 3},
+    pos = {x = 1, y = 3},
     cost = 1,
     blueprint_compat = false,
     text = {

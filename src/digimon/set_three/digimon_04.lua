@@ -10,7 +10,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Greymon (Blue), DarkTyrannomon',
     atlas = atlas,
-    pos = {x = 0, y = 6},
+    pos = {x = 1, y = 6},
     text = {
         '{C:mult}+6{} Mult and {C:mult}+2{} Mult more for each',
         'card your full deck is below its {C:attention}starting size{}',
@@ -42,7 +42,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'MetalGreymon (Virus)',
     atlas = atlas,
-    pos = {x = 1, y = 6},
+    pos = {x = 2, y = 6},
     text = {
         '{C:mult}+12{} Mult',
         'If the {C:attention}first hand{} of the round is',
@@ -71,7 +71,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'MetalTyrannomon',
     atlas = atlas,
-    pos = {x = 2, y = 6},
+    pos = {x = 3, y = 6},
     text = {
         '{X:mult,C:white}X2.5{} Mult if no {C:attention}scoring card{}',
         'is a {C:hearts}Heart{} or {C:diamonds}Diamond{}'
@@ -99,7 +99,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'BlackWarGreymon',
     atlas = atlas,
-    pos = {x = 3, y = 6},
+    pos = {x = 4, y = 6},
     text = {
         '{X:mult,C:white}X2{} Mult and {X:mult,C:white}X0.1{} Mult more for each',
         'card your full deck is below its {C:attention}starting size{}',
@@ -128,7 +128,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Machinedramon',
     atlas = atlas,
-    pos = {x = 4, y = 6},
+    pos = {x = 5, y = 6},
     text = {
         'Scored {C:attention}Steel Cards{}',
         'give {X:mult,C:white}X1.5{} Mult'
@@ -155,7 +155,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Garurumon (Black)',
     atlas = atlas,
-    pos = {x = 5, y = 6},
+    pos = {x = 6, y = 6},
     text = {
         '{C:chips}+50{} Chips if no {C:attention}scoring card{}',
         'is a {C:attention}face card{}'
@@ -174,7 +174,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = 'Garurumon (Black)',
     atlas = atlas,
-    pos = {x = 6, y = 6},
+    pos = {x = 7, y = 6},
     text = {
         '{C:chips}+20{} Chips for each',
         'remaining {C:attention}discard{}'
@@ -193,7 +193,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'WereGarurumon (Black)',
     atlas = atlas,
-    pos = {x = 7, y = 6},
+    pos = {x = 8, y = 6},
     text = {
         '{C:attention}Face cards{} held in',
         'hand give {C:chips}+30{} Chips'
@@ -212,7 +212,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'BlackMetalGarurumon, Merukimon',
     atlas = atlas,
-    pos = {x = 8, y = 6},
+    pos = {x = 9, y = 6},
     text = {
         '{C:attention}Face cards{} held in',
         'hand give {C:chips}+80{} Chips'
@@ -231,7 +231,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Omegamon Zwart',
     atlas = atlas,
-    pos = {x = 9, y = 6},
+    pos = {x = 0, y = 7},
     text = {
         '{X:chips,C:white}X0.5{} Chips for each',
         '{C:attention}face card{} held in hand'
@@ -246,7 +246,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 0, y = 7},
+    pos = {x = 1, y = 7},
     extra = {xmult = 3, xchips = 2},
     text = {
         'Gains {X:mult,C:white}X0.5{} Mult and {X:chips,C:white}X0.25{} Chips',
@@ -266,7 +266,7 @@ BM.register_digimon({
     attribute = 'None',
     evolves_to = 'Yaamon, Caprimon',
     atlas = atlas,
-    pos = {x = 1, y = 7},
+    pos = {x = 2, y = 7},
     text = {
         'Earn {C:money}$1{} at',
         'end of round'
@@ -285,7 +285,7 @@ BM.register_digimon({
     attribute = 'None',
     evolves_to = 'ToyAgumon, ClearAgumon, Hagurumon, PawnChessmon (Black)',
     atlas = atlas,
-    pos = {x = 2, y = 7},
+    pos = {x = 3, y = 7},
     blueprint_compat = false,
     text = {
         'Create {C:attention}2{} {C:dark_edition}Negative{} {C:tarot}Devil{}',
@@ -305,7 +305,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'Frigimon, Mojyamon',
     atlas = atlas,
-    pos = {x = 3, y = 7},
+    pos = {x = 4, y = 7},
     text = {
         '{C:mult}+2{} Mult for each',
         'card held in hand'
@@ -324,7 +324,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'Mammothmon',
     atlas = atlas,
-    pos = {x = 4, y = 7},
+    pos = {x = 5, y = 7},
     text = {
         '{X:mult,C:white}X0.25{} Mult for each different',
         'suit in the {C:attention}scoring hand{}'
@@ -343,7 +343,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'Guardromon (Gold), GeoGreymon',
     atlas = atlas,
-    pos = {x = 5, y = 7},
+    pos = {x = 6, y = 7},
     text = {
         'Scored cards with an',
         '{C:attention}enhancement{} give {C:mult}+4{} Mult'
@@ -362,7 +362,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'Guardromon (Gold)',
     atlas = atlas,
-    pos = {x = 6, y = 7},
+    pos = {x = 7, y = 7},
     text = {
         'Scored cards without an',
         '{C:attention}enhancement{} give {C:mult}+2{} Mult'
@@ -381,7 +381,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'MetalGreymon',
     atlas = atlas,
-    pos = {x = 7, y = 7},
+    pos = {x = 8, y = 7},
     text = {
         '{C:mult}+15{} Mult, or {C:mult}+30{} Mult',
         'during a {C:attention}Boss Blind{}'
@@ -400,7 +400,7 @@ BM.register_digimon({
     attribute = 'Free',
     evolves_to = 'Andromon, MetalMamemon',
     atlas = atlas,
-    pos = {x = 8, y = 7},
+    pos = {x = 9, y = 7},
     text = {
         '{C:attention}Gold Cards{} held in hand at end',
         'of round earn {C:money}$2{} more'

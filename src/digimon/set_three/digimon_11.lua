@@ -11,7 +11,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'KnightChessmon (White)',
     atlas = atlas,
-    pos = {x = 7, y = 14},
+    pos = {x = 8, y = 14},
     blueprint_compat = false,
     text = {
         'The first scored card each round without',
@@ -31,7 +31,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'BishopChessmon',
     atlas = atlas,
-    pos = {x = 8, y = 14},
+    pos = {x = 9, y = 14},
     text = {
         'Scored {C:attention}Bonus Cards{} and cards',
         'with a {C:attention}Glitch Seal{} give {C:chips}+20{} Chips',
@@ -50,7 +50,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'QueenChessmon, KingChessmon',
     atlas = atlas,
-    pos = {x = 9, y = 14},
+    pos = {x = 0, y = 15},
     blueprint_compat = false,
     text = {
         'Scored {C:attention}Bonus Cards{} and cards with a',
@@ -70,7 +70,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'KnightChessmon (Black)',
     atlas = atlas,
-    pos = {x = 0, y = 15},
+    pos = {x = 1, y = 15},
     blueprint_compat = false,
     text = {
         'The first scored card each round without',
@@ -90,7 +90,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'RookChessmon',
     atlas = atlas,
-    pos = {x = 1, y = 15},
+    pos = {x = 2, y = 15},
     text = {
         'Scored {C:attention}Mult Cards{} and cards',
         'with a {C:attention}Glitch Seal{} give {C:mult}+6{} Mult',
@@ -109,7 +109,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'QueenChessmon, KingChessmon',
     atlas = atlas,
-    pos = {x = 2, y = 15},
+    pos = {x = 3, y = 15},
     text = {
         'Retrigger scored {C:attention}Mult Cards{} and',
         'cards with a {C:attention}Glitch Seal{}',
@@ -128,7 +128,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 3, y = 15},
+    pos = {x = 4, y = 15},
     text = {
         'Cards with a {C:attention}Glitch Seal{} also count as {C:attention}Bonus Cards{} and {C:attention}Mult Cards{}',
         'Scored {C:attention}Bonus Cards{} and {C:attention}Mult Cards{} give {X:chips,C:white}X1.2{} Chips',
@@ -147,7 +147,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 4, y = 15},
+    pos = {x = 5, y = 15},
     text = {
         '{C:attention}Bonus Cards{} held in hand give {C:chips}+80{} Chips',
         '{C:attention}Mult Cards{} held in hand give {C:mult}+15{} Mult',

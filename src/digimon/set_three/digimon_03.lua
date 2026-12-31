@@ -10,7 +10,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 1, y = 3},
+    pos = {x = 2, y = 3},
     extra = {
         xmult = 1,
         xmult_gain = 0.25,
@@ -43,7 +43,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 2, y = 3},
+    pos = {x = 3, y = 3},
     extra = {
         xmult_per_edition = 0.5,
     },
@@ -76,7 +76,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 3, y = 3},
+    pos = {x = 4, y = 3},
     extra = {
         xmult = 1,
         xmult_per_unused = 0.2,
@@ -108,7 +108,7 @@ BM.register_digimon({
 })
 
 -- Swaps the art with the mode. Checked in update, so it is also right after loading a run or copying him
-local belphemon_art = {rest = {x = 3, y = 3}, rage = {x = 4, y = 3}}
+local belphemon_art = {rest = {x = 4, y = 3}, rage = {x = 5, y = 3}}
 
 local function shows(sprite, pos)
     return sprite.sprite_pos.x == pos.x and sprite.sprite_pos.y == pos.y
@@ -133,7 +133,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 5, y = 3},
+    pos = {x = 6, y = 3},
     extra = {
         debuff_xmult = 1.5,
     },
@@ -175,7 +175,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = 'Coredramon, Coredramon (Green)',
     atlas = atlas,
-    pos = {x = 6, y = 3},
+    pos = {x = 7, y = 3},
     text = {
         '{C:mult}+4{} Mult for each level of {C:attention}Full House{}',
         '{C:inactive}(Currently {C:mult}+#4#{C:inactive} Mult){}'
@@ -207,7 +207,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'Wingdramon',
     atlas = atlas,
-    pos = {x = 7, y = 3},
+    pos = {x = 8, y = 3},
     blueprint_compat = false,
     text = {
         'First hand each round that contains a {C:attention}Full House{}',
@@ -227,7 +227,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 8, y = 3},
+    pos = {x = 9, y = 3},
     extra = {
         xmult_per_level = 0.25,
     },
@@ -263,7 +263,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Fugamon',
     atlas = atlas,
-    pos = {x = 0, y = 4},
+    pos = {x = 1, y = 4},
     text = {
         'Scored {C:attention}Stone Cards{}',
         'give {C:mult}+8{} Mult'
@@ -282,7 +282,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Hyogamon, Frigimon',
     atlas = atlas,
-    pos = {x = 1, y = 4},
+    pos = {x = 2, y = 4},
     text = {
         '{C:attention}Stone Cards{} held in',
         'hand give {C:chips}+30{} Chips'
@@ -301,7 +301,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Ogremon',
     atlas = atlas,
-    pos = {x = 2, y = 4},
+    pos = {x = 3, y = 4},
     text = {
         'Scored {C:attention}Stone Cards{} have a',
         '{C:green}#4# in #5#{} chance to create a {C:tarot}Tarot{} card',
@@ -326,7 +326,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'SkullGreymon, Cerberusmon',
     atlas = atlas,
-    pos = {x = 3, y = 4},
+    pos = {x = 4, y = 4},
     text = {
         'Scored {C:attention}Stone Cards{}',
         'give {X:mult,C:white}X1.2{} Mult'
@@ -345,7 +345,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Digitamamon, Cerberusmon',
     atlas = atlas,
-    pos = {x = 4, y = 4},
+    pos = {x = 5, y = 4},
     text = {
         '{C:attention}Stone Cards{} held in',
         'hand give {X:mult,C:white}X1.2{} Mult'
@@ -364,7 +364,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'SkullGreymon, Digitamamon, Cerberusmon',
     atlas = atlas,
-    pos = {x = 5, y = 4},
+    pos = {x = 6, y = 4},
     blueprint_compat = false,
     text = {
         'Each hand, the first played card without an',
@@ -395,7 +395,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'Plutomon, Anubismon, Marsmon',
     atlas = atlas,
-    pos = {x = 6, y = 4},
+    pos = {x = 7, y = 4},
     blueprint_compat = false,
     text = {
         'On the {C:attention}first hand{} of each round, scored',
@@ -425,7 +425,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 7, y = 4},
+    pos = {x = 8, y = 4},
     extra = {
         xchips_per_stone = 0.2,
     },
@@ -447,7 +447,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 8, y = 4},
+    pos = {x = 9, y = 4},
     extra = {
         xmult = 1,
         xmult_per_destroyed = 0.4,
@@ -471,7 +471,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'Meteormon, IceLeomon, Mammothmon, Pandamon',
     atlas = atlas,
-    pos = {x = 9, y = 4},
+    pos = {x = 0, y = 5},
     blueprint_compat = false,
     text = {
         'On the {C:attention}first hand{} of each round, a random',
@@ -494,7 +494,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = 'Golemon, Icemon, Monochromon',
     atlas = atlas,
-    pos = {x = 0, y = 5},
+    pos = {x = 1, y = 5},
     blueprint_compat = false,
     text = {
         'If the {C:attention}first discard{} of the round is',
@@ -522,7 +522,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Meteormon, Triceramon, Knightmon',
     atlas = atlas,
-    pos = {x = 1, y = 5},
+    pos = {x = 2, y = 5},
     text = {
         '{C:mult}+3{} Mult for each {C:attention}Stone Card{}',
         'in your full deck',
@@ -544,7 +544,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = 'Meteormon, IceLeomon',
     atlas = atlas,
-    pos = {x = 2, y = 5},
+    pos = {x = 3, y = 5},
     text = {
         '{C:attention}Stone Cards{} held in',
         'hand give {C:mult}+8{} Mult'
@@ -563,7 +563,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = 'Titamon, Belphemon',
     atlas = atlas,
-    pos = {x = 3, y = 5},
+    pos = {x = 4, y = 5},
     text = {
         'Scored {C:attention}Stone Cards{} permanently',
         'gain {C:chips}+20{} Chips'
@@ -582,7 +582,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'SaberLeomon',
     atlas = atlas,
-    pos = {x = 4, y = 5},
+    pos = {x = 5, y = 5},
     text = {
         'Retrigger {C:attention}Stone Cards{}',
         'held in hand'
@@ -601,7 +601,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = 'Belphemon, Merukimon',
     atlas = atlas,
-    pos = {x = 9, y = 3},
+    pos = {x = 0, y = 4},
     text = {
         'Earn {C:money}$2{} for each {C:attention}Stone Card{}',
         'held in hand at end of round'

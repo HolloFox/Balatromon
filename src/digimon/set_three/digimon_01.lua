@@ -404,6 +404,28 @@ BM.register_digimon({
     effect = 'Play only 1 hand each round. Gain ^0.005 Mult per hand you would have had, for every card drawn, discarded or scored',
 })
 
+-- Also reached sideways from Beelzemon Blast Mode or Mervamon
+BM.register_digimon({
+    slug = 'jetmervamon',
+    name = 'JetMervamon',
+    stage = 'Beyond',
+    attribute = 'Virus',
+    evolves_to = '-',
+    atlas = atlas,
+    pos = {x = 1, y = 2},
+    extra = {
+        jet_xchips = 1,
+    },
+    text = {
+        'Play only {C:blue}1{} hand each round',
+        'Gain {X:chips,C:white}X0.02{} Chips per hand you would have had,',
+        'for every card {C:attention}drawn{} or {C:attention}discarded{}',
+        '{C:inactive}(Currently {X:chips,C:white}X#4#{C:inactive} Chips, {X:chips,C:white}X#5#{C:inactive} per card){}',
+    },
+    dynamic_vars = function(card, e) return {e.jet_xchips or 1, BM.jet_rate()} end,
+    effect = 'Play only 1 hand each round. Gain X0.02 Chips per hand you would have had, for every card drawn or discarded',
+})
+
 BM.register_digimon({
     slug = 'venusmon',
     name = 'Venusmon',
@@ -411,7 +433,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 6, y = 2},
+    pos = {x = 7, y = 2},
     joker_tooltips = {'m_glass'},
     extra = {
         xmult_per_step = 0.1,

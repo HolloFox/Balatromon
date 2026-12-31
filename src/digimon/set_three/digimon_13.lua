@@ -11,7 +11,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'Jupitermon Wrath Mode',
     atlas = atlas,
-    pos = {x = 5, y = 15},
+    pos = {x = 6, y = 15},
     text = {
         '{X:mult,C:white}X0.5{} Mult for each different',
         '{C:attention}Olympos XII{} Digimon owned this run',
@@ -33,7 +33,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Junomon Hysteric Mode, Jupitermon Wrath Mode',
     atlas = atlas,
-    pos = {x = 6, y = 15},
+    pos = {x = 7, y = 15},
     joker_tooltips = {'m_wild'},
     text = {
         'Play only {C:blue}1{} hand each round',
@@ -58,7 +58,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 7, y = 15},
+    pos = {x = 8, y = 15},
     text = {
         '{C:clubs}Clubs{} held in hand',
         'give {X:chips,C:white}X1.15{} Chips',
@@ -73,7 +73,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 8, y = 15},
+    pos = {x = 9, y = 15},
     text = {
         '{X:mult,C:white}^1.2{} Mult on the',
         '{C:attention}last hand{} of the round',
@@ -88,7 +88,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 9, y = 15},
+    pos = {x = 0, y = 16},
     text = {
         'Earn {C:money}$2{} for each {C:attention}unused{} hand',
         'at end of round, including hands',
@@ -104,7 +104,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 0, y = 16},
+    pos = {x = 1, y = 16},
     blueprint_compat = false,
     text = {
         'At end of round, a random {C:attention}enhanced{} card',
@@ -121,7 +121,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = 'Apollomon Darkness Mode',
     atlas = atlas,
-    pos = {x = 1, y = 16},
+    pos = {x = 2, y = 16},
     extra = {
         whisper_xmult = 1,
     },
@@ -146,7 +146,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 2, y = 16},
+    pos = {x = 3, y = 16},
     text = {
         '{X:mult,C:white}^0.05{} Mult for each different',
         '{C:attention}Olympos XII{} Digimon owned this run',
@@ -163,7 +163,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 3, y = 16},
+    pos = {x = 4, y = 16},
     joker_tooltips = {'m_wild'},
     text = {
         'Play only {C:blue}1{} hand each round',
@@ -183,7 +183,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 4, y = 16},
+    pos = {x = 5, y = 16},
     extra = {
         feast_xchips = 1,
     },
@@ -205,7 +205,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 5, y = 16},
+    pos = {x = 6, y = 16},
     extra = {
         darkness_emult = 1,
     },
@@ -216,27 +216,6 @@ BM.register_digimon({
     },
     dynamic_vars = function(card, e) return {string.format('%.2f', e.darkness_emult or 1)} end,
     effect = 'Gains ^0.01 Mult whenever a Booster Pack is skipped',
-})
-
-BM.register_digimon({
-    slug = 'jetmervamon',
-    name = 'JetMervamon',
-    stage = 'Beyond',
-    attribute = 'Virus',
-    evolves_to = '-',
-    atlas = atlas,
-    pos = {x = 6, y = 16},
-    extra = {
-        jet_xchips = 1,
-    },
-    text = {
-        'Play only {C:blue}1{} hand each round',
-        'Gain {X:chips,C:white}X0.02{} Chips per hand you would have had,',
-        'for every card {C:attention}drawn{} or {C:attention}discarded{}',
-        '{C:inactive}(Currently {X:chips,C:white}X#4#{C:inactive} Chips, {X:chips,C:white}X#5#{C:inactive} per card){}',
-    },
-    dynamic_vars = function(card, e) return {e.jet_xchips or 1, BM.jet_rate()} end,
-    effect = 'Play only 1 hand each round. Gain X0.02 Chips per hand you would have had, for every card drawn or discarded',
 })
 
 -- #endregion

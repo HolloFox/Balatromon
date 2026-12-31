@@ -10,7 +10,7 @@ BM.register_digimon({
     attribute = 'None',
     evolves_to = 'Pickmon',
     atlas = atlas,
-    pos = {x = 7, y = 13},
+    pos = {x = 8, y = 13},
     blueprint_compat = false,
     text = {
         'Create 2 {C:dark_edition}Negative{} {C:tarot}The Star{} cards',
@@ -30,7 +30,7 @@ BM.register_digimon({
     attribute = 'None',
     evolves_to = 'Zenimon',
     atlas = atlas,
-    pos = {x = 8, y = 13},
+    pos = {x = 9, y = 13},
     text = {
         'Scored {C:diamonds}Diamond{} cards have a',
         '{C:green}#4# in #5#{} chance to earn {C:money}$1{}',
@@ -50,7 +50,7 @@ BM.register_digimon({
     attribute = 'Vaccine',
     evolves_to = 'Starmon',
     atlas = atlas,
-    pos = {x = 9, y = 13},
+    pos = {x = 0, y = 14},
     blueprint_compat = false,
     text = {
         'If the played hand scores {C:attention}3{} or more',
@@ -73,7 +73,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = 'SuperStarmon',
     atlas = atlas,
-    pos = {x = 0, y = 14},
+    pos = {x = 1, y = 14},
     blueprint_compat = false,
     text = {
         'Scoring {C:diamonds}Diamond{} cards have a {C:green}#4# in #5#{} chance',
@@ -105,7 +105,7 @@ BM.register_digimon({
     attribute = 'Data',
     evolves_to = 'PlatinumNumemon',
     atlas = atlas,
-    pos = {x = 1, y = 14},
+    pos = {x = 2, y = 14},
     blueprint_compat = false,
     text = {
         'The first {C:diamonds}Diamond{} {C:attention}Flush{} each round',
@@ -129,7 +129,7 @@ BM.register_digimon({
     attribute = 'Virus',
     evolves_to = '-',
     atlas = atlas,
-    pos = {x = 2, y = 14},
+    pos = {x = 3, y = 14},
     blueprint_compat = false,
     extra = {
         interest_raise = 50,
