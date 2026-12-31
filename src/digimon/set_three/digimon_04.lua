@@ -23,6 +23,16 @@ BM.register_digimon({
     },
     dynamic_vars = function(card, e) return {6 + 2 * BM.missing_cards()} end,
     effect = '+6 Mult and +2 Mult more for each card your full deck is below its starting size',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            '{C:mult}+6{} Mult and {C:mult}+2{} Mult more for each',
+            'card your full deck is below its {C:attention}starting size{}',
+            'Also gives {X:mult,C:white}X1.5{} Mult',
+            '{C:inactive}(Currently {C:mult}+#4#{C:inactive} Mult){}'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 8, y = 17 } },
 })
 
 BM.register_digimon({
@@ -43,6 +53,15 @@ BM.register_digimon({
         'a {C:attention}single card{}, destroy it'
     },
     effect = '+12 Mult. If the first hand of the round is a single card, destroy it',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            '{C:mult}+12{} Mult and {X:mult,C:white}X1.5{} Mult',
+            'If the {C:attention}first hand{} of the round is {C:attention}2{} or',
+            'fewer cards, destroy the scored cards'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 9, y = 17 } },
 })
 
 BM.register_digimon({
@@ -62,6 +81,15 @@ BM.register_digimon({
         'is a {C:hearts}Heart{} or {C:diamonds}Diamond{}'
     },
     effect = 'X2.5 Mult if no scoring card is a Heart or Diamond',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            '{X:mult,C:white}X2.5{} Mult if no {C:attention}scoring card{}',
+            'is a {C:hearts}Heart{} or {C:diamonds}Diamond{}',
+            'Scored {C:spades}Spades{} and {C:clubs}Clubs{} give {X:mult,C:white}X1.1{} Mult'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 2, y = 18 } },
 })
 
 BM.register_digimon({
@@ -80,8 +108,17 @@ BM.register_digimon({
     inherit = {
         '{C:attention}BlackWarGreymon{} starts at {X:mult,C:white}X3{} Mult'
     },
-    dynamic_vars = function(card, e) return {string.format('%.1f', 2 + 0.1 * BM.missing_cards())} end,
+    dynamic_vars = function(card, e) return {string.format('%.1f', 2 + 0.1 * BM.missing_cards()), string.format('%.1f', BM.metalgreymon_virus_x_xmult())} end,
     effect = 'X2 Mult and X0.1 Mult more for each card your full deck is below its starting size',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            '{X:mult,C:white}X3{} Mult and {X:mult,C:white}X0.2{} Mult more for each',
+            'card your full deck is below its {C:attention}starting size{}',
+            '{C:inactive}(Currently {X:mult,C:white}X#5#{C:inactive} Mult){}'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 0, y = 18 } },
 })
 
 BM.register_digimon({
@@ -101,6 +138,14 @@ BM.register_digimon({
         'give {X:mult,C:white}X1.5{} Mult'
     },
     effect = 'Scored Steel Cards give X1.5 Mult',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            '{C:attention}Steel Cards{} give {X:mult,C:white}X1.5{} Mult when scored',
+            'and {X:mult,C:white}X1.2{} Mult when held in hand'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 3, y = 18 } },
 })
 
 BM.register_digimon({
@@ -165,7 +210,7 @@ BM.register_digimon({
     name = 'WereGarurumon (Black)',
     stage = 'Ultimate',
     attribute = 'Virus',
-    evolves_to = 'BlackMetalGarurumon',
+    evolves_to = 'BlackMetalGarurumon, Merukimon',
     atlas = atlas,
     pos = {x = 8, y = 6},
     text = {

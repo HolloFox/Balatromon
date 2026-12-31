@@ -318,6 +318,9 @@ local single_hand_slugs = {
     xrosupmervamon = true,
     venusmon = true,
     ceresmon_medium = true,
+    junomon = true,
+    junomon_hysteric_mode = true,
+    jetmervamon = true,
 }
 
 local function is_single_hand(card)
@@ -564,6 +567,17 @@ H.impmon = function(card, context)
     if context.joker_main then
         local mult = 4 * BM.unused_hands()
         if mult > 0 then return {mult = mult} end
+    end
+end
+
+-- Adds a smaller version of Astamon's XMult
+function BM.impmon_x_xmult()
+    return 1 + 0.2 * BM.unused_hands()
+end
+
+X.impmon = function(card, context)
+    if context.joker_main and BM.unused_hands() > 0 then
+        return {mult = 4 * BM.unused_hands(), xmult = BM.impmon_x_xmult()}
     end
 end
 
@@ -1351,26 +1365,36 @@ H.frigimon = function(card, context)
     return {message = 'Frozen!', colour = G.C.CHIPS}
 end
 
-H.ogremon = function(card, context)
+-- The X form turns every one of them, not only the first
+local function ogremon(context, all)
     if not (context.before and context.main_eval) or context.blueprint or context.retrigger_joker then return end
-    local scoring = {}
+    local scoring, turned = {}, false
     for _, played in ipairs(context.scoring_hand or {}) do scoring[played] = true end
     for _, played in ipairs(context.full_hand or {}) do
         if not scoring[played] and not played.debuff and BM.is_unenhanced(played) then
             BM.set_enhancement(played, 'm_stone')
-            return {message = 'Stone!'}
+            turned = true
+            if not all then break end
         end
     end
+    if turned then return {message = 'Stone!'} end
 end
 
-H.gotsumon = function(card, context)
+H.ogremon = function(card, context) return ogremon(context) end
+X.ogremon = function(card, context) return ogremon(context, true) end
+
+-- limit is the most cards the first discard can have
+local function gotsumon(context, limit)
     if context.discard and not context.blueprint and not context.retrigger_joker
-    and G.GAME.current_round.discards_used <= 0 and #context.full_hand == 1
+    and G.GAME.current_round.discards_used <= 0 and #context.full_hand <= limit
     and not context.other_card.debuff and not BM.has_enhancement(context.other_card, 'm_stone') then
         BM.set_enhancement(context.other_card, 'm_stone')
         return {message = 'Stone!'}
     end
 end
+
+H.gotsumon = function(card, context) return gotsumon(context, 1) end
+X.gotsumon = function(card, context) return gotsumon(context, 3) end
 
 H.golemon = function(card, context)
     if context.joker_main then
@@ -1408,15 +1432,19 @@ H.pandamon = function(card, context)
     end
 end
 
-H.cerberusmon = function(card, context)
+-- The X form isn't limited to the first hand
+local function cerberusmon(context, every_hand)
     if context.destroying_card and context.cardarea == G.play
     and not context.blueprint and not context.retrigger_joker
-    and G.GAME.current_round.hands_played == 0
+    and (every_hand or G.GAME.current_round.hands_played == 0)
     and not context.destroying_card.debuff and not context.destroying_card.getting_sliced
     and BM.has_enhancement(context.destroying_card, 'm_stone') then
         return {remove = true, dollars = 3}
     end
 end
+
+H.cerberusmon = function(card, context) return cerberusmon(context) end
+X.cerberusmon = function(card, context) return cerberusmon(context, true) end
 
 function BM.titamon_xchips(e)
     return 1 + (e and e.xchips_per_stone or 0.2) * BM.count_deck_enhancement('m_stone')
@@ -1524,6 +1552,10 @@ H.agumon_black = function(card, context)
     if context.joker_main then return {mult = 6 + 2 * BM.missing_cards()} end
 end
 
+X.agumon_black = function(card, context)
+    if context.joker_main then return {mult = 6 + 2 * BM.missing_cards(), xmult = 1.5} end
+end
+
 -- Inherited without the +12 Mult
 function BM.greymon_blue_destroy(card, context)
     if context.destroying_card and context.cardarea == G.play and changes(context)
@@ -1537,6 +1569,14 @@ H.greymon_blue = function(card, context)
     return BM.greymon_blue_destroy(card, context)
 end
 
+X.greymon_blue = function(card, context)
+    if context.joker_main then return {mult = 12, xmult = 1.5} end
+    if context.destroying_card and context.cardarea == G.play and changes(context)
+    and first_hand() and #(context.full_hand or {}) <= 2 then
+        return {remove = true}
+    end
+end
+
 H.darktyrannomon = function(card, context)
     if context.joker_main then
         for _, scoring in ipairs(context.scoring_hand or {}) do
@@ -1546,12 +1586,32 @@ H.darktyrannomon = function(card, context)
     end
 end
 
+X.darktyrannomon = function(card, context, base)
+    if scored(context) and (BM.card_has_suit(context.other_card, 'Spades') or BM.card_has_suit(context.other_card, 'Clubs')) then
+        return {xmult = 1.1}
+    end
+    return base()
+end
+
 H.metalgreymon_virus = function(card, context)
     if context.joker_main then return {xmult = 2 + 0.1 * BM.missing_cards()} end
 end
 
+function BM.metalgreymon_virus_x_xmult()
+    return 3 + 0.2 * BM.missing_cards()
+end
+
+X.metalgreymon_virus = function(card, context)
+    if context.joker_main then return {xmult = BM.metalgreymon_virus_x_xmult()} end
+end
+
 H.metaltyrannomon = function(card, context)
     if scored(context) and BM.has_enhancement(context.other_card, 'm_steel') then return {xmult = 1.5} end
+end
+
+X.metaltyrannomon = function(card, context, base)
+    if held(context) and BM.has_enhancement(context.other_card, 'm_steel') then return {xmult = 1.2} end
+    return base()
 end
 
 H.gabumon_black = function(card, context)
@@ -1680,6 +1740,10 @@ H.gazimon = function(card, context)
     if held(context) and BM.has_enhancement(context.other_card, 'm_steel') then return {mult = 6} end
 end
 
+X.gazimon = function(card, context)
+    if held(context) and BM.has_enhancement(context.other_card, 'm_steel') then return {mult = 6, xmult = 1.1} end
+end
+
 H.blackgatomon = function(card, context)
     if before(context) and first_hand() then
         local faces = {}
@@ -1775,6 +1839,10 @@ H.betamon = function(card, context)
     if scored(context) and BM.card_has_suit(context.other_card, 'Clubs') then return {chips = 20} end
 end
 
+X.betamon = function(card, context)
+    if scored(context) and BM.card_has_suit(context.other_card, 'Clubs') then return {chips = 30, mult = 4} end
+end
+
 H.modokibetamon = function(card, context)
     if held(context) and BM.card_has_suit(context.other_card, 'Clubs') then return {chips = 20} end
 end
@@ -1783,6 +1851,11 @@ H.syakomon = function(card, context)
     if scored(context) and changes(context) and context.scoring_hand and context.other_card == context.scoring_hand[1] then
         return permanent_chips(context.other_card, 10)
     end
+end
+
+-- Every scored card, not only the first
+X.syakomon = function(card, context)
+    if scored(context) and changes(context) then return permanent_chips(context.other_card, 10) end
 end
 
 H.waruseadramon = function(card, context)
@@ -1831,6 +1904,13 @@ H.otamamon = function(card, context)
     if context.joker_main and SMODS.pseudorandom_probability(card, 'otamamon', 1, 2) then return {mult = 20} end
 end
 
+-- The +20 Mult is certain, and the chance is for XMult
+X.otamamon = function(card, context)
+    if not context.joker_main then return end
+    if SMODS.pseudorandom_probability(card, 'otamamon', 1, 2) then return {mult = 20, xmult = 2} end
+    return {mult = 20}
+end
+
 H.otamamon_red = function(card, context)
     if context.joker_main and SMODS.pseudorandom_probability(card, 'otamamon_red', 1, 2) then return {chips = 100} end
 end
@@ -1862,10 +1942,22 @@ H.mamemon = function(card, context)
     if context.joker_main and #(context.full_hand or {}) == 1 then return {xmult = 4} end
 end
 
+X.mamemon = function(card, context)
+    local played = #(context.full_hand or {})
+    if context.joker_main and played >= 1 and played <= 2 then return {xmult = played == 1 and 6 or 4} end
+end
+
 H.metalmamemon = function(card, context)
     if context.repetition and context.cardarea == G.play and context.other_card and not context.other_card.debuff
     and #(context.full_hand or {}) <= 2 then
         return {repetitions = 2}
+    end
+end
+
+X.metalmamemon = function(card, context)
+    if context.repetition and context.cardarea == G.play and context.other_card and not context.other_card.debuff
+    and #(context.full_hand or {}) <= 3 then
+        return {repetitions = 3}
     end
 end
 
@@ -1874,6 +1966,15 @@ H.princemamemon = function(card, context)
         local missing = 5 - #(context.full_hand or {})
         if missing > 0 then return {repetitions = missing} end
     end
+end
+
+X.princemamemon = function(card, context, base)
+    if scored(context) then
+        local missing = 5 - #(context.full_hand or {})
+        if missing > 0 then return {xmult = 1 + 0.1 * missing} end
+        return
+    end
+    return base()
 end
 
 --#endregion
@@ -2251,16 +2352,19 @@ local function use_random_planet()
 end
 
 -- Runs before scoring, so a Planet for the played hand already counts
-H.starmon = function(card, context)
+local function starmon(card, context, odds)
     if not before(context) then return end
     local planets = 0
     for _, scoring in ipairs(context.scoring_hand or {}) do
-        if is_diamond(scoring) and SMODS.pseudorandom_probability(card, 'starmon', 1, 4) then planets = planets + 1 end
+        if is_diamond(scoring) and SMODS.pseudorandom_probability(card, 'starmon', 1, odds) then planets = planets + 1 end
     end
     if planets == 0 then return end
     for _ = 1, planets do use_random_planet() end
     return {message = '+' .. planets .. (planets == 1 and ' Planet' or ' Planets'), colour = G.C.SECONDARY_SET.Planet}
 end
+
+H.starmon = function(card, context) return starmon(card, context, 4) end
+X.starmon = function(card, context) return starmon(card, context, 2) end
 
 local function diamond_hand(context, name)
     local hands = context.poker_hands and context.poker_hands[name]
@@ -2383,9 +2487,10 @@ H.cho_hakkaimon = function(card, context)
     end
 end
 
-H.bacchusmon = function(card, context)
+-- Each kind of card needed at least this many times
+local function bacchusmon(card, context, cards)
     local e = card.ability.extra
-    if before(context) and e.feast_round ~= G.GAME.round and scores_suits(context.scoring_hand, 2, 2) then
+    if before(context) and e.feast_round ~= G.GAME.round and scores_suits(context.scoring_hand, cards, cards) then
         local hungry = hungry_digimon()
         -- Saved for a later hand if nobody needs it yet
         if #hungry == 0 then return end
@@ -2396,6 +2501,32 @@ H.bacchusmon = function(card, context)
     if context.joker_main and (e.feast_xchips or 1) > 1 then return {xchips = e.feast_xchips} end
 end
 
+H.bacchusmon = function(card, context) return bacchusmon(card, context, 2) end
+
+H.bacchusmon_crapulence_mode = function(card, context)
+    local guest = context.other_joker
+    if guest then
+        if BM.is_digimon(guest) and (guest.ability.extra.hunger or 1) <= 1 then return {xchips = 1.15} end
+        return
+    end
+    return bacchusmon(card, context, 1)
+end
+
+-- Crapulence Mode keeps growing what Bacchusmon built up
+local capture_feast_ref = BM.capture_digimon_progress
+function BM.capture_digimon_progress(card, slug)
+    local bank = capture_feast_ref(card, slug)
+    local xchips = card.ability.extra.feast_xchips
+    if xchips then bank.feast_xchips = {kind = 'xchips', gain = math.max(0, xchips - 1)} end
+    return bank
+end
+
+local restore_feast_ref = BM.restore_digimon_progress
+function BM.restore_digimon_progress(card, slug, bank, has_x)
+    restore_feast_ref(card, slug, bank, has_x)
+    if bank.feast_xchips then card.ability.extra.feast_xchips = 1 + bank.feast_xchips.gain end
+end
+
 -- Counts feeding from anywhere, but only when it lowers Hunger
 local feed_ref = BM.feed
 function BM.feed(card, ...)
@@ -2403,9 +2534,11 @@ function BM.feed(card, ...)
     local old = extra and extra.hunger or 1
     local result = feed_ref(card, ...)
     if extra and (extra.hunger or 1) < old then
-        for _, joker in ipairs(BM.active_digimon('bacchusmon')) do
-            joker.ability.extra.feast_xchips = (joker.ability.extra.feast_xchips or 1) + 0.1
-            card_eval_status_text(joker, 'extra', nil, nil, nil, {message = localize('k_upgrade_ex'), colour = G.C.CHIPS})
+        for _, slug in ipairs({'bacchusmon', 'bacchusmon_crapulence_mode'}) do
+            for _, joker in ipairs(BM.active_digimon(slug)) do
+                joker.ability.extra.feast_xchips = (joker.ability.extra.feast_xchips or 1) + 0.1
+                card_eval_status_text(joker, 'extra', nil, nil, nil, {message = localize('k_upgrade_ex'), colour = G.C.CHIPS})
+            end
         end
     end
     return result
@@ -2564,5 +2697,153 @@ H.ceresmon_medium = function(card, context)
     if rank then
         return {xchips = 1 + (card.ability.extra.club_xchips_per_hand or 0.05) * (7 - rank) * BM.would_be_hands()}
     end
+end
+--#endregion
+
+--#region Olympos XII
+-- Other forms of a member count as that member
+local olympos_member = {
+    jupitermon = 'jupitermon', jupitermon_wrath_mode = 'jupitermon',
+    junomon = 'junomon', junomon_hysteric_mode = 'junomon',
+    apollomon = 'apollomon', apollomon_whispered = 'apollomon', apollomon_darkness_mode = 'apollomon',
+    minervamon = 'minervamon', mervamon = 'minervamon', xrosupmervamon = 'minervamon', jetmervamon = 'minervamon',
+    bacchusmon = 'bacchusmon', bacchusmon_crapulence_mode = 'bacchusmon',
+    ceresmon = 'ceresmon', ceresmon_medium = 'ceresmon',
+    neptunemon = 'neptunemon', marsmon = 'marsmon', dianamon = 'dianamon',
+    merukimon = 'merukimon', venusmon = 'venusmon', vulcanusmon = 'vulcanusmon',
+}
+
+-- Kept in G.GAME, so members that were sold or destroyed still count for the run
+local function note_olympos(slug)
+    local member = olympos_member[slug]
+    if not (member and G.GAME) then return end
+    G.GAME.bm_olympos = G.GAME.bm_olympos or {}
+    G.GAME.bm_olympos[member] = true
+end
+
+local on_add_ref = BM.on_add
+function BM.on_add(card, slug)
+    note_olympos(slug)
+    return on_add_ref(card, slug)
+end
+
+local finish_evolution_ref = BM.finish_inherited_evolution
+function BM.finish_inherited_evolution(card, old_slug, old_extra, new_slug, ...)
+    note_olympos(old_slug)
+    note_olympos(new_slug)
+    return finish_evolution_ref(card, old_slug, old_extra, new_slug, ...)
+end
+
+-- Also looks at the current Jokers, for runs started before this was tracked. Never below 1, the Digimon asking is a member
+function BM.olympos_count()
+    for _, joker in ipairs(G.jokers and G.jokers.cards or {}) do
+        if BM.is_digimon(joker) then
+            note_olympos(BM.get_card_slug(joker))
+            for _, slug in ipairs(joker.ability.extra.evolution_history or {}) do note_olympos(slug) end
+        end
+    end
+    local count = 0
+    for _ in pairs(G.GAME and G.GAME.bm_olympos or {}) do count = count + 1 end
+    return math.max(1, count)
+end
+
+H.jupitermon = function(card, context)
+    if context.joker_main then return {xmult = 1 + 0.5 * BM.olympos_count()} end
+end
+
+H.jupitermon_wrath_mode = function(card, context)
+    if context.joker_main then return BM.emult(card, 1 + 0.05 * BM.olympos_count()) end
+end
+
+local function wild_xchips(context, per_hand)
+    if scored(context) and BM.has_enhancement(context.other_card, 'm_wild') then
+        return {xchips = 1 + per_hand * BM.would_be_hands()}
+    end
+end
+
+H.junomon = function(card, context) return wild_xchips(context, 0.15) end
+H.junomon_hysteric_mode = function(card, context) return wild_xchips(context, 0.1) end
+
+-- Only played cards, and the ones selected to be played so the hand preview is right. Counting the whole deck
+-- as Wild would let the suit Bosses debuff every card
+local discarding = false
+local discard_ref = G.FUNCS.discard_cards_from_highlighted
+G.FUNCS.discard_cards_from_highlighted = function(...)
+    discarding = true
+    local result = discard_ref(...)
+    discarding = false
+    return result
+end
+
+local get_enhancements_ref = SMODS.get_enhancements
+function SMODS.get_enhancements(card, extra_only)
+    local result = get_enhancements_ref(card, extra_only)
+    -- extra_only asks what to score on top of the card, and a Wild Card scores nothing extra
+    if extra_only or not card.area or result.m_wild then return result end
+    if (card.area == G.play or card.area == G.hand and card.highlighted and not discarding)
+    and #BM.active_digimon('junomon_hysteric_mode') > 0 then
+        result.m_wild = true
+    end
+    return result
+end
+
+H.neptunemon = function(card, context)
+    if held(context) and BM.card_has_suit(context.other_card, 'Clubs') then return {xchips = 1.15} end
+end
+
+H.marsmon = function(card, context)
+    if context.joker_main and G.GAME.current_round.hands_left <= 0 then return BM.emult(card, 1.2) end
+end
+
+BM.round_money.merukimon = function() return 2 * hands_slept() end
+
+H.vulcanusmon = function(card, context)
+    if not (context.end_of_round and context.main_eval and changes(context)) then return end
+    local targets = {}
+    for _, playing_card in ipairs(G.hand.cards) do
+        if not playing_card.debuff and not playing_card.edition and not BM.is_unenhanced(playing_card) then
+            targets[#targets + 1] = playing_card
+        end
+    end
+    if #targets == 0 then return end
+    BM.random_element(targets, 'vulcanusmon'):set_edition(SMODS.poll_edition({
+        key = 'vulcanusmon_edition', guaranteed = true, options = {'e_foil', 'e_holo', 'e_polychrome'}
+    }), true)
+    return {message = 'Forged!', colour = G.C.RED}
+end
+
+-- state is the inherited state when called from inherit_3.lua, otherwise the Digimon's own
+H.apollomon_whispered = function(card, context, state)
+    state = state or card.ability.extra
+    local xmult = state.whisper_xmult or 1
+    if changes(context) then
+        if context.skipping_booster then
+            state.whisper_xmult = xmult + BM.inherit_gain(card, 0.25)
+            return {message = localize('k_upgrade_ex'), colour = G.C.MULT}
+        elseif context.open_booster and xmult > 1 then
+            state.whisper_xmult = math.max(1, xmult - 0.1)
+            return {message = '-X0.1 Mult', colour = G.C.RED}
+        end
+    end
+    if context.joker_main and xmult > 1 then return {xmult = xmult} end
+end
+
+H.apollomon_darkness_mode = function(card, context)
+    local e = card.ability.extra
+    if context.skipping_booster and changes(context) then
+        e.darkness_emult = (e.darkness_emult or 1) + BM.inherit_gain(card, 0.01)
+        return {message = localize('k_upgrade_ex'), colour = G.C.MULT}
+    end
+    if context.joker_main then return BM.emult(card, e.darkness_emult or 1) end
+end
+
+function BM.jet_rate()
+    return 0.02 * BM.would_be_hands()
+end
+
+H.jetmervamon = function(card, context)
+    local e = card.ability.extra
+    if context.joker_main then return {xchips = e.jet_xchips or 1} end
+    return draw_discard_growth(e, 'jet_xchips', context, G.C.CHIPS, BM.jet_rate())
 end
 --#endregion

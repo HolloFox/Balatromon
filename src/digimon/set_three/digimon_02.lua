@@ -25,8 +25,18 @@ BM.register_digimon({
         '{C:inactive}(Includes hands you would have had){}',
         '{C:inactive}(Currently {C:mult}+#1#{C:inactive} Mult){}'
     },
-    dynamic_vars = function(card, e) return {4 * BM.unused_hands()} end,
+    dynamic_vars = function(card, e) return {4 * BM.unused_hands(), BM.impmon_x_xmult()} end,
     effect = '+4 Mult for each unused hand, including hands you would have had',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            '{C:mult}+4{} Mult and {X:mult,C:white}X0.2{} Mult for each',
+            'unused {C:blue}hand{}',
+            '{C:inactive}(Includes hands you would have had){}',
+            '{C:inactive}(Currently {C:mult}+#4#{C:inactive} Mult and {X:mult,C:white}X#5#{C:inactive} Mult){}'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 0, y = 19 } },
 })
 
 BM.register_digimon({
@@ -125,7 +135,7 @@ BM.register_digimon({
     name = 'Beelzemon Blast Mode',
     stage = 'Beyond',
     attribute = 'Virus',
-    evolves_to = 'XrosUpMervamon',
+    evolves_to = 'XrosUpMervamon, JetMervamon',
     atlas = atlas,
     pos = {x = 1, y = 2},
     extra = {

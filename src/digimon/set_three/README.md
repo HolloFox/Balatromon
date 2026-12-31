@@ -1,6 +1,6 @@
 # Set 3 Digimon
 
-All 154 Digimon Jokers in Set 3 of Balatromon, in the order they appear in the collection.
+All 166 Digimon Jokers in Set 3 of Balatromon, in the order they appear in the collection.
 
 - **Cost** is the base price. Editions and discounts change what you pay in the shop.
 - **Stage** takes the place of rarity. Fresh to Champion Digimon can appear in the shop, and Ultimates join them with the Mega Digivolution Voucher. Mega and Beyond Digimon are reached mainly by digivolving.
@@ -11,20 +11,20 @@ All 154 Digimon Jokers in Set 3 of Balatromon, in the order they appear in the c
 | --------- | ------------------------------------------------- | :---: |
 | Chips     | Adds Chips, or permanently adds Chips to cards    |   22  |
 | Mult      | Adds Mult                                         |   32  |
-| XMult     | Multiplies Mult                                   |   35  |
-| XChips    | Multiplies Chips                                  |   11  |
-| EMult     | Raises Mult to a power                            |   1   |
+| XMult     | Multiplies Mult                                   |   37  |
+| XChips    | Multiplies Chips                                  |   16  |
+| EMult     | Raises Mult to a power                            |   4   |
 | Retrigger | Triggers cards again                              |   10  |
-| Economy   | Earns money                                       |   11  |
-| Effect    | Anything else, such as changing or creating cards |   50  |
+| Economy   | Earns money                                       |   12  |
+| Effect    | Anything else, such as changing or creating cards |   53  |
 
-18 Digimon have two types and are counted under both, so the counts add up to more than 154.
+20 Digimon have two types and are counted under both, so the counts add up to more than 166.
 
 | Works with          | From       | Count |
 | ------------------- | ---------- | :---: |
 | Bonus Card          | Balatro    |   5   |
 | Mult Card           | Balatro    |   5   |
-| Wild Card           | Balatro    |   3   |
+| Wild Card           | Balatro    |   5   |
 | Glass Card          | Balatro    |   4   |
 | Steel Card          | Balatro    |   9   |
 | Stone Card          | Balatro    |  16   |
@@ -35,9 +35,9 @@ All 154 Digimon Jokers in Set 3 of Balatromon, in the order they appear in the c
 | Calumon Card        | Balatromon |   0   |
 | Evolution Card      | Balatromon |   0   |
 |                     |            |       |
-| Spades              | Balatro    |   5   |
-| Hearts              | Balatro    |   5   |
-| Clubs               | Balatro    |   8   |
+| Spades              | Balatro    |   6   |
+| Hearts              | Balatro    |   6   |
+| Clubs               | Balatro    |   9   |
 | Diamonds            | Balatro    |   5   |
 | Any suit            | Balatro    |   3   |
 |                     |            |       |
@@ -46,16 +46,18 @@ All 154 Digimon Jokers in Set 3 of Balatromon, in the order they appear in the c
 | Exposed (Data)      | Balatromon |   4   |
 | Liberated (Free)    | Balatromon |   4   |
 
-- **Enhancements:** 45 Digimon work with a specific one. Mastemon, Lucemon Chaos Mode, Lucemon Shadowlord Mode, Lucemon Larva, QueenChessmon and KingChessmon each work with two and are counted under both. Digimon that only create Tarot cards, or that work with any enhancement, aren't counted.
+- **Enhancements:** 47 Digimon work with a specific one. Mastemon, Lucemon Chaos Mode, Lucemon Shadowlord Mode, Lucemon Larva, QueenChessmon and KingChessmon each work with two and are counted under both. Digimon that only create Tarot cards, or that work with any enhancement, aren't counted.
 - **Suits:** DarkTyrannomon needs a hand without Hearts or Diamonds, so he is counted under Spades and Clubs. Any suit covers Daemon, whose suit changes each round, and Mojyamon and JungleMojyamon, who count different suits.
 - **Attributes:** These are the Attributes on playing cards, not the Digimon's own. Argomon Ultimate and Argomon Mega grow from Argomon Triggers instead, so they aren't counted under Infected.
 
 | Stage | Fresh | In-Training | Rookie | Champion | Ultimate | Mega | Beyond | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Cost | $2 | $3 | $4 | $6 | $8 | $15 | $18 | |
-| Digimon | 6 | 7 | 33 | 35 | 30 | 33 | 10 | 154 |
+| Digimon | 6 | 7 | 33 | 35 | 30 | 40 | 15 | 166 |
 
 Lucemon Larva is the one exception. It's a Beyond that costs $1, and Lucemon Shadowlord Mode summons it.
+
+The Olympos XII, counted by Jupitermon and Jupitermon Wrath Mode, are Jupitermon, Junomon, Neptunemon, Marsmon, Apollomon, Dianamon, Minervamon, Merukimon, Venusmon, Bacchusmon, Vulcanusmon and Ceresmon. Their other forms count as the same member, including Mervamon, XrosUpMervamon and JetMervamon for Minervamon.
 
 ## Jokers
 
@@ -215,3 +217,15 @@ Lucemon Larva is the one exception. It's a Beyond that costs $1, and Lucemon Sha
 | 152 | <img src="images/blossomon.png" width="71" alt="Blossomon"><br>**Blossomon** | The first hand each round to score 3 or more Ace to 6 of Clubs adds a permanent copy of a random one to your hand | Same | $8 | Ultimate | Effect |
 | 153 | <img src="images/ceresmon.png" width="71" alt="Ceresmon"><br>**Ceresmon** | Scored Ace to 6 of Clubs give X1.1 Chips for a 6, rising by X0.05 for each rank lower, to X1.35 for an Ace | Same | $15 | Mega | XChips |
 | 154 | <img src="images/ceresmon_medium.png" width="71" alt="Ceresmon Medium"><br>**Ceresmon Medium** | Play only 1 hand each round. Scored Ace to 6 of Clubs give X0.05 Chips for a 6, up to X0.3 for an Ace, for each hand you would have had this round | - | $18 | Beyond | XChips |
+| 155 | <img src="images/jupitermon.png" width="71" alt="Jupitermon"><br>**Jupitermon** | X0.5 Mult for each different Olympos XII Digimon owned this run | Same | $15 | Mega | XMult |
+| 156 | <img src="images/junomon.png" width="71" alt="Junomon"><br>**Junomon** | Play only 1 hand each round. Scored Wild Cards give X0.15 Chips for each hand you would have had this round | Same | $15 | Mega | XChips |
+| 157 | <img src="images/neptunemon.png" width="71" alt="Neptunemon"><br>**Neptunemon** | Clubs held in hand give X1.15 Chips | - | $15 | Mega | XChips |
+| 158 | <img src="images/marsmon.png" width="71" alt="Marsmon"><br>**Marsmon** | ^1.2 Mult on the last hand of the round | - | $15 | Mega | EMult |
+| 159 | <img src="images/merukimon.png" width="71" alt="Merukimon"><br>**Merukimon** | Earn $2 for each unused hand at end of round, including hands taken by a 1 hand rule | - | $15 | Mega | Economy |
+| 160 | <img src="images/vulcanusmon.png" width="71" alt="Vulcanusmon"><br>**Vulcanusmon** | At end of round, a random enhanced card held in hand without an edition becomes Foil, Holographic or Polychrome | - | $15 | Mega | Effect |
+| 161 | <img src="images/apollomon_whispered.png" width="71" alt="Apollomon Whispered"><br>**Apollomon Whispered** | Gains X0.25 Mult when a Booster Pack is skipped. Loses X0.1 Mult when one is opened | Same | $15 | Mega | XMult |
+| 162 | <img src="images/jupitermon_wrath_mode.png" width="71" alt="Jupitermon Wrath Mode"><br>**Jupitermon Wrath Mode** | ^0.05 Mult for each different Olympos XII Digimon owned this run | - | $18 | Beyond | EMult |
+| 163 | <img src="images/junomon_hysteric_mode.png" width="71" alt="Junomon Hysteric Mode"><br>**Junomon Hysteric Mode** | Play only 1 hand each round. Played cards count as Wild Cards. Scored Wild Cards give X0.1 Chips for each hand you would have had this round | - | $18 | Beyond | XChips, Effect |
+| 164 | <img src="images/bacchusmon_crapulence_mode.png" width="71" alt="Bacchusmon Crapulence Mode"><br>**Bacchusmon Crapulence Mode** | The first hand each round to score a Heart and a Spade reduces the Hunger of all Digimon by 1. Gains X0.1 Chips whenever the Hunger of a Digimon is reduced. Each full Digimon gives X1.15 Chips | - | $18 | Beyond | XChips, Effect |
+| 165 | <img src="images/apollomon_darkness_mode.png" width="71" alt="Apollomon Darkness Mode"><br>**Apollomon Darkness Mode** | Gains ^0.01 Mult whenever a Booster Pack is skipped | - | $18 | Beyond | EMult |
+| 166 | <img src="images/jetmervamon.png" width="71" alt="JetMervamon"><br>**JetMervamon** | Play only 1 hand each round. Gain X0.02 Chips per hand you would have had, for every card drawn or discarded | - | $18 | Beyond | XChips |

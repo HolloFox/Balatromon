@@ -358,7 +358,7 @@ BM.register_digimon({
     name = 'Mervamon',
     stage = 'Beyond',
     attribute = 'Virus',
-    evolves_to = 'XrosUpMervamon',
+    evolves_to = 'XrosUpMervamon, JetMervamon',
     atlas = atlas,
     pos = {x = 2, y = 1},
     extra = {

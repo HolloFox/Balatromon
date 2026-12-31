@@ -79,6 +79,14 @@ BM.register_digimon({
         'hand give {C:mult}+6{} Mult'
     },
     effect = 'Steel Cards held in hand give +6 Mult',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            '{C:attention}Steel Cards{} held in hand give',
+            '{C:mult}+6{} Mult and {X:mult,C:white}X1.1{} Mult'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 1, y = 18 } },
 })
 
 BM.register_digimon({

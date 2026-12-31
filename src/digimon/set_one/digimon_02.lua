@@ -501,7 +501,7 @@ do
         atlas = 'Joker', pos = {x = 6, y = 3},
         blueprint_compat = true, eternal_compat = true, perishable_compat = true,
         balatromon = true,
-        balatromon_stage = stage, balatromon_evolves_to = 'MetalGarurumon',
+        balatromon_stage = stage, balatromon_evolves_to = 'MetalGarurumon, Merukimon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
             local target_rank=card and BM.ensure_shared_target('weregarurumon_rank',BM.RANKS,'weregaruru_rank') or e.target_rank or 14
@@ -520,7 +520,7 @@ elements = {BM.care_bars(e, stage)},BM.rank_name(target_rank),e.chips or 0}}
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'WereGarurumon', stage = stage, evolves_to = 'MetalGarurumon', effect = 'Gain +20 Chips if [Rank] is discarded. (can upgrade once per discard) (carried over Chips from Garurumon) (rank changes at end of round)'}
+    BM.joker_defs[slug] = {name = 'WereGarurumon', stage = stage, evolves_to = 'MetalGarurumon, Merukimon', effect = 'Gain +20 Chips if [Rank] is discarded. (can upgrade once per discard) (carried over Chips from Garurumon) (rank changes at end of round)'}
     BM.register_inherited(slug, {
         'This Digimon starts with',
         '{X:chips,C:white}X3{} Chips'
@@ -573,7 +573,7 @@ do
 
         balatromon = true,
         balatromon_stage = stage,
-        balatromon_evolves_to = 'SaberLeomon',
+        balatromon_evolves_to = 'SaberLeomon, Marsmon, Merukimon, Apollomon Whispered',
 
         loc_vars = function(
             self,
@@ -676,7 +676,7 @@ do
     BM.joker_defs[slug] = {
         name = 'GrapLeomon',
         stage = stage,
-        evolves_to = 'SaberLeomon',
+        evolves_to = 'SaberLeomon, Marsmon, Merukimon, Apollomon Whispered',
         effect = 'Stores +60 Chips when the most played poker hand is played; releases while leftmost'
     }
     BM.register_inherited(slug, {'When this Digimon upgrades,', 'upgrade again for an additional {C:attention}0.5X{}'})

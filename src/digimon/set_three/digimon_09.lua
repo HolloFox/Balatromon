@@ -85,8 +85,17 @@ BM.register_digimon({
         'to create and use a random {C:planet}Planet{} card',
         'before the hand is scored',
     },
-    dynamic_vars = function(card, e) local n, d = SMODS.get_probability_vars(card, 1, 4, 'starmon') return {n or 1, d or 4} end,
+    dynamic_vars = function(card, e) local n, d = SMODS.get_probability_vars(card, 1, 4, 'starmon') local xn, xd = SMODS.get_probability_vars(card, 1, 2, 'starmon') return {n or 1, d or 4, xn or 1, xd or 2} end,
     effect = 'Scoring Diamond cards have a 1 in 4 chance to create and use a random Planet card before the hand is scored',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            'Scoring {C:diamonds}Diamond{} cards have a {C:green}#6# in #7#{} chance',
+            'to create and use a random {C:planet}Planet{} card',
+            'before the hand is scored'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 4, y = 19 } },
 })
 
 BM.register_digimon({

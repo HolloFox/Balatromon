@@ -75,7 +75,7 @@ BM.register_digimon({
     name = 'Bacchusmon',
     stage = 'Mega',
     attribute = 'Virus',
-    evolves_to = '-',
+    evolves_to = 'Bacchusmon Crapulence Mode',
     atlas = atlas,
     pos = {x = 6, y = 14},
     extra = {

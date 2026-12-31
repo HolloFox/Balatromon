@@ -20,6 +20,14 @@ BM.register_digimon({
         'give {C:chips}+20{} Chips'
     },
     effect = 'Scored Clubs give +20 Chips',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            'Scored {C:clubs}Clubs{} give',
+            '{C:chips}+30{} Chips and {C:mult}+4{} Mult'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 4, y = 18 } },
 })
 
 BM.register_digimon({
@@ -59,6 +67,14 @@ BM.register_digimon({
         'permanently gains {C:chips}+10{} Chips'
     },
     effect = 'The first scored card permanently gains +10 Chips',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            'Every scored card',
+            'permanently gains {C:chips}+10{} Chips'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 5, y = 18 } },
 })
 
 BM.register_digimon({
@@ -231,6 +247,14 @@ BM.register_digimon({
     },
     dynamic_vars = function(card, e) local n, d = SMODS.get_probability_vars(card, 1, 2, 'otamamon') return {n or 1, d or 2} end,
     effect = '1 in 2 chance for +20 Mult',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            '{C:mult}+20{} Mult',
+            '{C:green}#4# in #5#{} chance for {X:mult,C:white}X2{} Mult'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 6, y = 18 } },
 })
 
 BM.register_digimon({
@@ -362,6 +386,14 @@ BM.register_digimon({
         'is a {C:attention}single card{}'
     },
     effect = 'X4 Mult if played hand is a single card',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            '{X:mult,C:white}X6{} Mult if played hand is a {C:attention}single card{}',
+            '{X:mult,C:white}X4{} Mult if it is {C:attention}2{} cards'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 7, y = 18 } },
 })
 
 BM.register_digimon({
@@ -381,6 +413,14 @@ BM.register_digimon({
         'played, retrigger them {C:attention}2{} times'
     },
     effect = 'If 2 or fewer cards are played, retrigger them 2 times',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            'If {C:attention}3{} or fewer cards are',
+            'played, retrigger them {C:attention}3{} times'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 8, y = 18 } },
 })
 
 BM.register_digimon({
@@ -396,6 +436,15 @@ BM.register_digimon({
         'card fewer than {C:attention}5{} in played hand'
     },
     effect = 'Retrigger all played cards once for each card fewer than 5 in played hand',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            'For each card fewer than {C:attention}5{} in played hand,',
+            'retrigger all played cards once and',
+            'scored cards give {X:mult,C:white}X0.1{} Mult'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 9, y = 18 } },
 })
 
 -- #endregion

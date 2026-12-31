@@ -505,3 +505,34 @@ H.vegiemon = {calculate = EH.vegiemon}
 H.blossomon = {calculate = EH.blossomon}
 H.ceresmon = {calculate = EH.ceresmon}
 --#endregion
+
+--#region Olympos XII
+H.jupitermon = {
+    calculate = EH.jupitermon,
+    loc_vars = function(card, s) return {1 + 0.5 * BM.olympos_count()} end,
+    preview_text = {
+        '{X:mult,C:white}X0.5{} Mult for each different',
+        '{C:attention}Olympos XII{} Digimon owned this run'
+    }
+}
+H.junomon = {
+    single_hand = true,
+    calculate = EH.junomon,
+    loc_vars = function(card, s) return {1 + 0.15 * BM.would_be_hands()} end,
+    preview_text = {
+        'Play only {C:blue}1{} hand each round',
+        'Scored {C:attention}Wild Cards{} give {X:chips,C:white}X0.15{} Chips',
+        'for each hand you would have had this round'
+    }
+}
+H.apollomon_whispered = {
+    on_evolve = function(card, s, old) s.whisper_xmult = old.whisper_xmult or 1 end,
+    on_return = function(card, s) card.ability.extra.whisper_xmult = s.whisper_xmult or 1 end,
+    calculate = EH.apollomon_whispered,
+    loc_vars = function(card, s) return {string.format('%.2f', s.whisper_xmult or 1)} end,
+    preview_text = {
+        'Gains {X:mult,C:white}X0.25{} Mult when a {C:attention}Booster Pack{} is skipped',
+        'Loses {X:mult,C:white}X0.1{} Mult when one is opened'
+    }
+}
+--#endregion

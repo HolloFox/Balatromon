@@ -377,6 +377,15 @@ BM.register_digimon({
         'becomes a {C:attention}Stone Card{}'
     },
     effect = 'Each hand, the first played card without an enhancement that does not score becomes a Stone Card',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            'Each hand, all played cards without an',
+            'enhancement that do {C:attention}not{} score',
+            'become {C:attention}Stone Cards{}'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 2, y = 19 } },
 })
 
 BM.register_digimon({
@@ -384,7 +393,7 @@ BM.register_digimon({
     name = 'Cerberusmon',
     stage = 'Ultimate',
     attribute = 'Vaccine',
-    evolves_to = 'Plutomon, Anubismon',
+    evolves_to = 'Plutomon, Anubismon, Marsmon',
     atlas = atlas,
     pos = {x = 6, y = 4},
     blueprint_compat = false,
@@ -399,6 +408,14 @@ BM.register_digimon({
         'and give {C:money}$3{} each'
     },
     effect = 'On the first hand of each round, scored Stone Cards are destroyed and give $3 each',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            'Scored {C:attention}Stone Cards{} are destroyed',
+            'and give {C:money}$3{} each'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 3, y = 19 } },
 })
 
 BM.register_digimon({
@@ -488,6 +505,14 @@ BM.register_digimon({
         'a single card, it becomes a {C:attention}Stone Card{}'
     },
     effect = 'If the first discard of the round is a single card, it becomes a Stone Card',
+    x_antibody = true,
+    x_antibody_tooltip = {
+        text = {
+            'If the {C:attention}first discard{} of the round is {C:attention}3{} or',
+            'fewer cards, they become {C:attention}Stone Cards{}'
+        }
+    },
+    x_antibody_form = { atlas = atlas, pos = { x = 1, y = 19 } },
 })
 
 BM.register_digimon({
@@ -574,9 +599,9 @@ BM.register_digimon({
     name = 'Pandamon',
     stage = 'Ultimate',
     attribute = 'Data',
-    evolves_to = 'Belphemon',
+    evolves_to = 'Belphemon, Merukimon',
     atlas = atlas,
-    pos = {x = 5, y = 5},
+    pos = {x = 9, y = 3},
     text = {
         'Earn {C:money}$2{} for each {C:attention}Stone Card{}',
         'held in hand at end of round'
